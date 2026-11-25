@@ -11,6 +11,9 @@ const catalogDetails={
  'Accessories':'Phụ kiện không gian làm việc'
 };
 const catalogEntries=[
+ ["luno","Luno / thefirstworkshop","Loose Furniture",0,"assets/products/luno-s-0.png","luno"],
+ ["tario","Tario / thefirstworkshop","Loose Furniture",0,"assets/products/tario-y-m2369-0.png","tario"],
+ ["fox-plus","FOX Plus / thefirstworkshop","Loose Furniture",0,"assets/products/fox-plus-ve-fx-04-0.png","fox-plus"],
  ['simpl-screens','SIMPL Screens / Zenith','Accessories',0,'assets/products/zenith-simpl-main.jpg','simpl-screens'],
  ['precinct-screens','PRECINCT Screens / Zenith','Accessories',0,'assets/products/zenith-precinct-screen-cutout.png','precinct-screens'],
  ['screen-fabric-1400','Tabletop-Mounted Screen / Standard Fabric','Accessories',2500000,'assets/products/screen-fabric-1400-angle.png','screen-fabric-1400'],

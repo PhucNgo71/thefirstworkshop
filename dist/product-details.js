@@ -1,5 +1,164 @@
 // Product details compiled from public TFW and manufacturer product pages.
 window.productDetails={
+"luno": {
+  "brand": "thefirstworkshop",
+  "productType": "Ghế bọc đệm đa dụng",
+  "imageScale": 175,
+  "swatches": [],
+  "listingDetail": "Ghế bọc đệm · Ba kiểu chân",
+  "description": "Luno thuộc bộ sưu tập thefirstworkshop, với tựa lưng ôm và mặt ngồi bọc đệm, phù hợp cho khu tiếp khách, phòng họp và không gian nghỉ. Có ba phiên bản chân thép hoặc chân gỗ; vật liệu bọc chọn vải hoặc PU.",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Luno\nVật liệu bọc: vải hoặc PU\nVE-LUNO-S: chân thép; 640 × 520 × 800 mm\nVE-LUNO-2: chân thép; 640 × 520 × 820 mm\nVE-LUNO-3: chân gỗ; 640 × 520 × 820 mm\nThứ tự kích thước: L × W × H theo tài liệu hãng\nMàu và vật liệu bọc: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá",
+  "highlights": [
+    "Vải hoặc PU",
+    "Ba phiên bản chân",
+    "Tựa lưng ôm"
+  ],
+  "images": [
+    "assets/products/luno-s-0.png",
+    "assets/products/luno-s-1.png",
+    "assets/products/luno-2-0.png",
+    "assets/products/luno-2-1.png",
+    "assets/products/luno-3-0.png",
+    "assets/products/luno-3-1.png"
+  ],
+  "galleryModes": [
+    "contain",
+    "contain",
+    "contain",
+    "contain",
+    "contain",
+    "contain"
+  ],
+  "galleryLabels": [
+    [
+      "VE-LUNO-S",
+      "Chân thép · Mặt trước"
+    ],
+    [
+      "VE-LUNO-S",
+      "Chân thép · Góc nhìn khác"
+    ],
+    [
+      "VE-LUNO-2",
+      "Chân thép · Mặt trước"
+    ],
+    [
+      "VE-LUNO-2",
+      "Chân thép · Góc nhìn khác"
+    ],
+    [
+      "VE-LUNO-3",
+      "Chân gỗ · Mặt trước"
+    ],
+    [
+      "VE-LUNO-3",
+      "Chân gỗ · Góc nhìn khác"
+    ]
+  ],
+  "sourceUrl": "https://www.vergodesign.com/LUNO/"
+},
+"tario": {
+  "brand": "thefirstworkshop",
+  "productType": "Ghế thư giãn bọc vải",
+  "imageScale": 175,
+  "swatches": [],
+  "listingDetail": "Ghế thư giãn · Chân gỗ hoặc thép",
+  "description": "Tario thuộc bộ sưu tập thefirstworkshop, với tựa lưng cong ôm quanh mặt ngồi bọc vải. Kiểu dáng mềm mại phù hợp cho khu tiếp khách và không gian thư giãn. Ba phiên bản chân cho phép lựa chọn theo phong cách nội thất.",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Tario\nVật liệu bọc: vải\nY-M2369: chân gỗ tự nhiên\nVE-TE-02: chân thép\nVE-TE-03: chân thép\nKích thước: 740 × 715 × 720 mm (L × W × H theo tài liệu hãng), áp dụng cho cả ba phiên bản\nMàu và vật liệu bọc: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá",
+  "highlights": [
+    "Tựa lưng cong liền tay vịn",
+    "Bọc vải",
+    "Chân gỗ tự nhiên hoặc thép"
+  ],
+  "images": [
+    "assets/products/tario-y-m2369-0.png",
+    "assets/products/tario-y-m2369-1.png",
+    "assets/products/tario-ve-te-02-0.png",
+    "assets/products/tario-ve-te-02-1.png",
+    "assets/products/tario-ve-te-03-0.png",
+    "assets/products/tario-ve-te-03-1.png"
+  ],
+  "galleryModes": [
+    "contain",
+    "contain",
+    "contain",
+    "contain",
+    "contain",
+    "contain"
+  ],
+  "galleryLabels": [
+    [
+      "Y-M2369",
+      "Chân gỗ tự nhiên · Góc trước"
+    ],
+    [
+      "Y-M2369",
+      "Chân gỗ tự nhiên · Góc nhìn khác"
+    ],
+    [
+      "VE-TE-02",
+      "Chân thép · Góc sau"
+    ],
+    [
+      "VE-TE-02",
+      "Chân thép · Góc nhìn khác"
+    ],
+    [
+      "VE-TE-03",
+      "Chân thép · Góc trước"
+    ],
+    [
+      "VE-TE-03",
+      "Chân thép · Góc nhìn khác"
+    ]
+  ],
+  "sourceUrl": "https://www.vergodesign.com/tario/"
+},
+"fox-plus": {
+  "brand": "thefirstworkshop",
+  "productType": "Ghế thư giãn bọc vải",
+  "imageScale": 140,
+  "swatches": [],
+  "listingDetail": "Ghế thư giãn · Lưng cao hoặc lưng thấp",
+  "description": "FOX Plus thuộc bộ sưu tập thefirstworkshop, có tựa lưng ôm, đệm bọc vải và chân gỗ tự nhiên. Hai phiên bản lưng cao và lưng thấp phù hợp cho khu tiếp khách, góc đọc sách hoặc không gian thư giãn.",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: FOX Plus\nVật liệu bọc: vải\nChân: gỗ tự nhiên\nVE-FX-04: lưng cao; 730 × 775 × 975 mm\nVE-FX-03: lưng thấp; 665 × 740 × 715 mm\nThứ tự kích thước: L × W × H theo tài liệu hãng\nChiều cao mặt ngồi: 410 mm, cả hai phiên bản\nMàu và vật liệu bọc: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá",
+  "highlights": [
+    "Lưng cao hoặc lưng thấp",
+    "Chân gỗ tự nhiên",
+    "Cao mặt ngồi 410 mm"
+  ],
+  "images": [
+    "assets/products/fox-plus-ve-fx-04-0.png",
+    "assets/products/fox-plus-ve-fx-04-1.png",
+    "assets/products/fox-plus-ve-fx-03-0.png",
+    "assets/products/fox-plus-ve-fx-03-1.png"
+  ],
+  "galleryModes": [
+    "contain",
+    "contain",
+    "contain",
+    "contain"
+  ],
+  "galleryLabels": [
+    [
+      "VE-FX-04",
+      "Lưng cao · Góc trước"
+    ],
+    [
+      "VE-FX-04",
+      "Lưng cao · Góc nhìn khác"
+    ],
+    [
+      "VE-FX-03",
+      "Lưng thấp · Góc sau"
+    ],
+    [
+      "VE-FX-03",
+      "Lưng thấp · Góc nhìn khác"
+    ]
+  ],
+  "sourceUrl": "https://www.vergodesign.com/fox-plus/"
+},
   "hag-capisco-puls": {
   "brand": "HÅG / Flokk",
   "productType": "Ghế yên ngựa bọc đệm toàn mặt ngồi",

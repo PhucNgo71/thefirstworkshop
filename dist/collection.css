@@ -295,3 +295,11 @@
 
 .zalo-contact:not(.whatsapp-contact){bottom:calc(90px + env(safe-area-inset-bottom))}
 .whatsapp-contact{bottom:calc(20px + env(safe-area-inset-bottom));color:#126b3e;border-color:#d0e8db}.whatsapp-contact .zalo-bubble{background:#128c4e}.whatsapp-contact:hover{background:#eef9f2}.whatsapp-contact:focus-visible{outline-color:#128c4e}@media(max-width:580px){.zalo-contact:not(.whatsapp-contact){bottom:calc(74px + env(safe-area-inset-bottom))}.whatsapp-contact{bottom:calc(12px + env(safe-area-inset-bottom))}}
+
+/* Keep the original studio margins while matching visible chair scale. */
+.product-image-button:is([data-product="luno"],[data-product="tario"],[data-product="fox-plus"]) img{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+.product-card:hover .product-image-button:is([data-product="luno"],[data-product="tario"],[data-product="fox-plus"]) img{transform:translate(-50%,-50%) scale(1.025)}
+.detail-image img:is([src*="/luno-"],[src*="/tario-"]){width:170%;height:170%;max-width:none;max-height:none;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+.detail-image img[src*="/fox-plus-"]{width:135%;height:135%;max-width:none;max-height:none;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+
+.detail-image img[src*="/tario-ve-te-03-"]{width:145%;height:145%}

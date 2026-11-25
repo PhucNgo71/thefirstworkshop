@@ -1,4 +1,25 @@
 {
+  "luno": {
+    "name": "Luno / thefirstworkshop",
+    "basePrice": 0,
+    "price": 0,
+    "vatRate": 0,
+    "vatAmount": 0
+  },
+  "tario": {
+    "name": "Tario / thefirstworkshop",
+    "basePrice": 0,
+    "price": 0,
+    "vatRate": 0,
+    "vatAmount": 0
+  },
+  "fox-plus": {
+    "name": "FOX Plus / thefirstworkshop",
+    "basePrice": 0,
+    "price": 0,
+    "vatRate": 0,
+    "vatAmount": 0
+  },
   "simpl-screens": {
     "name": "SIMPL Screens / Zenith",
     "basePrice": 0,
