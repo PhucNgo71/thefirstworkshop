@@ -1,4 +1,11 @@
 {
+  "mushroom-coffee-table": {
+    "name": "Mushroom Coffee Table / thefirstworkshop",
+    "basePrice": 0,
+    "price": 0,
+    "vatRate": 0,
+    "vatAmount": 0
+  },
   "luno": {
     "name": "Luno / thefirstworkshop",
     "basePrice": 0,

@@ -11,6 +11,7 @@ const catalogDetails={
  'Accessories':'Phụ kiện không gian làm việc'
 };
 const catalogEntries=[
+ ["mushroom-coffee-table","Mushroom Coffee Table / thefirstworkshop","Loose Furniture",0,"assets/products/mushroom-mrfb04-0.png","mushroom-coffee-table"],
  ["luno","Luno / thefirstworkshop","Loose Furniture",0,"assets/products/luno-s-0.png","luno"],
  ["tario","Tario / thefirstworkshop","Loose Furniture",13500000,"assets/products/tario-y-m2369-0.png","tario"],
  ["fox-plus","FOX Plus / thefirstworkshop","Loose Furniture",17000000,"assets/products/fox-plus-ve-fx-04-0.png","fox-plus"],

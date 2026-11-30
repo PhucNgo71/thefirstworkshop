@@ -1,5 +1,50 @@
 // Product details compiled from public TFW and manufacturer product pages.
 window.productDetails={
+"mushroom-coffee-table": {
+  "brand": "thefirstworkshop",
+  "productType": "Bàn trà tròn",
+  "imageScale": 190,
+  "swatches": [],
+  "listingDetail": "Bàn trà Ø800 mm · Mặt MFC · Chân bọc",
+  "description": "Mushroom Coffee Table thuộc bộ sưu tập thefirstworkshop, kết hợp mặt bàn tròn MFC với chân trụ loe bọc mềm. Dáng bàn gọn, phù hợp đặt cạnh sofa trong khu tiếp khách và không gian thư giãn.",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Mushroom-F\nMã sản phẩm: VE-CT-MRFB04\nKích thước: Ø800 × H450 mm\nMặt bàn: MFC\nChân bàn: bọc vật liệu hoàn thiện\nMàu mặt bàn và vật liệu bọc chân: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá",
+  "highlights": [
+    "Mặt bàn tròn MFC",
+    "Chân trụ loe bọc mềm",
+    "Đường kính 800 mm · Cao 450 mm"
+  ],
+  "images": [
+    "assets/products/mushroom-mrfb04-0.png",
+    "assets/products/mushroom-mrfb04-1.png",
+    "assets/products/mushroom-mrfb04-2.png",
+    "assets/products/mushroom-mrfb04-3.png"
+  ],
+  "galleryModes": [
+    "contain",
+    "contain",
+    "contain",
+    "contain"
+  ],
+  "galleryLabels": [
+    [
+      "VE-CT-MRFB04",
+      "Mặt vân gỗ · Chân nâu đỏ"
+    ],
+    [
+      "VE-CT-MRFB04",
+      "Mặt vân gỗ · Chân xanh lá"
+    ],
+    [
+      "VE-CT-MRFB04",
+      "Mặt tối màu · Chân xanh xám"
+    ],
+    [
+      "VE-CT-MRFB04",
+      "Mặt tối màu · Chân be"
+    ]
+  ],
+  "sourceUrl": "https://www.vergodesign.com/mushroom-f/VE-CT-MRFB04.html"
+},
 "luno": {
   "brand": "thefirstworkshop",
   "productType": "Ghế bọc đệm đa dụng",
