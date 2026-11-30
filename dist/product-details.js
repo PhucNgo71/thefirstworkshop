@@ -872,34 +872,7 @@ window.productDetails={
     ],
     "sourceUrl": "https://tfw.space/products/d-pod3-0-plus-series"
   },
-  "parco": {
-    "brand": "thefirstworkshop",
-    "productType": "Khác",
-    "description": "Hệ ghế sofa mô-đun linh hoạt với khung thép chắc chắn, đệm mút định hình và quy trình kiểm soát chất lượng theo tiêu chuẩn công nghiệp. Thiết kế cho phép cấu hình dễ dàng và thuận tiện mở rộng khi cần.\nSản phẩm có thể bố trí từ 1 đến 3 chỗ ngồi , đồng thời tùy chọn bổ sung đệm mút riêng cho từng vị trí.\n\nCó thể customize nhiều dạng mô-đun. Hãy liên hệ với chúng tôi nếu bạn có nhu cầu nhé.\nKhung kim loại sơn tĩnh điện\nSử dụng plywood dày 18 mm , cạnh phủ UV trong suốt\nChân tăng chỉnh độ cao\nĐệm mút định hình có độ đàn hồi cao\nBọc vải OTE chất lượng cao",
-    "specifications": "",
-    "variants": [
-      "Parco / Single Semi Pod 1 chỗ / Sofa đơn 1 chỗ lưng cao",
-      "Parco / Collaboration / Nhóm 6 chỗ",
-      "Parco / Meeting Semi Pod  4 chỗ / Phòng họp Mở Vách cao 4 chỗ",
-      "Parco / 3 Seaters Mid Back / Sofa Modun 3 chỗ lưng trung",
-      "Parco / 1 Seater Mid Back/ Sofa Modun 1 chỗ lưng trung",
-      "Parco / 1 Seater No Back/ Sofa Modun 1 chỗ không lưng"
-    ],
-    "images": [
-      "https://cdn.hstatic.net/products/200000617147/single_semi_pod_03_1b0a0bd782cb4023a5ed976e60f0e7ad_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/single_semi_pod_01_bf4684e1fcf641bf942f728cd9198969_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/collaboraion_6_seaters_01_b34ad4e76efb416393d86176f114c3c5_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/meeting_semi_pod_01_00ed267dd3e84b71b8d4ca04b9bd9fa4_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/3_seaters_5c786fd6e9b24ee59ad85dd9c7666d0b_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/ps-_____-___-___1ba701f34e2e407da1d7f965bfbc25f3_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/parco-1_-_______f79e8b5f69204be3996cb8f0309a0522_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/collaboraion_6_seaters_02_985b694e2ee24989bc6a355b4975b62a_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/ps-___-___-___186a29304a694c7087c0e2c33b55ef05_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/2_double_high_back_01_13fef6edea5f4e5f89449e8ed8629a12_master.jpg",
-      "https://cdn.hstatic.net/products/200000617147/collection_02_4d3cb6de9edf410297717f27666f400a_master.jpg"
-    ],
-    "sourceUrl": "https://tfw.space/products/parco-series"
-  },
+
   "easychair": {
     "brand": "TFW Collection",
     "productType": "Loose Furniture",
@@ -2247,18 +2220,6 @@ Object.assign(window.productDetails,{
     "optionGroups":[{"label":"Dòng sản phẩm","values":["KISSEN Workstation","KISSEN Table","KISSEN High Table","KISSEN CONFERENCE Folding","KISSEN CONFERENCE Fixed"]},{"label":"Chân bàn","values":["Nhôm sơn tĩnh điện","American Oak","American Oak nhuộm đen"]},{"label":"Cạnh mặt bàn","values":["Cạnh vuông","Shark nose"]}],
     "images":["https://www.zenithinteriors.com/media/2b4ajsqi/zenith_kissen_table_01.jpg?anchor=center&mode=crop&width=720&height=1002&rnd=132739289057000000","https://www.zenithinteriors.com/media/gufdamrc/hcp_251014_zenith_003.jpg?anchor=center&mode=crop&width=720&height=1002&rnd=134093152163630000","https://www.zenithinteriors.com/media/o1cltyby/hcp_251014_zenith_006.jpg?anchor=center&mode=crop&width=720&height=1002&rnd=134093152165330000","https://www.zenithinteriors.com/media/pn4p3ayc/hcp_251014_zenith_008.jpg?anchor=center&mode=crop&width=720&height=1002&rnd=134093152159670000","https://www.zenithinteriors.com/media/u13hnpyb/zenith_kissen_table_02.jpg?anchor=center&mode=crop&width=720&height=1002&rnd=132739289058170000"],
     "sourceUrl":"https://www.zenithinteriors.com/collections/kissen/"
-  },
-  "parco": {
-    "brand":"TFW Collection",
-    "productType":"Hệ sofa mô-đun",
-    "imageScale":96,
-    "swatches":["#b96f58","#c8948f","#d8bdac","#7b5a4c"],
-    "description":"Parco là hệ sofa mô-đun do thefirstworkshop tuyển chọn cho không gian tập trung, gặp gỡ và cộng tác. Khung thép sơn tĩnh điện, plywood 18 mm hoàn thiện cạnh UV, chân tăng chỉnh và đệm mút định hình đàn hồi cao tạo nên một hệ ghế bền, dễ mở rộng và linh hoạt theo mặt bằng.",
-    "specifications":"Khung: kim loại sơn tĩnh điện\nKết cấu: plywood dày 18 mm, cạnh phủ UV trong suốt\nChân: tăng chỉnh độ cao\nĐệm: mút định hình đàn hồi cao\nVật liệu bọc: vải OTE\nCấu hình: ghế đơn, ghế băng, semi-pod và cụm cộng tác\nMàu tiêu chuẩn trong bộ ảnh: Terracotta, Blush, Sand và Brown\nMàu dự án: chọn theo bảng vải OTE",
-    "highlights":["Sáu cấu hình từ ghế đơn đến semi-pod","Khung thép và plywood 18 mm","Bốn tông màu chuẩn theo bộ ảnh"],
-    "optionGroups":[{"label":"Cấu hình","values":["Single Semi Pod","Collaboration 6 chỗ","Meeting Semi Pod 4 chỗ","Sofa 3 chỗ lưng trung","Ghế đơn lưng trung","Ghế đơn không lưng"]},{"label":"Màu vải OTE","values":["Terracotta","Blush","Sand","Brown","Theo bảng vải OTE"]}],
-    "images":window.productDetails.parco.images,
-    "sourceUrl":"https://tfw.space/products/parco-series"
   }
 });
 
@@ -2397,5 +2358,5 @@ Object.assign(window.productDetails,{
   niro.galleryLabels = [...schemes.map(scheme => ['Niro', `${scheme[0]} · ${scheme[1]}`]), ...niro.galleryLabels.slice(1)];
 }
 
-// Brochure-verified Anchor and Parco updates.
-Object.assign(window.productDetails,{"anchor":{"brand":"thefirstworkshop","productType":"Task Chair","description":"Anchor là ghế làm việc với tựa lưng lưới trên khung nylon và mặt ngồi đệm mút định hình bọc vải. Thiết kế hỗ trợ lưng và vai, kết hợp điều chỉnh chiều cao và độ ngả. Tựa đầu, đỡ thắt lưng, tay vịn 3D và cơ cấu trượt mặt ngồi là tùy chọn theo cấu hình.","specifications":"Dòng sản phẩm: Anchor staff chair, AC-S1\nTiêu chuẩn: khung lưng PA nylon, lưới CF-B, tay vịn PP cố định\nMặt ngồi: vải đàn hồi CF-B, mút định hình và plywood uốn 15 mm cấp E0\nCơ cấu tiêu chuẩn: khóa một vị trí, ngả 21°\nTrụ nâng: Class 3; hành trình 100 mm\nChiều cao mặt ngồi: 435–535 mm\nChân: nylon H350 mm; bánh xe PU 60 mm\nTùy chọn: tay vịn 3D, đỡ thắt lưng, tựa đầu và chân hợp kim nhôm H350\nCơ cấu tùy chọn: 3 nấc / 21° hoặc 4 nấc / 28°; trượt mặt ngồi 50 mm\nTựa đầu tùy chọn: nâng hạ 80 mm; xoay 75° / 90°\nĐỡ thắt lưng tùy chọn: điều chỉnh cao 25 mm; bản cơ bản không có\nMàu, vật liệu, giá và cấu hình giao hàng: xác nhận khi tư vấn","imageScale":98,"swatches":[],"images":["assets/products/anchor-office.jpg","assets/products/anchor-colour.jpg","assets/products/anchor-workspace.jpg","assets/products/anchor-team.jpg"],"galleryModes":["contain","contain","contain","contain"],"galleryLabels":[["Anchor","Office setting"],["Anchor","Team workspace"],["Anchor","Workspace"],["Anchor","Colour option"]]},"parco":{"brand":"TFW Collection","productType":"Hệ sofa mô-đun","imageScale":78,"swatches":[],"description":"Parco là hệ sofa mô-đun với khung thép sơn tĩnh điện, kết cấu đỡ bằng plywood và đệm mút định hình. Các mô-đun 1–3 chỗ có thể kết hợp thành bố cục thẳng, đối lưng, chữ L, chữ U hoặc 120°. Tựa lưng thấp, cao và ghế không lưng đáp ứng nhu cầu thư giãn, tập trung, tiếp khách và cộng tác.","specifications":"Kết cấu: khung kim loại sơn tĩnh điện, đỡ mặt ngồi bằng plywood, đệm mút định hình\nTựa lưng: thấp, cao hoặc không lưng; vách thẳng hoặc chữ L\nGhế không lưng (R × S × C): 1 chỗ 575 × 575 × 430 mm; 2 chỗ 1150 × 575 × 430 mm; 3 chỗ 1725 × 575 × 430 mm\nGhế lưng thấp: cao mặt ngồi 430 mm; cao tổng thể 730 mm\nGhế lưng cao: cao mặt ngồi 430 mm; cao tổng thể 1355 mm\nCụm 4 chỗ mở: 2370 × 2050 × 1355 mm\nCụm 4 chỗ khép kín: 2370 × 1795 × 1355 mm\nCụm 6 chỗ khép kín: 2370 × 2370 × 1355 mm\nTùy chọn: bàn trà, bàn phụ, tủ nhỏ, mặt làm việc và mô-đun điện tích hợp\nBàn và tủ: birch plywood; chân tăng chỉnh\nVải: đơn sắc, phối hai màu hoặc chuyển sắc; xác nhận theo cấu hình\nKích thước và giá cuối cùng: xác nhận theo mô-đun và phụ kiện","highlights":["Mô-đun 1–3 chỗ và cụm cộng tác","Tựa thấp, cao hoặc không lưng","Bàn, tủ và nguồn điện tùy chọn"],"optionGroups":[{"label":"Cấu hình","values":["1 seat","2 seats","3 seats","4-seat meeting pod","6-seat collaboration","120° layout"]}],"images":["assets/products/parco-single.jpg","assets/products/parco-open-office.jpg","assets/products/parco-semi-pods.jpg","assets/products/parco-focus.jpg","assets/products/parco-collaboration.jpg","assets/products/parco-lounge.jpg","assets/products/parco-modular.jpg","assets/products/parco-table.jpg"],"galleryModes":["contain","contain","contain","contain","contain","contain","contain","contain"],"sourceUrl":"https://tfw.space/products/parco-series"}});
+// Brochure-verified Anchor updates.
+Object.assign(window.productDetails,{"anchor":{"brand":"thefirstworkshop","productType":"Task Chair","description":"Anchor là ghế làm việc với tựa lưng lưới trên khung nylon và mặt ngồi đệm mút định hình bọc vải. Thiết kế hỗ trợ lưng và vai, kết hợp điều chỉnh chiều cao và độ ngả. Tựa đầu, đỡ thắt lưng, tay vịn 3D và cơ cấu trượt mặt ngồi là tùy chọn theo cấu hình.","specifications":"Dòng sản phẩm: Anchor staff chair, AC-S1\nTiêu chuẩn: khung lưng PA nylon, lưới CF-B, tay vịn PP cố định\nMặt ngồi: vải đàn hồi CF-B, mút định hình và plywood uốn 15 mm cấp E0\nCơ cấu tiêu chuẩn: khóa một vị trí, ngả 21°\nTrụ nâng: Class 3; hành trình 100 mm\nChiều cao mặt ngồi: 435–535 mm\nChân: nylon H350 mm; bánh xe PU 60 mm\nTùy chọn: tay vịn 3D, đỡ thắt lưng, tựa đầu và chân hợp kim nhôm H350\nCơ cấu tùy chọn: 3 nấc / 21° hoặc 4 nấc / 28°; trượt mặt ngồi 50 mm\nTựa đầu tùy chọn: nâng hạ 80 mm; xoay 75° / 90°\nĐỡ thắt lưng tùy chọn: điều chỉnh cao 25 mm; bản cơ bản không có\nMàu, vật liệu, giá và cấu hình giao hàng: xác nhận khi tư vấn","imageScale":98,"swatches":[],"images":["assets/products/anchor-office.jpg","assets/products/anchor-colour.jpg","assets/products/anchor-workspace.jpg","assets/products/anchor-team.jpg"],"galleryModes":["contain","contain","contain","contain"],"galleryLabels":[["Anchor","Office setting"],["Anchor","Team workspace"],["Anchor","Workspace"],["Anchor","Colour option"]]}});

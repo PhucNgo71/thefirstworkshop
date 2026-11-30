@@ -225,13 +225,6 @@
     "vatRate": 10,
     "vatAmount": 34670000
   },
-  "parco": {
-    "name": "Parco Sofa",
-    "basePrice": 19500000,
-    "price": 21450000,
-    "vatRate": 10,
-    "vatAmount": 1950000
-  },
   "easychair": {
     "name": "Easy Chair",
     "basePrice": 3300000,
