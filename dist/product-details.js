@@ -64,7 +64,7 @@ window.productDetails={
   "swatches": [],
   "listingDetail": "Ghế thư giãn · Chân gỗ hoặc thép",
   "description": "Tario thuộc bộ sưu tập thefirstworkshop, với tựa lưng cong ôm quanh mặt ngồi bọc vải. Kiểu dáng mềm mại phù hợp cho khu tiếp khách và không gian thư giãn. Ba phiên bản chân cho phép lựa chọn theo phong cách nội thất.",
-  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Tario\nVật liệu bọc: vải\nY-M2369: chân gỗ tự nhiên\nVE-TE-02: chân thép\nVE-TE-03: chân thép\nKích thước: 740 × 715 × 720 mm (L × W × H theo tài liệu hãng), áp dụng cho cả ba phiên bản\nMàu và vật liệu bọc: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Tario\nVật liệu bọc: vải\nY-M2369: chân gỗ tự nhiên\nVE-TE-02: chân thép\nVE-TE-03: chân thép\nKích thước: 740 × 715 × 720 mm (L × W × H theo tài liệu hãng), áp dụng cho cả ba phiên bản\nMàu và vật liệu bọc: xác nhận theo mẫu khi báo giá\nGiá: 13.500.000 VND chưa VAT; 14.850.000 VND đã gồm 10% VAT",
   "highlights": [
     "Tựa lưng cong liền tay vịn",
     "Bọc vải",
@@ -121,7 +121,7 @@ window.productDetails={
   "swatches": [],
   "listingDetail": "Ghế thư giãn · Lưng cao hoặc lưng thấp",
   "description": "FOX Plus thuộc bộ sưu tập thefirstworkshop, có tựa lưng ôm, đệm bọc vải và chân gỗ tự nhiên. Hai phiên bản lưng cao và lưng thấp phù hợp cho khu tiếp khách, góc đọc sách hoặc không gian thư giãn.",
-  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: FOX Plus\nVật liệu bọc: vải\nChân: gỗ tự nhiên\nVE-FX-04: lưng cao; 730 × 775 × 975 mm\nVE-FX-03: lưng thấp; 665 × 740 × 715 mm\nThứ tự kích thước: L × W × H theo tài liệu hãng\nChiều cao mặt ngồi: 410 mm, cả hai phiên bản\nMàu và vật liệu bọc: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: FOX Plus\nVật liệu bọc: vải\nChân: gỗ tự nhiên\nVE-FX-04: lưng cao; 730 × 775 × 975 mm\nVE-FX-03: lưng thấp; 665 × 740 × 715 mm\nThứ tự kích thước: L × W × H theo tài liệu hãng\nChiều cao mặt ngồi: 410 mm, cả hai phiên bản\nMàu và vật liệu bọc: xác nhận theo mẫu khi báo giá\nGiá: 17.000.000 VND chưa VAT; 18.700.000 VND đã gồm 10% VAT",
   "highlights": [
     "Lưng cao hoặc lưng thấp",
     "Chân gỗ tự nhiên",

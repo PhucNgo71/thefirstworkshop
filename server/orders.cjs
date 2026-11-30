@@ -27,7 +27,9 @@ function normalize(input, catalog) {
     notes: text(customer.notes, 1500, false)
   };
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(details.email) || !/^[+\d ()-]{7,40}$/.test(details.phone)) throw new OrderError('INVALID_DETAILS');
-  if (!['bank', 'cod'].includes(input.paymentMethod)) throw new OrderError('INVALID_PAYMENT_METHOD');
+  // Retain legacy methods so retries of already saved orders keep their fingerprint.
+  const paymentMethod = input.paymentMethod === undefined ? 'to_be_confirmed' : input.paymentMethod;
+  if (!['to_be_confirmed', 'bank', 'cod'].includes(paymentMethod)) throw new OrderError('INVALID_PAYMENT_METHOD');
   if (!Array.isArray(input.items) || !input.items.length || input.items.length > 50) throw new OrderError('INVALID_ITEMS');
   const seen = new Set();
   const items = input.items.map(item => {
@@ -45,7 +47,7 @@ function normalize(input, catalog) {
   if (!Number.isSafeInteger(subtotal) || subtotal > 10000000000) throw new OrderError('ORDER_TOO_LARGE');
   if (input.expectedSubtotal !== subtotal) throw new OrderError('PRICE_CHANGED', 409);
   const tax = items.every(item=>item.vatRate===10) ? {vatRate:10, netSubtotal:items.reduce((sum,item)=>sum+item.netLineTotal,0), vatIncluded:items.reduce((sum,item)=>sum+item.vatLineTotal,0)} : {};
-  return {requestId: input.requestId.toLowerCase(), privacyConsent, customer: details, items, subtotal, ...tax, currency: 'VND', paymentMethod: input.paymentMethod};
+  return {requestId: input.requestId.toLowerCase(), privacyConsent, customer: details, items, subtotal, ...tax, currency: 'VND', paymentMethod};
 }
 function makeOrder(normalized, now = new Date()) {
   return {...normalized, privacyConsent:{...normalized.privacyConsent, recordedAt:now.toISOString()}, orderNumber: 'TFW-' + normalized.requestId.replaceAll('-', '').toUpperCase(), orderDate: now.toISOString(), paymentStatus: 'Unpaid', orderStatus: 'Received', deliveryFee: null, discount: 0};
@@ -64,14 +66,14 @@ function excelRow(order) {
     TaxCode: cell(order.customer.taxCode), DeliveryAddress: cell(order.customer.address), City: '', District: '', Ward: '',
     OrderItems: JSON.stringify(order.items), TotalQuantity: order.items.reduce((sum,i) => sum+i.quantity,0),
     SubtotalVND: order.subtotal, DiscountVND: 0, DeliveryFeeVND: 'To be confirmed', TotalVND: order.subtotal,
-    PaymentMethod: order.paymentMethod, PaymentStatus: 'Unpaid', OrderStatus: 'Received - delivery to be confirmed',
+    PaymentMethod: order.paymentMethod, PaymentStatus: 'Unpaid', OrderStatus: 'Received - final order to be confirmed',
     Notes: cell(notes), Source: 'tfw.space', RequestId: order.requestId, EmailStatus: 'Pending'
   };
 }
 function mail(order) {
   const money = amount => new Intl.NumberFormat('vi-VN').format(amount) + ' VND';
   const testLabel = order.customer.name.startsWith('TEST ') ? 'TEST — DO NOT FULFIL — ' : '';
-  const content = `<h1>thefirstworkshop — Order request / Đơn đặt hàng</h1><p>${escape(order.orderNumber)}</p><p>Thank you, ${escape(order.customer.name)}.</p><p>${escape(order.customer.address)}</p><table><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Subtotal</th></tr>${order.items.map(i=>`<tr><td>${escape(i.name)}<br>${escape(i.options)}</td><td>${i.quantity}</td><td>${money(i.unitPrice)}</td><td>${money(i.lineTotal)}</td></tr>`).join('')}</table><p>Product subtotal: ${money(order.subtotal)}</p><p>Payment: ${escape(order.paymentMethod)} — UNPAID / CHƯA THANH TOÁN.</p><p>Delivery charges, availability and final configuration require confirmation. This is an order acknowledgement, not a payment receipt or tax invoice. Please wait for our team before transferring payment.</p><p>Phí giao hàng và cấu hình sẽ được xác nhận. Vui lòng chờ đội ngũ của chúng tôi xác nhận trước khi thanh toán.</p><p>Contact: hi@tfw.space</p>`;
+  const content = `<h1>thefirstworkshop — Order request / Đơn đặt hàng</h1><p>${escape(order.orderNumber)}</p><p>Thank you, ${escape(order.customer.name)}.</p><p>${escape(order.customer.address)}</p><table><tr><th>Product</th><th>Quantity</th><th>Unit price</th><th>Subtotal</th></tr>${order.items.map(i=>`<tr><td>${escape(i.name)}<br>${escape(i.options)}</td><td>${i.quantity}</td><td>${money(i.unitPrice)}</td><td>${money(i.lineTotal)}</td></tr>`).join('')}</table><p>Product subtotal: ${money(order.subtotal)}</p><p>UNPAID / CHƯA THANH TOÁN.</p><p>We have received your order request. TFW will contact you to confirm the products, delivery charges and final order total. Online payment is not available. This acknowledgement is not a final order confirmation, payment receipt or tax invoice.</p><p>Chúng tôi đã nhận yêu cầu đặt hàng. TFW sẽ liên hệ để xác nhận sản phẩm, phí giao hàng và tổng giá trị đơn hàng cuối cùng. Website không hỗ trợ thanh toán trực tuyến. Đây là thông báo tiếp nhận yêu cầu, không phải xác nhận đơn hàng cuối cùng, biên nhận thanh toán hoặc hóa đơn thuế.</p><p>Contact: hi@tfw.space</p>`;
   const customerDetails = `<h2>Customer details / Thông tin khách hàng</h2><p>Email: ${escape(order.customer.email)}<br>Phone: ${escape(order.customer.phone)}<br>Company: ${escape(order.customer.company)}<br>Tax code: ${escape(order.customer.taxCode)}</p><p>Notes: ${escape(order.customer.notes)}</p>`;
   const vatSummary = order.vatRate===10 ? `<p><strong>Prices include 10% VAT / Giá đã bao gồm 10% VAT.</strong></p><p>Net products / Trước VAT: ${money(order.netSubtotal)}<br>VAT included / VAT đã gồm: ${money(order.vatIncluded)}<br>Products including VAT / Sản phẩm gồm VAT: ${money(order.subtotal)}</p>` : '';
   const completeContent = (testLabel ? '<p><strong>TEST ONLY — DO NOT FULFIL / ĐƠN KIỂM TRA — KHÔNG GIAO HÀNG</strong></p>' : '') + vatSummary + content + customerDetails;

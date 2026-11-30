@@ -40,19 +40,10 @@
     const messages={agree:["Bạn đã đồng ý xử lý và chia sẻ thông tin để thực hiện đơn hàng. Lựa chọn này chỉ áp dụng cho đơn bạn gửi.","You agreed to processing and sharing information to fulfil your order. This choice applies only to the order you submit."],decline:["Bạn đã chọn không đồng ý. Website sẽ không gửi đơn khi lựa chọn này đang được chọn. Bạn vẫn có thể xem sản phẩm hoặc liên hệ hi@tfw.space để được tư vấn.","You chose not to agree. The website will not submit an order while this option is selected. You can still browse products or contact hi@tfw.space for assistance."],unset:["Vui lòng chọn Đồng ý hoặc Không đồng ý trước khi gửi đơn.","Please choose Agree or Do not agree before submitting an order."]};
     document.getElementById('orderPrivacyStatus').textContent=messages[choice||'unset'][en()?1:0];
   }
-  function safePaymentUI() {
-    updatePrivacyChoice();
-    form.querySelector('input[value="card"]')?.closest('label')?.remove();
-    const cards=document.getElementById('cardFields');
-    cards.replaceChildren(); cards.hidden=true;
-    if(!form.querySelector('input[name="payment"]:checked')) form.querySelector('input[value="bank"]').checked=true;
-    document.getElementById('bankDetails').hidden=form.elements.payment.value!=='bank';
-    const note=form.querySelector('.demo-note');
-    if(note) note.textContent=en()?'No online payment is collected. Delivery and final configuration will be confirmed by our team.':'Không thu tiền trực tuyến. Đội ngũ của chúng tôi sẽ xác nhận phí giao hàng và cấu hình cuối cùng.';
-  }
-  safePaymentUI();
-  document.addEventListener('tfw:languagechange',safePaymentUI);
-  form.onchange=event=>{if(event.target.name==='payment')safePaymentUI();if(event.target.name==='privacyChoice')updatePrivacyChoice();};
+  // Orders are requests only; no payment method or banking details are collected.
+  updatePrivacyChoice();
+  document.addEventListener('tfw:languagechange',updatePrivacyChoice);
+  form.onchange=event=>{if(event.target.name==='privacyChoice')updatePrivacyChoice();};
   form.onsubmit=async event=>{
     event.preventDefault(); if(busy) return;
     if(form.elements.privacyChoice.value!=='agree'){updatePrivacyChoice();document.querySelector('#orderPrivacyConsent input').focus();return;}
@@ -60,7 +51,7 @@
     error.hidden=true;
     const items=cartData().map(p=>({id:p.id,quantity:p.qty,options:p.canonicalOptions||selectedOptions[p.id]||window.slsDefaultOrderOptions?.[p.id]||'Standard configuration — final details to be confirmed'}));
     if(!items.length) return;
-    const payload={privacyConsent:{accepted:true,noticeVersion:privacyNoticeVersion},customer:Object.fromEntries(['name','phone','email','address','company','taxCode','notes'].map(key=>[key,form.elements[key].value.trim()])),items,paymentMethod:form.elements.payment.value,expectedSubtotal:total(),website:form.elements.website.value};
+    const payload={privacyConsent:{accepted:true,noticeVersion:privacyNoticeVersion},customer:Object.fromEntries(['name','phone','email','address','company','taxCode','notes'].map(key=>[key,form.elements[key].value.trim()])),items,paymentMethod:'to_be_confirmed',expectedSubtotal:total(),website:form.elements.website.value};
     const signature=JSON.stringify(payload);
     // Preserve the same id across a timeout or reload. Changed customer/cart data
     // gets a new id, except ambiguous outcomes require reconciliation first.
@@ -81,9 +72,6 @@
       }
       if(result.status!=='received' || !/^TFW-[A-F0-9]{32}$/.test(result.orderNumber)) throw new Error('INVALID_RESPONSE');
       document.getElementById('orderNumber').textContent=result.orderNumber;
-      const status=document.createElement('p');
-      status.textContent=en()?'Your request has been saved. Email and Excel processing may still be pending. No payment has been collected.':'Yêu cầu đã được lưu. Email và cập nhật Excel có thể đang được xử lý. Chưa thu tiền thanh toán.';
-      document.querySelector('#successState [data-order-status]')?.remove();status.dataset.orderStatus='true';document.getElementById('successState').append(status);
       form.hidden=true;document.getElementById('successState').hidden=false;
       // Remove only the quantities actually submitted; retain later cart additions.
       for(const item of items){cart[item.id]=Math.max(0,(cart[item.id]||0)-item.quantity);if(!cart[item.id])delete cart[item.id];}saveCart();
@@ -97,5 +85,5 @@
       notify(notReady?'Đặt hàng trực tuyến chưa sẵn sàng. Vui lòng liên hệ hi@tfw.space. Giỏ hàng được giữ nguyên.':'Chưa xác nhận được kết quả. Giỏ hàng được giữ nguyên. Thử lại với cùng thông tin hoặc liên hệ hi@tfw.space.',notReady?'Online ordering is not ready. Contact hi@tfw.space. Your cart is unchanged.':'We could not confirm the result. Your cart is unchanged. Retry with the same details or contact hi@tfw.space.');
     } finally {busy=false;updatePrivacyChoice();form.removeAttribute('aria-busy');}
   };
-  document.getElementById('continueShopping').onclick=()=>{closeCheckout();form.reset();safePaymentUI();form.hidden=false;document.getElementById('successState').hidden=true;error.hidden=true;location.hash='shop';};
+  document.getElementById('continueShopping').onclick=()=>{closeCheckout();form.reset();updatePrivacyChoice();form.hidden=false;document.getElementById('successState').hidden=true;error.hidden=true;location.hash='shop';};
 })();

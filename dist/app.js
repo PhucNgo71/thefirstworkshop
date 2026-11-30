@@ -12,8 +12,8 @@ const catalogDetails={
 };
 const catalogEntries=[
  ["luno","Luno / thefirstworkshop","Loose Furniture",0,"assets/products/luno-s-0.png","luno"],
- ["tario","Tario / thefirstworkshop","Loose Furniture",0,"assets/products/tario-y-m2369-0.png","tario"],
- ["fox-plus","FOX Plus / thefirstworkshop","Loose Furniture",0,"assets/products/fox-plus-ve-fx-04-0.png","fox-plus"],
+ ["tario","Tario / thefirstworkshop","Loose Furniture",13500000,"assets/products/tario-y-m2369-0.png","tario"],
+ ["fox-plus","FOX Plus / thefirstworkshop","Loose Furniture",17000000,"assets/products/fox-plus-ve-fx-04-0.png","fox-plus"],
  ['simpl-screens','SIMPL Screens / Zenith','Accessories',0,'assets/products/zenith-simpl-main.jpg','simpl-screens'],
  ['precinct-screens','PRECINCT Screens / Zenith','Accessories',0,'assets/products/zenith-precinct-screen-cutout.png','precinct-screens'],
  ['screen-fabric-1400','Tabletop-Mounted Screen / Standard Fabric','Accessories',2500000,'assets/products/screen-fabric-1400-angle.png','screen-fabric-1400'],
@@ -326,7 +326,7 @@ function total(){return cartData().reduce((s,p)=>s+p.price*p.qty,0)}
 function renderCart(){const data=cartData();$('#cartCount').textContent=data.reduce((s,p)=>s+p.qty,0);$('#cartSubtotal').textContent=money(total());$('#cartItems').innerHTML=data.length?data.map(p=>`<article class="cart-line"><div><h3>${p.name}</h3><p>${money(p.price)}</p><div class="quantity"><button data-minus="${p.id}" aria-label="Giảm ${p.name}">−</button><span>${p.qty}</span><button data-plus="${p.id}" aria-label="Tăng ${p.name}">+</button></div></div><strong>${money(p.price*p.qty)}</strong></article>`).join(''):'<div class="empty-cart"><p>Giỏ hàng đang trống.</p><a class="arrow-link" href="#shop" id="emptyShopLink">Khám phá sản phẩm →</a></div>';$$('[data-minus]').forEach(b=>b.onclick=()=>{cart[b.dataset.minus]--;if(cart[b.dataset.minus]<=0)delete cart[b.dataset.minus];saveCart()});$$('[data-plus]').forEach(b=>b.onclick=()=>{cart[b.dataset.plus]++;saveCart()});$('#checkoutButton').disabled=!data.length;window.applyI18n?.();}
 function openCart(){renderCart();$('#overlay').hidden=false;$('#cartDrawer').classList.add('open');$('#cartDrawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>$('#closeCart').focus(),50)}
 function closeCart(){ $('#cartDrawer').classList.remove('open');$('#cartDrawer').setAttribute('aria-hidden','true');$('#overlay').hidden=true;document.body.style.overflow=$('#productDetail').classList.contains('open')?'hidden':'';}
-function openCheckout(){if(!cartData().length)return;closeCart();const data=cartData();$('#checkoutItems').innerHTML=data.map(p=>`<article class="checkout-line"><div><h3>${p.name} × ${p.qty}</h3><p>${p.configurationLabel||p.detail}</p></div><strong>${money(p.price*p.qty)}</strong></article>`).join('');$('#summaryTotal').textContent=$('#checkoutTotal').textContent=money(total());$('#checkout').classList.add('open');$('#checkout').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';window.applyI18n?.();setTimeout(()=>$('#closeCheckout').focus(),50)}
+function openCheckout(){if(!cartData().length)return;closeCart();const data=cartData();$('#checkoutItems').innerHTML=data.map(p=>`<article class="checkout-line"><div><h3>${p.name} × ${p.qty}</h3><p>${p.configurationLabel||p.detail}</p></div><strong>${money(p.price*p.qty)}</strong></article>`).join('');$('#summaryTotal').textContent=money(total());$('#checkout').classList.add('open');$('#checkout').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';window.applyI18n?.();setTimeout(()=>$('#closeCheckout').focus(),50)}
 function closeCheckout(){ $('#checkout').classList.remove('open');$('#checkout').setAttribute('aria-hidden','true');document.body.style.overflow=$('#productDetail').classList.contains('open')?'hidden':'';}
 let activeProductId=null;let activePurchaseId=null;
 function openProductDetail(id){
@@ -360,10 +360,9 @@ $('#sortProducts').onchange=e=>{activeSort=e.target.value;renderProducts()};$('#
 $('#cartButton').onclick=openCart;$('#closeCart').onclick=closeCart;$('#overlay').onclick=closeCart;$('#checkoutButton').onclick=openCheckout;$('#closeCheckout').onclick=closeCheckout;
 $('#closeProductDetail').onclick=closeProductDetail;$('#detailAddButton').onclick=()=>{if(!activeProductId)return;const product=products.find(p=>p.id===activeProductId);product?.contactOnly?requestQuote(product.id):addToCart(activePurchaseId||activeProductId)};$('#detailLangToggle').onclick=()=>$('#langToggle').click();
 $('.detail-brand').onclick=closeProductDetail;
-$('#paymentForm').onchange=e=>{if(e.target.name==='payment'){const card=e.target.value==='card';$('#cardFields').hidden=!card;$('#bankDetails').hidden=e.target.value!=='bank';$$('#cardFields input').forEach(i=>i.required=card)}};
 // Fail closed if the real checkout module is unavailable; never fabricate an order.
 $('#paymentForm').onsubmit=e=>{e.preventDefault();showToast('Online ordering is unavailable. Please contact hi@tfw.space. Your cart is unchanged.');};
-$('#continueShopping').onclick=()=>{closeCheckout();$('#paymentForm').reset();$('#cardFields').hidden=false;$('#bankDetails').hidden=true;$$('#cardFields input').forEach(i=>i.required=true);$('#paymentForm').hidden=false;$('#successState').hidden=true;location.hash='shop'};
+$('#continueShopping').onclick=()=>{closeCheckout();$('#paymentForm').reset();$('#paymentForm').hidden=false;$('#successState').hidden=true;location.hash='shop'};
 function updateWorkstationConfiguration(input){
  const selected=input.value;
  const renderStates={

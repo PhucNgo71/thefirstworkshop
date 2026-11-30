@@ -1,4 +1,12 @@
 const english = {
+  "Phí giao hàng và tổng giá trị đơn sẽ được TFW xác nhận.":"TFW will confirm delivery charges and the final order total.",
+  "Tiếp tục đặt hàng":"Continue to order request",
+  "Đóng đặt hàng":"Close order request",
+  "Đặt hàng trực tuyến":"Online ordering",
+  "Yêu cầu đặt hàng":"Order request",
+  "Website chỉ tiếp nhận yêu cầu đặt hàng, không hỗ trợ thanh toán trực tuyến. TFW sẽ liên hệ để xác nhận sản phẩm, phí giao hàng và tổng giá trị đơn hàng cuối cùng.":"This website accepts order requests only; online payment is not available. TFW will contact you to confirm the products, delivery charges and final order total.",
+  "Gửi yêu cầu đặt hàng":"Send order request",
+  "TFW sẽ liên hệ để xác nhận đơn hàng cuối cùng. Website không thu tiền thanh toán.":"TFW will contact you to confirm your final order. No payment is collected on this website.",
  "Hàng có sẵn: giao trong 2–4 ngày.":"In-stock items: delivery in 2–4 days.",
  "Hàng sản xuất trong nước: 4 tuần.":"Local manufacture: 4 weeks.",
  "Hàng nhập khẩu: 6–8 tuần.":"Imports: 6–8 weeks.",
@@ -235,7 +243,7 @@ function applyLanguage(){
     if(source.placeholder!==null)element.setAttribute('placeholder',currentLanguage==='en'?({
       'Bàn, ghế, phụ kiện...':'Desks, chairs, accessories...','Nguyễn Minh Anh':'Alex Nguyen','0909 000 000':'0909 000 000','ban@email.com':'you@email.com','Số nhà, đường, phường, quận':'Street, ward, district'
     }[source.placeholder]||source.placeholder):source.placeholder);
-    if(source.ariaLabel!==null){let translated=({'Điều hướng chính':'Main navigation','Danh mục sản phẩm':'Product categories','Lọc sản phẩm':'Filter products','Màu hoàn thiện':'Available finishes','Đóng giỏ hàng':'Close cart','Đóng thanh toán':'Close checkout','Đóng tìm kiếm':'Close search','Liên hệ tư vấn':'Request a consultation'}[source.ariaLabel]||source.ariaLabel);translated=translated.replace(/^Thêm (.+) vào giỏ$/,'Add $1 to cart').replace(/^Xem chi tiết (.+)$/,'View $1 details').replace(/^Xem (.+)$/,'View $1').replace(/^Giảm (.+)$/,'Decrease $1').replace(/^Tăng (.+)$/,'Increase $1');element.setAttribute('aria-label',currentLanguage==='en'?translated:source.ariaLabel)}
+    if(source.ariaLabel!==null){let translated=({'Điều hướng chính':'Main navigation','Danh mục sản phẩm':'Product categories','Lọc sản phẩm':'Filter products','Màu hoàn thiện':'Available finishes','Đóng giỏ hàng':'Close cart','Đóng đặt hàng':'Close order request','Đóng tìm kiếm':'Close search','Liên hệ tư vấn':'Request a consultation'}[source.ariaLabel]||source.ariaLabel);translated=translated.replace(/^Thêm (.+) vào giỏ$/,'Add $1 to cart').replace(/^Xem chi tiết (.+)$/,'View $1 details').replace(/^Xem (.+)$/,'View $1').replace(/^Giảm (.+)$/,'Decrease $1').replace(/^Tăng (.+)$/,'Increase $1');element.setAttribute('aria-label',currentLanguage==='en'?translated:source.ariaLabel)}
   });
   const toggle=document.getElementById('langToggle');
   if(toggle){toggle.textContent=currentLanguage==='vi'?'EN':'VI';toggle.setAttribute('aria-label',currentLanguage==='vi'?'Switch to English':'Chuyển sang tiếng Việt')}

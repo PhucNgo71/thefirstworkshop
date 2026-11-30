@@ -42,3 +42,5 @@ test('cron rejects missing/wrong secret and preview environment before reading o
  const preview=response();await cronHandler({env:{...env,VERCEL_ENV:'preview'},reports})({method:'GET',headers:{authorization:'Bearer '+env.CRON_SECRET}},preview);assert.equal(preview.statusCode,401);
  const config=require('../vercel.json');assert.deepEqual(config.crons.find(job=>job.path==='/api/weekly-report'),{path:'/api/weekly-report',schedule:'0 1 * * 1'});
 });
+
+ test('request-only orders show pending confirmation, never cash on delivery in Excel',async()=>{const data=await collect(fakeReader(),now);data.orders[0].order.paymentMethod='to_be_confirmed';const wb=new ExcelJS.Workbook();await wb.xlsx.load(await buildWorkbook(data));assert.equal(wb.getWorksheet('Don hang').getCell('L6').value,'Chờ TFW xác nhận');assert.equal(wb.getWorksheet('Don hang').getCell('L7').value,'Chuyển khoản');});
