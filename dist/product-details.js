@@ -1,5 +1,119 @@
 // Product details compiled from public TFW and manufacturer product pages.
 window.productDetails={
+"lux": {
+  "brand": "thefirstworkshop",
+  "productType": "Bàn họp và cộng tác",
+  "imageScale": 130,
+  "swatches": [],
+  "listingDetail": "Bàn họp MFC và gỗ tự nhiên · Dài 1600–4800 mm",
+  "description": "Lux thuộc bộ sưu tập thefirstworkshop, kết hợp mặt bàn MFC và chân gỗ tự nhiên dạng chữ A. Các cấu hình bàn ngắn và bàn dài phù hợp cho họp nhóm, làm việc chung và không gian cộng tác.",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Lux\nMã sản phẩm: F-F-0102a\nVật liệu: MFC và gỗ tự nhiên\nQuy cách (D × R × C), theo thông số hãng:\n1600 × 1200 × 725 mm\n2000 × 1200 × 725 mm\n2200 × 1200 × 725 mm\n2400 × 1200 × 725 mm\n3200 × 1200 × 718 mm\n4800 × 1200 × 725 mm\nHoàn thiện và cấu hình: xác nhận khi báo giá\nGhế, đèn và phụ kiện trong ảnh: xác nhận riêng khi báo giá\nGiá: liên hệ báo giá",
+  "highlights": [
+    "MFC và gỗ tự nhiên",
+    "Chân gỗ dạng chữ A",
+    "Sáu kích thước bàn"
+  ],
+  "images": [
+    "assets/products/lux-f-f-0102a-1.png",
+    "assets/products/lux-f-f-0102a-2.png",
+    "assets/products/lux-f-f-0102a-3.png",
+    "assets/products/lux-f-f-0102a-0.png"
+  ],
+  "galleryModes": [
+    "contain",
+    "contain",
+    "contain",
+    "contain"
+  ],
+  "galleryLabels": [
+    [
+      "F-F-0102a",
+      "Bàn đơn · Tông gỗ sáng"
+    ],
+    [
+      "F-F-0102a",
+      "Bàn nối dài · Tông gỗ sáng"
+    ],
+    [
+      "F-F-0102a",
+      "Bàn dài · Tông gỗ sáng"
+    ],
+    [
+      "F-F-0102a",
+      "Bố trí tham khảo với ghế và đèn"
+    ]
+  ],
+  "sourceUrl": "https://www.vergodesign.com/lux/F-F-0102a.html"
+},
+"oscar-coffee-table": {
+  "brand": "thefirstworkshop",
+  "productType": "Bàn trà và bàn phụ",
+  "imageScale": 150,
+  "swatches": [],
+  "listingDetail": "Bàn trà veneer và gỗ tự nhiên · Bốn mẫu",
+  "description": "Oscar Coffee Table thuộc bộ sưu tập thefirstworkshop, với mặt bàn veneer và kết cấu gỗ tự nhiên. Các mẫu tròn và bầu dục, chân trụ đơn hoặc đôi, phù hợp cho khu tiếp khách, góc sofa và không gian thư giãn.",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Oscar Table\nVật liệu: veneer và gỗ tự nhiên\nOS-2: bàn tròn; Ø800 × H350 mm hoặc Ø1000 × H380 mm\nOS-1: bàn phụ tròn; Ø500 × H450 mm hoặc Ø500 × H550 mm\nOS-W3: bàn tròn; Ø600 × H450 mm\nOS-6-1: bàn bầu dục; 1200 × 600 × 350 mm (D × R × C)\nHoàn thiện: tông gỗ sáng hoặc tối theo ảnh tham khảo; xác nhận theo mẫu\nGiá: liên hệ báo giá",
+  "highlights": [
+    "Veneer và gỗ tự nhiên",
+    "Bốn mẫu bàn trà và bàn phụ",
+    "Chân trụ đơn hoặc đôi"
+  ],
+  "images": [
+    "assets/products/oscar-os-2-1.png",
+    "assets/products/oscar-os-2-0.png",
+    "assets/products/oscar-os-1-0.png",
+    "assets/products/oscar-os-1-1.png",
+    "assets/products/oscar-os-w3-0.png",
+    "assets/products/oscar-os-w3-1.png",
+    "assets/products/oscar-os-6-1-0.png",
+    "assets/products/oscar-os-6-1-1.png"
+  ],
+  "galleryModes": [
+    "contain",
+    "contain",
+    "contain",
+    "contain",
+    "contain",
+    "contain",
+    "contain",
+    "contain"
+  ],
+  "galleryLabels": [
+    [
+      "OS-2",
+      "Bàn tròn · Tông gỗ sáng"
+    ],
+    [
+      "OS-2",
+      "Bàn tròn · Tông gỗ tối"
+    ],
+    [
+      "OS-1",
+      "Bàn phụ · Tông gỗ sáng"
+    ],
+    [
+      "OS-1",
+      "Bàn phụ · Tông gỗ tối"
+    ],
+    [
+      "OS-W3",
+      "Bàn tròn · Tông gỗ sáng"
+    ],
+    [
+      "OS-W3",
+      "Bàn tròn · Tông gỗ tối"
+    ],
+    [
+      "OS-6-1",
+      "Bàn bầu dục · Tông gỗ sáng"
+    ],
+    [
+      "OS-6-1",
+      "Bàn bầu dục · Tông gỗ tối"
+    ]
+  ],
+  "sourceUrl": "https://www.vergodesign.com/oscar-table/"
+},
 "mushroom-coffee-table": {
   "brand": "thefirstworkshop",
   "productType": "Bàn trà tròn",
