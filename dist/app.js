@@ -11,6 +11,7 @@ const catalogDetails={
  'Accessories':'Phụ kiện không gian làm việc'
 };
 const catalogEntries=[
+ ["flex","Flex / thefirstworkshop","Loose Furniture",0,"assets/products/flex-0.png","flex"],
  ["lux","Lux / thefirstworkshop","System Furniture",0,"assets/products/lux-f-f-0102a-1.png","lux"],
  ["oscar-coffee-table","Oscar Coffee Table / thefirstworkshop","Loose Furniture",0,"assets/products/oscar-os-2-1.png","oscar-coffee-table"],
  ["mushroom-coffee-table","Mushroom Coffee Table / thefirstworkshop","Loose Furniture",0,"assets/products/mushroom-mrfb04-0.png","mushroom-coffee-table"],
@@ -22,7 +23,6 @@ const catalogEntries=[
  ['screen-fabric-1400','Tabletop-Mounted Screen / Standard Fabric','Accessories',2500000,'assets/products/screen-fabric-1400-angle.png','screen-fabric-1400'],
  ['modesty-mfc-1400','MFC Modesty Panel / 1400 mm Tabletop','Accessories',1363636,'assets/products/modesty-mfc-1400-dark-wood.png','modesty-mfc-1400'],
  ['modesty-steel','Steel Modesty Panel','Accessories',2500000,'assets/products/modesty-steel.png','modesty-steel'],
- ['anchor','Anchor Staff Chair','Seatings',4700000,'assets/products/anchor-main.jpg','anchor'],
  ['niro','Niro / Zenith','Seatings',7000000,'assets/products/niro-green.jpg','niro'],
 ["furnipower-pixel","PIXEL Modular Socket EU / Furnipower","Accessories",0,"assets/products/furnipower-pixel.jpg","furnipower-pixel"],
 ["furnipower-flip","GaN USB Flip Cover / Furnipower","Accessories",0,"assets/products/furnipower-flip.jpg","furnipower-flip"],
@@ -93,6 +93,7 @@ const catalogEntries=[
  ['hag-capisco-puls','HÅG Capisco Puls 8020 / Flokk','Seatings',23181818,'assets/products/hag-capisco-puls-8020-black-front_left.webp','hag-capisco-puls'],
  ['wichair','WiChair / Wilkhahn','Seatings',17000000,'assets/products/wilkhahn-wichair-oak-cutout.webp','wichair'],
  ['daeha-dm3-500','DM3-500 / thefirstworkshop','Seatings',6000000,'assets/products/dm3-500-studio-cutout.webp','daeha-dm3-500'],
+ ['anchor','Anchor Staff Chair','Seatings',4700000,'assets/products/anchor-main.jpg','anchor'],
  ['ae5','AE5-FF100','Monitor Arm & Docking',2200000,'https://cdn.hstatic.net/products/200000617147/ae5-5_ad788b5f33704e3084cc3e2a1b8e05b8_large.png','ae5-100'],
  ['ct206','CT 206','Monitor Arm & Docking',5500000,'https://cdn.hstatic.net/products/200000617147/image_2025-08-25_144515_441_db419cce294f42dcb0d89b1bf861ea68_large.png','ct-206'],
  ['mconnect3','M/Connect 3','Monitor Arm & Docking',21000000,'https://product.hstatic.net/200000617147/product/mc3_environmental_6734634215824594bc15054d4c9d7dec_large.jpg','m-connect-3'],
@@ -289,8 +290,8 @@ const productImageScale=product=>manufacturerOverrides[product.id]?.imageScale||
 const productSwatches=product=>manufacturerOverrides[product.id]?.swatches||window.productDetails?.[product.id]?.swatches||product.swatches;
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 function featuredBrandPriority(product){
- // Keep DM3-500 beside WiChair as requested, independently of its collection label.
- if(product.id==='daeha-dm3-500')return 2;
+ // Keep WiChair, DM3-500 and Anchor together, independently of their collection labels.
+ if(['daeha-dm3-500','anchor'].includes(product.id))return 2;
  const brand=String(window.productGalleryOverrides?.[product.id]?.brand||manufacturerOverrides[product.id]?.brand||window.productDetails?.[product.id]?.brand||'').trim().toLowerCase();
  if(brand==='zenith')return 0;
  if(['thefirstworkshop','tfw','tfw collection'].includes(brand))return 1;

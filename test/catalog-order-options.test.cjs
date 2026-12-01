@@ -53,10 +53,15 @@ test('Featured order groups Zenith then TFW, stably, across every category witho
   }
   const ranked=evaluate('Object.fromEntries(products.map(p=>[p.id,featuredBrandPriority(p)]))');
   for(const id of ['niro','vox','khyn','jac-chairs','precinct-focus-workpod'])assert.equal(ranked[id],0);
-  for(const id of ['anchor','shirly','ck06','dress04'])assert.equal(ranked[id],1);
+  for(const id of ['shirly','ck06','dress04'])assert.equal(ranked[id],1);
   assert.equal(ranked['sls-470-pro'],2);
   const seating=evaluate("catalogViewProducts('Seatings').map(p=>p.id)");
   assert.equal(seating.indexOf('khyn'),seating.indexOf('vox')+1);
+  for(const category of ['all','Seatings']){
+    const ids=evaluate(`catalogViewProducts('${category}').map(p=>p.id)`);
+    assert.equal(ids.indexOf('daeha-dm3-500'),ids.indexOf('wichair')+1);
+    assert.equal(ids.indexOf('anchor'),ids.indexOf('daeha-dm3-500')+1);
+  }
   assert.deepEqual(evaluate('products.map(p=>p.id)'),original);
 });
 

@@ -1,5 +1,44 @@
 // Product details compiled from public TFW and manufacturer product pages.
 window.productDetails={
+"flex": {
+  "brand": "thefirstworkshop",
+  "productType": "Bàn phụ",
+  "imageScale": 160,
+  "swatches": [],
+  "listingDetail": "Bàn phụ mặt MDF · Chân thép · Cao 650 mm",
+  "description": "Flex thuộc bộ sưu tập thefirstworkshop, với mặt MDF bo góc và chân thép lệch tâm. Thiết kế gọn phù hợp đặt cạnh ghế lounge hoặc sofa tại khu tiếp khách và không gian làm việc linh hoạt.",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Flex\nKích thước (D × R × C): 450 × 350 × 650 mm\nMặt bàn: MDF\nChân và đế: thép\nMàu sắc và hoàn thiện: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá",
+  "highlights": [
+    "Mặt MDF bo góc",
+    "Chân thép lệch tâm",
+    "Cao 650 mm"
+  ],
+  "images": [
+    "assets/products/flex-0.png",
+    "assets/products/flex-1.png",
+    "assets/products/flex-3.png"
+  ],
+  "galleryModes": [
+    "contain",
+    "contain",
+    "contain"
+  ],
+  "galleryLabels": [
+    [
+      "Flex",
+      "Góc nhìn phía trước"
+    ],
+    [
+      "Flex",
+      "Mặt trước"
+    ],
+    [
+      "Flex",
+      "Góc nhìn phía sau"
+    ]
+  ],
+  "sourceUrl": "https://www.vergodesign.com/flex/Flex.html"
+},
 "lux": {
   "brand": "thefirstworkshop",
   "productType": "Bàn họp và cộng tác",

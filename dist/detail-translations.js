@@ -1,4 +1,17 @@
 window.detailTranslations = {
+
+  "Bàn phụ": "Side Table",
+  "Bàn phụ mặt MDF · Chân thép · Cao 650 mm": "MDF side table · Steel base · 650 mm high",
+  "Flex thuộc bộ sưu tập thefirstworkshop, với mặt MDF bo góc và chân thép lệch tâm. Thiết kế gọn phù hợp đặt cạnh ghế lounge hoặc sofa tại khu tiếp khách và không gian làm việc linh hoạt.": "Flex, part of the thefirstworkshop collection, combines a rounded MDF top with an offset steel base. Its compact design suits lounge chairs and sofas in reception areas and flexible workspaces.",
+  "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Flex\nKích thước (D × R × C): 450 × 350 × 650 mm\nMặt bàn: MDF\nChân và đế: thép\nMàu sắc và hoàn thiện: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá": "Collection: thefirstworkshop\nProduct range: Flex\nDimensions (L × W × H): 450 × 350 × 650 mm\nTabletop: MDF\nColumn and base: steel\nColours and finishes: confirmed with samples at quotation\nPrice: contact for quotation",
+  "Mặt MDF bo góc": "Rounded MDF top",
+  "Chân thép lệch tâm": "Offset steel base",
+  "Cao 650 mm": "650 mm high",
+  "Góc nhìn phía trước": "Front perspective",
+  "Mặt trước": "Front view",
+  "Góc nhìn phía sau": "Rear perspective",
+  "(D × R × C): 450 × 350 × 650 mm": "(L × W × H): 450 × 350 × 650 mm"
+,
 "Bàn họp và cộng tác": "Meeting and Collaborative Table",
   "Bàn họp MFC và gỗ tự nhiên · Dài 1600–4800 mm": "MFC and solid wood table · 1600–4800 mm long",
   "Lux thuộc bộ sưu tập thefirstworkshop, kết hợp mặt bàn MFC và chân gỗ tự nhiên dạng chữ A. Các cấu hình bàn ngắn và bàn dài phù hợp cho họp nhóm, làm việc chung và không gian cộng tác.": "Lux, part of the thefirstworkshop collection, combines an MFC tabletop with A-frame solid wood legs. Short and extended configurations suit team meetings, shared work and collaborative spaces.",

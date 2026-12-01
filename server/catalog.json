@@ -1,4 +1,11 @@
 {
+  "flex": {
+    "name": "Flex / thefirstworkshop",
+    "basePrice": 0,
+    "price": 0,
+    "vatRate": 0,
+    "vatAmount": 0
+  },
   "lux": {
     "name": "Lux / thefirstworkshop",
     "basePrice": 0,
@@ -75,22 +82,6 @@
     "price": 2750000,
     "vatRate": 10,
     "vatAmount": 250000
-  },
-  "anchor": {
-    "name": "Anchor Staff Chair",
-    "basePrice": 4700000,
-    "price": 5170000,
-    "vatRate": 10,
-    "vatAmount": 470000,
-    "canonicalOptions": "Tựa đầu / Headrest: Không / Not included"
-  },
-  "anchor-headrest": {
-    "name": "Anchor Staff Chair — With headrest",
-    "basePrice": 5250000,
-    "price": 5775000,
-    "vatRate": 10,
-    "vatAmount": 525000,
-    "canonicalOptions": "Tựa đầu / Headrest: Có / Included"
   },
   "niro": {
     "name": "Niro / Zenith",
@@ -590,6 +581,22 @@
     "price": 6600000,
     "vatRate": 10,
     "vatAmount": 600000
+  },
+  "anchor": {
+    "name": "Anchor Staff Chair",
+    "basePrice": 4700000,
+    "price": 5170000,
+    "vatRate": 10,
+    "vatAmount": 470000,
+    "canonicalOptions": "Tựa đầu / Headrest: Không / Not included"
+  },
+  "anchor-headrest": {
+    "name": "Anchor Staff Chair — With headrest",
+    "basePrice": 5250000,
+    "price": 5775000,
+    "vatRate": 10,
+    "vatAmount": 525000,
+    "canonicalOptions": "Tựa đầu / Headrest: Có / Included"
   },
   "ae5": {
     "name": "AE5-FF100",
