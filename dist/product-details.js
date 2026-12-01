@@ -48,7 +48,7 @@ window.productDetails={
 "oscar-coffee-table": {
   "brand": "thefirstworkshop",
   "productType": "Bàn trà và bàn phụ",
-  "imageScale": 150,
+  "imageScale": 110,
   "swatches": [],
   "listingDetail": "Bàn trà veneer và gỗ tự nhiên · Bốn mẫu",
   "description": "Oscar Coffee Table thuộc bộ sưu tập thefirstworkshop, với mặt bàn veneer và kết cấu gỗ tự nhiên. Các mẫu tròn và bầu dục, chân trụ đơn hoặc đôi, phù hợp cho khu tiếp khách, góc sofa và không gian thư giãn.",
@@ -117,7 +117,7 @@ window.productDetails={
 "mushroom-coffee-table": {
   "brand": "thefirstworkshop",
   "productType": "Bàn trà tròn",
-  "imageScale": 190,
+  "imageScale": 140,
   "swatches": [],
   "listingDetail": "Bàn trà Ø800 mm · Mặt MFC · Chân bọc",
   "description": "Mushroom Coffee Table thuộc bộ sưu tập thefirstworkshop, kết hợp mặt bàn tròn MFC với chân trụ loe bọc mềm. Dáng bàn gọn, phù hợp đặt cạnh sofa trong khu tiếp khách và không gian thư giãn.",
