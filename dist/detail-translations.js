@@ -3,7 +3,7 @@ window.detailTranslations = {
   "Bàn phụ": "Side Table",
   "Bàn phụ mặt MDF · Chân thép · Cao 650 mm": "MDF side table · Steel base · 650 mm high",
   "Flex thuộc bộ sưu tập thefirstworkshop, với mặt MDF bo góc và chân thép lệch tâm. Thiết kế gọn phù hợp đặt cạnh ghế lounge hoặc sofa tại khu tiếp khách và không gian làm việc linh hoạt.": "Flex, part of the thefirstworkshop collection, combines a rounded MDF top with an offset steel base. Its compact design suits lounge chairs and sofas in reception areas and flexible workspaces.",
-  "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Flex\nKích thước (D × R × C): 450 × 350 × 650 mm\nMặt bàn: MDF\nChân và đế: thép\nMàu sắc và hoàn thiện: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá": "Collection: thefirstworkshop\nProduct range: Flex\nDimensions (L × W × H): 450 × 350 × 650 mm\nTabletop: MDF\nColumn and base: steel\nColours and finishes: confirmed with samples at quotation\nPrice: contact for quotation",
+  "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Flex\nKích thước (D × R × C): 450 × 350 × 650 mm\nMặt bàn: MDF\nChân và đế: thép\nMàu sắc và hoàn thiện: xác nhận theo mẫu khi báo giá\nGiá: 2.800.000 VND chưa VAT; 3.080.000 VND đã gồm 10% VAT": "Collection: thefirstworkshop\nProduct range: Flex\nDimensions (L × W × H): 450 × 350 × 650 mm\nTabletop: MDF\nColumn and base: steel\nColours and finishes: confirmed with samples at quotation\nPrice: VND 2,800,000 excluding VAT; VND 3,080,000 including 10% VAT",
   "Mặt MDF bo góc": "Rounded MDF top",
   "Chân thép lệch tâm": "Offset steel base",
   "Cao 650 mm": "650 mm high",

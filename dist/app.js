@@ -11,7 +11,7 @@ const catalogDetails={
  'Accessories':'Phụ kiện không gian làm việc'
 };
 const catalogEntries=[
- ["flex","Flex / thefirstworkshop","Loose Furniture",0,"assets/products/flex-0.png","flex"],
+ ["flex","Flex / thefirstworkshop","Loose Furniture",2800000,"assets/products/flex-0.png","flex"],
  ["lux","Lux / thefirstworkshop","System Furniture",0,"assets/products/lux-f-f-0102a-1.png","lux"],
  ["oscar-coffee-table","Oscar Coffee Table / thefirstworkshop","Loose Furniture",0,"assets/products/oscar-os-2-1.png","oscar-coffee-table"],
  ["mushroom-coffee-table","Mushroom Coffee Table / thefirstworkshop","Loose Furniture",0,"assets/products/mushroom-mrfb04-0.png","mushroom-coffee-table"],

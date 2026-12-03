@@ -7,7 +7,7 @@ window.productDetails={
   "swatches": [],
   "listingDetail": "Bàn phụ mặt MDF · Chân thép · Cao 650 mm",
   "description": "Flex thuộc bộ sưu tập thefirstworkshop, với mặt MDF bo góc và chân thép lệch tâm. Thiết kế gọn phù hợp đặt cạnh ghế lounge hoặc sofa tại khu tiếp khách và không gian làm việc linh hoạt.",
-  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Flex\nKích thước (D × R × C): 450 × 350 × 650 mm\nMặt bàn: MDF\nChân và đế: thép\nMàu sắc và hoàn thiện: xác nhận theo mẫu khi báo giá\nGiá: liên hệ báo giá",
+  "specifications": "Bộ sưu tập: thefirstworkshop\nDòng sản phẩm: Flex\nKích thước (D × R × C): 450 × 350 × 650 mm\nMặt bàn: MDF\nChân và đế: thép\nMàu sắc và hoàn thiện: xác nhận theo mẫu khi báo giá\nGiá: 2.800.000 VND chưa VAT; 3.080.000 VND đã gồm 10% VAT",
   "highlights": [
     "Mặt MDF bo góc",
     "Chân thép lệch tâm",
