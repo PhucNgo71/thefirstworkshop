@@ -14,3 +14,21 @@ test('Office layout uses catalog prices and existing images',()=>{
  for(const id of ids)assert.ok(catalog[id],id);
  for(const [,name] of js.matchAll(/(?:t: |ph: \[|[?:,] \[)'([\w-]+)'(?! \+)/g))if(name.includes('-')&&!catalog[name])assert.ok(fs.existsSync(`dist/assets/layout/${name}.jpg`),name);
 });
+test('Phonebooths stay clear of entrances, with an aisle between clusters of at most two',()=>{
+ const code=js.slice(js.indexOf('const DW ='),js.indexOf('function layout()'));
+ const {boothSides,boothSpan,boothPoints}=vm.runInNewContext(code+';({boothSides,boothSpan,boothPoints})');
+ for(const side of [null,true,false])for(let n=1;n<=20;n++)for(const shift of [0,50,100]){
+   const depth=Math.max(6490,...boothSides(n,side).map(boothSpan));
+   const pts=boothPoints({W:24000,H:6100+depth+1200,top:6100,lower:false,phones:n},side,shift);
+   assert.equal(pts.length,n);
+   if(side===null&&n>1)assert.equal(new Set(pts.map(p=>p.x)).size,2);
+   for(const x of [750,23250]){
+     const a=pts.filter(p=>p.x===x);
+     for(let i=0;i<a.length;i++){
+       assert.ok(a[i].y>=6775 && a[i].y<=6100+depth-675);
+       if(i)assert.ok(a[i].y-a[i-1].y>=1349.99);
+       if(i>1)assert.ok(a[i].y-a[i-2].y>=3799.99);
+     }
+   }
+ }
+});

@@ -66,7 +66,7 @@ const SIZES = {
   300: {meet: 6, train: 16, focus: 20, phone: 14, lounge: 6, pantry: 6}
 };
 const MAX = {meet: 8, train: 24, focus: 24, phone: 20, lounge: 8, pantry: 10};
-const S = {leftSide:false, shift:50, n: 30, pick: Object.fromEntries(['desk', 'chair', 'mtab', 'mchair', 'ttab', 'tchair', 'pod', 'phone', 'booth', 'ptab', 'pchair'].map(k => [k, []])), show: {}, split: {}, on: {}, q: {}, own: {}, extra: {}, sel: 'work', top: 'oak', col: {niro: 'd34', worldone: 'grey', wichair: 'oak', vox: 'black', khyn: 'grey', 'daeha-dm3-500': 'grey', dress01: 'green', luno: 'std', jac: 'grey'}};
+const S = {leftSide:null, shift:50, n: 30, pick: Object.fromEntries(['desk', 'chair', 'mtab', 'mchair', 'ttab', 'tchair', 'pod', 'phone', 'booth', 'ptab', 'pchair'].map(k => [k, []])), show: {}, split: {}, on: {}, q: {}, own: {}, extra: {}, sel: 'work', top: 'oak', col: {niro: 'd34', worldone: 'grey', wichair: 'oak', vox: 'black', khyn: 'grey', 'daeha-dm3-500': 'grey', dress01: 'green', luno: 'std', jac: 'grey'}};
 // Bộ gợi ý, chỉ dùng khi người xem bấm nút; mặc định chưa chọn mẫu nào
 const SUGGEST = {desk: ['sls470bench'], chair: ['niro'], pod: ['precinct-focus-workpod'], phone: ['spod3'], booth: ['precinct-meet-booth'], mtab: ['lux'], mchair: ['niro'], ttab: ['shirly'], tchair: ['daeha-dm3-500'], ptab: ['teddy-tables'], pchair: ['dress01']};
 const PICKS = 3; // số mẫu tối đa được phối trong một nhóm
@@ -91,10 +91,32 @@ const m1 = mm => (mm / 1000).toFixed(1).replace('.', ',');
 const DW = 1400, DD = 700, GAP = 25, SIDE = 635, AISLE = 1100, EDGE = 1200, MAIN = 1500, BAND = 4600;
 const BLOCK = 6, CROSS = 1400; // tối đa 6 bàn liền nhau, rồi tới lối đi ngang
 const BOOTH_STRIP = 1500, PITCH = 1350;
+// Alternate sides by default. Keep at least an aisle between groups of at most two.
+function boothSides(n,side) {
+  const left = side===null ? Math.floor(n/2) : side ? n : 0;
+  return [left,n-left];
+}
+function boothSpan(n) {
+  return n*PITCH + Math.max(0,(n<=2?n:Math.ceil(n/2))-1)*AISLE;
+}
+function boothPoints(l,side,shift) {
+  const depth=l.H-l.top-(l.lower?BAND+MAIN:EDGE), pts=[];
+  boothSides(l.phones,side).forEach((n,j)=>{
+    if (!n) return;
+    const capacity=boothSpan(n)<=depth && n*PITCH+(n-1)*AISLE<=depth ? 1 : 2;
+    const groups=Math.ceil(n/capacity), free=depth-n*PITCH-(groups-1)*AISLE;
+    const spacing=groups>1 ? free*.65/(groups-1) : 0;
+    const stagger=side===null && l.phones>1 ? (j?-.28:.28) : 0;
+    const start=l.top+(free-spacing*(groups-1))*Math.max(0,Math.min(1,shift/100+stagger));
+    for(let i=0;i<n;i++) pts.push({x:j?l.W-750:750,y:start+(i+.5)*PITCH+Math.floor(i/capacity)*(AISLE+spacing),rot:j?90:-90});
+  });
+  return pts;
+}
 function layout() {
   const pairs = S.n / 2, slots = pairs, seats = 10, tbl = 3200, q = {}, w = {};
   Object.keys(MAX).forEach(k => { q[k] = S.q[k] ?? SIZES[S.n][k]; S.on[k] = q[k] > 0; });
-  const strip = q.phone ? BOOTH_STRIP : 0;
+  const sides=boothSides(q.phone,S.leftSide), strip=sides.filter(Boolean).length*BOOTH_STRIP;
+  const boothDepth=Math.max(...sides.map(boothSpan));
   const pc = q.focus > 1 ? Math.ceil(q.focus / 2) : 1;
   w.meet = q.meet * (tbl + 2700); w.focus = pc * 1250 + 1100; w.train = Math.ceil(q.train / 2) * 1700 + 1500; w.pantry = q.pantry * 2250 + 1700; w.lounge = q.lounge * 2170 + (q.lounge - 1) * 900 + 1500;
   const has = ks => ks.filter(k => S.on[k]), sum = ks => ks.reduce((t, k) => t + w[k], 0);
@@ -109,7 +131,7 @@ function layout() {
     if (b.length && !a.length) return;
     const top = a.length ? BAND + MAIN : EDGE, bot = b.length ? BAND + MAIN : EDGE;
     for (let c = 1; c <= Math.min(slots, 36); c++) {
-      const r = Math.ceil(slots / c), W = Math.max(sum(a), sum(b), work(c) + 2 * EDGE + strip), H = top + Math.max(q.phone * PITCH, r * (2 * DD + GAP + 2 * SIDE) + (r - 1) * AISLE) + bot;
+      const r = Math.ceil(slots / c), W = Math.max(sum(a), sum(b), work(c) + 2 * EDGE + strip), H = top + Math.max(boothDepth, r * (2 * DD + GAP + 2 * SIDE) + (r - 1) * AISLE) + bot;
       const score = Math.abs(Math.log(W / H / target)) + (r * c - slots) / slots * .5 + W * H / (S.n * 6e6) * .9;
       if (!best || score < best.score) best = {score, c, r, W, H, a, b, top};
     }
@@ -117,7 +139,7 @@ function layout() {
   const {c, r, W, H, a, b, top} = best, zones = [];
   const row = (ks, y) => { let x = 0, slack = W - sum(ks); ks.forEach((k, i) => { const add = i === ks.length - 1 ? slack : Math.round(slack / (ks.length - i)); slack -= add; zones.push({k, x, y, w: w[k] + add, h: BAND}); x += w[k] + add; }); };
   row(a, 0); row(b, H - BAND);
-  return {W, H, c, r, zones, top, upper: a.length > 0, lower: b.length > 0, pairs, seats, tbl, q, pc, strip, offsetY: (H-top-(b.length ? BAND+MAIN : EDGE)-r*(2*DD+GAP+2*SIDE)-(r-1)*AISLE)/2, pods: q.focus, phones: q.phone, booths: q.lounge, workW: work(c), seq: {desk: deal('desk', pairs), chair: deal('chair', pairs), mtab: deal('mtab', q.meet), ttab: deal('ttab', q.train), tchair: deal('tchair', q.train), ptab: deal('ptab', q.pantry), pchair: deal('pchair', q.pantry), room: deal('mchair', q.meet), pod: deal('pod', q.focus), phone: deal('phone', q.phone), booth: deal('booth', q.lounge)}};
+  return {W, H, c, r, zones, top, upper: a.length > 0, lower: b.length > 0, pairs, seats, tbl, q, pc, strip, boothDepth, offsetY: (H-top-(b.length ? BAND+MAIN : EDGE)-r*(2*DD+GAP+2*SIDE)-(r-1)*AISLE)/2, pods: q.focus, phones: q.phone, booths: q.lounge, workW: work(c), seq: {desk: deal('desk', pairs), chair: deal('chair', pairs), mtab: deal('mtab', q.meet), ttab: deal('ttab', q.train), tchair: deal('tchair', q.train), ptab: deal('ptab', q.pantry), pchair: deal('pchair', q.pantry), room: deal('mchair', q.meet), pod: deal('pod', q.focus), phone: deal('phone', q.phone), booth: deal('booth', q.lounge)}};
 }
 
 /* ---- Ký hiệu mặt bằng ---- */
@@ -221,7 +243,7 @@ function draw() {
   const dy = l.upper ? BAND + 250 : 150;
   s += `<rect x="${-wall - 5}" y="${dy}" width="${wall + 5}" height="1000" fill="#fdfdfb"/><path d="M0 ${dy}h1000A1000 1000 0 0 1 0 ${dy + 1000}" fill="none" stroke="${L}" stroke-width="16"/>`;
   // Khu làm việc
-  const startX = (W - l.strip - l.workW) / 2 + (S.leftSide ? l.strip : 0);
+  const startX = (W - l.strip - l.workW) / 2 + (S.leftSide || (S.leftSide===null && l.phones>1) ? BOOTH_STRIP : 0);
   const x0 = startX + DW / 2; let k = 0;
   for (let r = 0; r < l.r; r++) for (let c = 0; c < l.c; c++) {
     if (k >= l.pairs) continue;
@@ -230,16 +252,17 @@ function draw() {
     k++;
   }
   // Keep the entrance and circulation bands clear on either side.
-  const travel = H - l.top - (l.lower ? BAND+MAIN : EDGE) - l.phones*PITCH;
-  const midY = l.top + l.phones*PITCH/2 + travel*S.shift/100;
+  const travel = H - l.top - (l.lower ? BAND+MAIN : EDGE) - l.boothDepth;
+  const points=boothPoints(l,S.leftSide,S.shift);
+  $('sideAuto').setAttribute('aria-pressed',S.leftSide===null);
   $('boothControls').hidden = S.sel!=='phone' || !l.phones;
-  $('sideLeft').setAttribute('aria-pressed',S.leftSide);
-  $('sideRight').setAttribute('aria-pressed',!S.leftSide);
+  $('sideLeft').setAttribute('aria-pressed',S.leftSide===true);
+  $('sideRight').setAttribute('aria-pressed',S.leftSide===false);
   $('boothShift').disabled = $('boothCenter').disabled = travel<=0;
   $('boothShift').value = travel>0 ? S.shift : 50;
   for (let i=0;i<l.phones;i++) {
-    const x = S.leftSide ? 750 : W-750, y = midY+(i-(l.phones-1)/2)*PITCH;
-    items += '<g class="z'+(S.sel==='phone'?' on':'')+'" data-z="phone"><rect class="hit" x="'+(x-600)+'" y="'+(y-PITCH/2)+'" width="1200" height="'+PITCH+'"/>'+phone(x,y,S.leftSide ? -90 : 90,l.seq.phone[i])+'</g>';
+    const {x,y,rot}=points[i];
+    items += '<g class="z'+(S.sel==='phone'?' on':'')+'" data-z="phone"><rect class="hit" x="'+(x-600)+'" y="'+(y-PITCH/2)+'" width="1200" height="'+PITCH+'"/>'+phone(x,y,rot,l.seq.phone[i])+'</g>';
   }
   s += zone('work', 0, l.upper ? BAND : 0, W, H - (l.upper ? BAND : 0) - (l.lower ? BAND : 0), items, label(startX, l.top - fs * .55, Z.work));
   // Các khu phía trên
@@ -563,7 +586,7 @@ function toggleTour(button,svg) {
   host.prepend(controls);
   const [prev,pause,next] = controls.querySelectorAll('button');
   const q = LAY.q;
-  const info = {work:S.n+' chỗ làm việc',meet:q.meet+' phòng · '+(q.meet*LAY.seats)+' chỗ',train:q.train+' bàn · '+q.train*2+' chỗ',focus:q.focus+' chỗ cá nhân',phone:q.phone+' buồng · bên '+(S.leftSide?'trái':'phải'),lounge:q.lounge+' cụm trao đổi',pantry:q.pantry+' bàn · '+q.pantry*4+' chỗ'};
+  const info = {work:S.n+' chỗ làm việc',meet:q.meet+' phòng · '+(q.meet*LAY.seats)+' chỗ',train:q.train+' bàn · '+q.train*2+' chỗ',focus:q.focus+' chỗ cá nhân',phone:q.phone+' buồng'+(S.leftSide===null?'':S.leftSide?' · bên trái':' · bên phải'),lounge:q.lounge+' cụm trao đổi',pantry:q.pantry+' bàn · '+q.pantry*4+' chỗ'};
   const gallery=document.createElement('div');
   gallery.className='tourGallery';
   (overview?svg.closest('.overview-body'):svg.closest('.stage')).append(gallery);
@@ -640,6 +663,7 @@ $('sizes').onclick = e => { const b = e.target.closest('[data-n]'); if (b && S.n
     }
   } };
 const pick = e => { const z = e.target.closest('[data-z]'); if (z) { const tab = z.closest('#tabs'); S.sel = z.dataset.z; render(); if (!calm) lightZone($('svg').querySelector('svg'),S.sel,0,620); if (tab) tab.querySelector(`[data-z="${S.sel}"]`).focus(); } };
+$('sideAuto').onclick = () => moveBooths(null,S.shift);
 $('sideLeft').onclick = () => { moveBooths(true,S.shift); };
 $('sideRight').onclick = () => { moveBooths(false,S.shift); };
 $('boothCenter').onclick = () => { moveBooths(S.leftSide,50); };
