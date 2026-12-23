@@ -40,7 +40,7 @@ function harness() {
 
 test('Every purchasable product and headrest configuration adds once and immediately opens the cart', () => {
   const {context,element} = harness();
-  let tested=0;
+  const tested=[];
   for (const product of products.filter(p=>!p.contactOnly)) {
     context.cart={};context.selectedOptions={};
     context.addToCart(product.id);
@@ -50,9 +50,11 @@ test('Every purchasable product and headrest configuration adds once and immedia
     assert.equal(element('#overlay').hidden,false,product.id);
     assert.equal(context.total(),catalog[product.id].price,product.id);
     context.closeCart();
-    tested++;
+    tested.push(product.id);
   }
-  assert.equal(tested,52);
+  const priced = Object.keys(catalog).filter(id => catalog[id].price > 0);
+  assert.ok(priced.length > 0);
+  assert.deepEqual(tested.sort(), priced.sort(), 'Cover every priced server configuration exactly once');
 });
 
 test('Contact-only products and invalid IDs never become zero-price orders', () => {

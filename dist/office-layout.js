@@ -468,7 +468,13 @@ function moveBooths(left,shift) {
 let tour = null;
 function stopTour() {
   if (!tour) return;
-  const {button, animations} = tour;
+  const {button, animations,controls,host,svg,timer} = tour;
+  clearTimeout(timer);
+  tour.gallery.remove();
+  controls.remove();
+  host.classList.remove('walking');
+  svg.classList.remove('touring');
+  svg.querySelectorAll('.tourFocus').forEach(el=>el.classList.remove('tourFocus'));
   tour = null;
   animations.forEach(a=>a.cancel());
   button.textContent = '▷ Chạy mô phỏng';
@@ -497,16 +503,115 @@ function lightZone(svg,key,delay=0,duration=850) {
   });
   return motions;
 }
+function showZoneProducts(state,key) {
+  const {svg, gallery}=state;
+  const products=new Map();
+  for (const item of svg.querySelectorAll('.item[data-p]')) {
+    const id=item.dataset.p;
+    if (!id || item.closest('.z').dataset.z!==key || !rows.some(r=>r.id===id && r.q && !r.extra)) continue;
+    if (!products.has(id)) products.set(id,{item,qty:0});
+    products.get(id).qty+=id==='sls470bench' ? .5 : 1;
+  }
+  gallery.querySelectorAll('.leaving').forEach(el=>el.remove());
+  const old=gallery.firstElementChild;
+  if(old) {
+    if(calm) old.remove();
+    else {
+      old.classList.add('leaving');
+      play(old,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.82)'}],180).onfinish=()=>old.remove();
+    }
+  }
+  const group=document.createElement('div');
+  group.className='zonePhotos';
+  group.style.setProperty('--cols',Math.min(3,products.size||1));
+  group.style.setProperty('--rows',Math.max(1,Math.ceil(products.size/2)));
+  gallery.append(group);
+  if (!products.size) {
+    group.innerHTML='<span>Chưa chọn sản phẩm cho khu này</span>';
+    return;
+  }
+  const entries=[...products];
+  entries.forEach(([id,{qty}])=>{
+    const fig=document.createElement('figure');
+    const count=S.own[id]==null?' × '+qty:'';
+    fig.innerHTML='<img src="'+A+thumb(id)+'.jpg" alt=""><figcaption>'+esc(title(id))+count+'</figcaption>';
+    group.append(fig);
+  });
+  if(calm) return;
+  [...group.children].forEach((fig,i)=>{
+    const from=entries[i][1].item.getBoundingClientRect(), to=fig.getBoundingClientRect();
+    const dx=from.left+from.width/2-to.left-to.width/2;
+    const dy=from.top+from.height/2-to.top-to.height/2;
+    play(fig,[
+      {opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.12)'},
+      {opacity:1,transform:'scale(1.03)',offset:.83},
+      {opacity:1,transform:'scale(1)'}
+    ],540,100+i*60);
+  });
+}
+
 function toggleTour(button,svg) {
   if(tour) {stopTour();return;}
-  const keys = [...new Set([...svg.querySelectorAll('.z[data-z]')].map(el=>el.dataset.z))];
-  const animations = keys.flatMap((key,i)=>lightZone(svg,key,i*990,1120));
-  if(!animations.length) return;
-  tour = {animations,button};
-  button.textContent = 'Ⅱ Dừng';
+  const overview = button.id==='tourOverview';
+  const keys = Object.keys(Z).filter(k=>svg.querySelector('.z[data-z="'+k+'"]'));
+  if(!keys.length) return;
+  const host = overview ? $('overview').querySelector('header') : button.parentElement;
+  const controls = document.createElement('div');
+  controls.className='walk';
+  controls.innerHTML='<div role="status"></div><div class="walkBtns"><button aria-label="Khu trước">‹</button><button>Tạm dừng</button><button aria-label="Khu tiếp theo">›</button></div>';
+  host.classList.add('walking');
+  host.prepend(controls);
+  const [prev,pause,next] = controls.querySelectorAll('button');
+  const q = LAY.q;
+  const info = {work:S.n+' chỗ làm việc',meet:q.meet+' phòng · '+(q.meet*LAY.seats)+' chỗ',train:q.train+' bàn · '+q.train*2+' chỗ',focus:q.focus+' chỗ cá nhân',phone:q.phone+' buồng · bên '+(S.leftSide?'trái':'phải'),lounge:q.lounge+' cụm trao đổi',pantry:q.pantry+' bàn · '+q.pantry*4+' chỗ'};
+  const gallery=document.createElement('div');
+  gallery.className='tourGallery';
+  (overview?svg.closest('.overview-body'):svg.closest('.stage')).append(gallery);
+  const state = tour = {button,controls,host,svg,gallery,animations:[],index:0,paused:false};
+  button.textContent = 'Kết thúc';
   button.setAttribute('aria-pressed','true');
-  const last = animations.reduce((a,b)=>a.effect.getComputedTiming().endTime>b.effect.getComputedTiming().endTime?a:b);
-  last.onfinish = ()=>{if(tour?.animations===animations) stopTour();};
+  svg.classList.add('touring');
+  if (overview) {
+    $('overview').scrollTop=0;
+    $('overviewMap').classList.remove('zoom');
+    $('overviewMap').querySelector('button').textContent='Phóng to sơ đồ';
+  } else {
+    const stage = $('svg').closest('.stage');
+    const limit = innerHeight - $('bar').offsetHeight;
+    if (stage.getBoundingClientRect().bottom > limit || host.getBoundingClientRect().top < 0)
+      host.scrollIntoView({block:'start',behavior:calm?'instant':'smooth'});
+  }
+  function schedule(){
+    clearTimeout(state.timer);
+    if (!state.paused) state.timer=setTimeout(()=>{
+      if (tour!==state) return;
+      if(state.index===keys.length-1) stopTour();
+      else show(state.index+1);
+    },3000);
+  }
+  function show(index) {
+    state.index=index;
+    const key=keys[index];
+    controls.firstElementChild.innerHTML='<b>'+ (index+1)+' / '+keys.length+'　'+Z[key]+'</b><span>'+info[key]+'</span>';
+    svg.querySelectorAll('.z,.photoPin').forEach(el=>el.classList.toggle('tourFocus',(el.dataset.z||el.dataset.area)===key));
+    state.animations.forEach(a=>a.cancel());
+    state.animations=calm?[]:lightZone(svg,key,0,850);
+    const box=svg.parentElement;
+    if(box.scrollWidth>box.clientWidth+2){
+      const r=svg.querySelector('.tourFocus > .hit').getBoundingClientRect();
+      box.scrollTo({left:box.scrollLeft+r.left-box.getBoundingClientRect().left+(r.width-box.clientWidth)/2,behavior:calm?'instant':'smooth'});
+    }
+    showZoneProducts(state,key);
+    schedule();
+  }
+  pause.onclick=()=>{
+    state.paused=!state.paused;
+    pause.textContent=state.paused?'Tiếp tục':'Tạm dừng';
+    schedule();
+  };
+  prev.onclick=()=>show((state.index+keys.length-1)%keys.length);
+  next.onclick=()=>show((state.index+1)%keys.length);
+  show(0);
 }
 $('tourPlan').onclick = e=>toggleTour(e.currentTarget,$('svg').querySelector('svg'));
 $('tourOverview').onclick = e=>toggleTour(e.currentTarget,$('overviewMap').querySelector('svg'));
@@ -560,7 +665,13 @@ $('pdlg').onclose = () => { const key = OPEN; OPEN = null; const back = $('opts'
 $('suggest').onclick = () => { Object.keys(SUGGEST).forEach(k => { if (!S.pick[k].length) S.pick[k] = [...SUGGEST[k]]; }); render(); buildScene($('svg').querySelector('svg')); };
 const hl = id => { $('svg').classList.toggle('dim', !!id); $('svg').querySelectorAll('.item').forEach(n => n.classList.toggle('hl', n.dataset.p === id)); };
 $('list').onmouseover = e => { const li = e.target.closest('li'); hl(li && li.dataset.p); }; $('list').onmouseleave = () => hl('');
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
+let rz, planWidth=innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth===planWidth && innerWidth<=760) return;
+  planWidth=innerWidth;
+  clearTimeout(rz);
+  rz=setTimeout(render,120);
+});
 // Sửa số lượng trong danh sách: khu chức năng thì vẽ lại mặt bằng, bàn ghế thì chỉ đổi báo giá
 const zoneOf = id => Object.keys(KEY).find(z => S.pick[KEY[z]].includes(id));
 $('list').onchange = e => {

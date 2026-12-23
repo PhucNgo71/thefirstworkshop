@@ -22,7 +22,13 @@ function source(id){return {...context.window.productDetails[id],...overrides[id
 test('All product specification panels render English through the actual translator',()=>{
   const c=vm.createContext({english:translations});
   vm.runInContext(i18n.slice(i18n.indexOf('function translatedText('),i18n.indexOf('function applyLanguage(')),c);
-  assert.equal(entries.length,111);
+  const {cartProducts}=require('../dist/product-options.js');
+  const catalog=require('../server/catalog.json');
+  const ids=Array.from(entries,([id])=>id);
+  assert.ok(ids.length > 0);
+  assert.equal(new Set(ids).size,ids.length,'Duplicate product ID');
+  const configurations=cartProducts(ids.map(id=>({id,...catalog[id]})));
+  assert.deepEqual(configurations.map(p=>p.id).sort(),Object.keys(catalog).sort(),'Cover the full catalog including headrest options');
   for(const [id] of entries){
     c.input=source(id).specifications||fallback;
     const output=vm.runInContext('translatedText(input)',c);

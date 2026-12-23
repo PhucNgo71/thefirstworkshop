@@ -248,3 +248,77 @@ h1,h2,h3{line-height:1.22}
 }
 
 @media(max-width:760px){#svg .z:not(.on)>.lab{visibility:hidden}}
+
+.walking #tabs,.walking #editPlan,#overview header.walking>div:nth-child(2){display:none}
+.planNav.walking{padding-left:var(--side)}
+.walk{display:flex;align-items:center;gap:1.3rem;flex:1;color:var(--green)}
+.walk b,.walk span{display:block;font-size:.94rem}
+.walk span{color:var(--muted);font-size:.85rem}
+.walk [role=status]{min-width:13rem}
+.walkBtns{display:flex;align-items:center}
+.walkBtns button{border:0;padding:.48rem .6rem;font-size:.9rem;color:inherit;background:transparent}
+.walkBtns button[aria-label]{font-size:1.6rem;line-height:1}
+.walkBtns button:hover{background:#e3ebe0}
+.touring .item,.touring .photoPin{transition:opacity .2s}
+.touring .z:not(.tourFocus)>.body>.item,.touring .z:not(.tourFocus)>.item,#overviewMap .touring .photoPin:not(.tourFocus){opacity:.28}
+.touring .tourFocus>.hit,#svg .touring .tourFocus>.hit{stroke:#146135;stroke-width:2;vector-effect:non-scaling-stroke;fill:#5aaf652e}
+.touring .tourFocus>.lab{font-weight:700}
+#overviewMap .touring .tourFocus .badge>rect:first-child{stroke:#175734;stroke-width:3}
+#overviewMap .touring .thread,.stage:has(.touring) #lead,.stage:has(.touring) #calls{visibility:hidden}
+#overviewMap .touring .photoPin.tourFocus{opacity:1}
+@media(max-width:760px){
+ .walk{gap:.25rem;justify-content:space-between}
+ .walk [role=status]{min-width:0}
+ .walk b,.walk span,.walkBtns button{font-size:.8rem}
+ .walkBtns button{padding:.55rem .25rem}
+ .walking .playTour{margin-left:.6rem}
+ #overview header.walking{gap:0;padding:.9rem .6rem}
+ .planNav.walking{padding:.4rem .65rem}
+}
+
+#svg .touring .z:not(.tourFocus)>.lab{font-weight:400;fill:var(--muted)}
+#svg .touring .z:not(.tourFocus)>.hit{fill:transparent}
+#svg .touring .z.tourFocus>.lab{visibility:visible;fill:var(--green)}
+@media(max-width:760px){#svg .touring .z:not(.tourFocus)>.lab{visibility:hidden}}
+
+/* Focus on the current room during playback, preserving the full list on exit. */
+.tourGallery{position:relative;pointer-events:none;align-self:stretch}
+.zonePhotos{display:grid;position:absolute;inset:0;align-content:center;justify-items:center;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(0,1fr));color:#203828}
+.zonePhotos figure{margin:0;text-align:center;display:grid;justify-items:center;align-content:center;gap:.45rem;max-width:100%}
+.zonePhotos img{width:100%;aspect-ratio:1;object-fit:contain;background:white;border-radius:50%;box-shadow:0 2px 12px #1a30200d}
+.zonePhotos figcaption,.zonePhotos span{font-size:.875rem;line-height:1.25;font-weight:700;text-align:center}
+.zonePhotos span{grid-column:1/-1;align-self:center}
+.stage>.tourGallery{position:absolute;inset:0 1.25rem}
+.stage .zonePhotos{grid-template-columns:var(--c) var(--c);justify-content:space-between}
+.stage .zonePhotos img{width:min(var(--c),calc((clamp(460px,100vh - 420px,720px) - 20px)/var(--rows) - 60px))}
+.stage .zonePhotos figure:only-child{grid-column:2}
+.stage .zonePhotos span{grid-column:2}
+.overview-body:has(.tourGallery) section{display:none}
+.overview-body>.tourGallery{background:white;min-height:320px}
+.overview-body .zonePhotos{grid-template-columns:repeat(2,minmax(0,1fr));padding:1rem}
+.overview-body .zonePhotos figure:only-child{grid-column:1/-1}
+.overview-body .zonePhotos img{width:min(100%,calc((100dvh - 17rem)/var(--rows) - 64px),280px);border-radius:0;box-shadow:none}
+.overview-body:has(.tourGallery) #overviewMap{position:static}
+@media(max-width:760px){
+ .overview-body>.tourGallery{height:170px;min-height:0}
+ .overview-body .zonePhotos,.stage .zonePhotos{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:.5rem;padding:.5rem;align-content:start}
+ .overview-body .zonePhotos img,.stage .zonePhotos img{width:min(100%,106px)}
+ .zonePhotos figcaption{font-size:.8rem}
+}
+@media(max-width:760px){
+ .stage:has(.tourGallery) .plan{padding-bottom:.75rem}
+ .stage>.tourGallery{position:relative;inset:auto;height:162px;background:#e6eae2}
+ .stage .zonePhotos figure:only-child,.stage .zonePhotos span{grid-column:1/-1}
+}
+
+@media(max-width:800px){
+ .overview-body>.tourGallery{height:170px;min-height:0}
+ .tourGallery:has(figure:nth-child(4)){height:315px}
+}
+@media(min-width:761px) and (max-width:800px){.overview-body .zonePhotos img{max-width:100px}}
+@media(max-width:760px){
+ .stage:has(.tourGallery) #svg svg{width:100%!important}
+ .stage:has(.tourGallery) #svg{overflow:hidden}
+ .stage:has(.tourGallery) #svg svg .lab{visibility:hidden}
+ .stage>.tourGallery:has(figure:nth-child(4)){height:315px}
+}
