@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mặt bằng văn phòng — thefirstworkshop</title>
+<meta name="description" content="Nhập số người, xem mặt bằng văn phòng gợi ý cùng ảnh sản phẩm thật, số lượng và giá tạm tính.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon-symbol.svg?v=2">
+<link rel="stylesheet" href="office-layout.css">
+</head>
+<body>
+<header class="top"><a class="back" href="./">← <span>Về cửa hàng</span></a><a class="home" href="./"><img src="assets/TFW%20logo%20BLACK.png" alt="thefirstworkshop"></a></header>
+<main>
+<div class="ask">
+<div><h1 lang="en">Let’s <span>plan</span></h1><p class="plan-size">Văn phòng cho <output id="nOut">30</output> người</p></div>
+
+<div class="pickn"><div id="sizes" role="group" aria-label="Quy mô văn phòng"><button type="button" data-n="30">30</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button><button type="button" data-n="200">200</button><button type="button" data-n="300">300</button></div><span id="size"></span></div>
+</div>
+<div class="planNav"><div class="tabs" id="tabs" role="group" aria-label="Khu vực"></div><button class="playTour" type="button" id="tourPlan" aria-pressed="false">▷ Chạy mô phỏng</button></div>
+<div id="boothControls" hidden>
+  <b>Vị trí dãy phonebooth</b>
+  <div role="group" aria-label="Phía đặt phonebooth"><button type="button" id="sideLeft">Bên trái</button><button type="button" id="sideRight">Bên phải</button></div>
+  <label>Trên <input type="range" id="boothShift" min="0" max="100" value="50" aria-label="Dịch dãy phonebooth từ trên xuống dưới"> Dưới</label>
+  <button type="button" id="boothCenter">Căn giữa</button>
+</div>
+<div class="stage">
+<section class="plan" aria-label="Mặt bằng"><div id="svg"></div></section>
+<svg class="lead" id="lead" aria-hidden="true"></svg>
+<div id="calls"></div>
+</div>
+<div class="sug"><button type="button" id="suggest"></button></div>
+<section class="opts" id="opts" aria-label="Chọn sản phẩm"></section>
+<details id="floorPicker">
+<summary id="floorLabel"></summary>
+<p>Chọn khu trên sơ đồ, sau đó chọn màu thảm. Khu làm việc gồm cả lối đi và phonebooth.</p>
+<label>Bộ sưu tập<select id="floorCollection"></select></label>
+<label>Thiết kế<select id="floorDesign"></select></label>
+<div id="samples"></div>
+<button id="allFloor" type="button">Áp dụng cho toàn sàn</button>
+<button id="clearFloor" type="button">Bỏ thảm khu này</button>
+<p>Màu và họa tiết minh họa. Diện tích ước tính chưa gồm hao hụt. Thảm được báo giá riêng.</p>
+</details>
+<section class="sum" id="sum">
+<div class="sumh"><h2>Sản phẩm đã chọn</h2><p>Bố trí gợi ý, lối đi giữa các dãy tối thiểu 1,1 m. thefirstworkshop sẽ điều chỉnh theo mặt bằng thật.</p></div>
+<div><p class="left" id="left"></p><ul id="list"></ul><form class="add" id="add"><label for="more">Thêm sản phẩm khác</label><input id="more" list="cat" placeholder="Gõ tên, ví dụ M2 Pro" autocomplete="off"><datalist id="cat"></datalist><button type="submit">Thêm</button><span id="addMsg" role="status"></span></form></div>
+<div class="total"><span>Tạm tính</span><strong class="tot"></strong><span class="note"></span><button type="button" class="go">Xem tổng thể</button></div>
+</section>
+</main>
+<div class="bar" id="bar"><div><strong class="tot"></strong></div><button type="button" class="go">Xem tổng thể</button></div>
+<dialog id="overview" aria-labelledby="overviewTitle">
+  <header><div><h2 id="overviewTitle">Mặt bằng tổng thể</h2><p id="overviewInfo"></p></div><div class="overviewTools"><button class="playTour" type="button" id="tourOverview" aria-pressed="false">▷ Chạy mô phỏng</button><button type="button" id="editPlan">Chỉnh sửa</button></div></header>
+  <div class="overview-body">
+    <div id="overviewMap"></div>
+    <section><h3 id="overviewCount"></h3><ul id="overviewItems"></ul></section>
+  </div>
+  <footer><div><span class="studio">Ngân sách tạm tính</span><strong class="tot"></strong><small class="note"></small></div><button type="button" class="go" id="quotePlan">Xem báo giá tạm &nbsp; →</button></footer>
+</dialog>
+<dialog id="pdlg" aria-labelledby="ptitle"><div class="ph"><div><h2 id="ptitle"></h2><p id="pinfo" role="status"></p></div><button type="button" class="go2" id="pdone">Xong</button></div><div class="ch" id="pgrid"></div></dialog>
+<dialog id="dlg" aria-labelledby="dh">
+<div class="sheet">
+<div class="qh"><img src="assets/TFW%20logo%20BLACK.png" alt="thefirstworkshop"><div><h2 id="dh">Báo giá tạm tính</h2><span id="qdate"></span></div></div>
+<div class="who"><label>Khách hàng<input id="qcus" autocomplete="organization" placeholder="Tên hoặc công ty"></label><label>Điện thoại hoặc email<input id="qtel" autocomplete="off" placeholder="Để thefirstworkshop liên hệ lại"></label><label>Người tư vấn<input id="qby" autocomplete="off" placeholder="Nếu đã có"></label></div>
+<div id="qplan"></div>
+<table><thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody id="qrows"></tbody></table>
+<div class="qsum" id="qsum"></div>
+<p class="qn">Đây là báo giá tạm tính của thefirstworkshop. Đơn giá đã gồm 10% VAT. Chưa gồm vận chuyển và các mẫu ghi "Liên hệ". Mặt bằng chỉ để tham khảo. thefirstworkshop sẽ xác nhận giá và thời gian giao hàng.</p>
+</div>
+<div class="acts"><a id="zalo" href="https://zalo.me/84977849131" target="_blank" rel="noopener">Gửi cho thefirstworkshop qua Zalo</a><a id="mail" href="mailto:hi@tfw.space">Gửi email cho thefirstworkshop</a><button type="button" class="plain" id="print">In hoặc lưu PDF</button><button type="button" class="plain" id="copy">Sao chép</button><button type="button" class="plain" id="close">Đóng</button><p id="sent" role="status">Khi bấm Zalo, nội dung được chép sẵn, bạn chỉ cần dán vào khung chat.</p></div>
+</dialog>
+<script src="planner-prices.js"></script>
+<script src="carpet-colours.js"></script>
+<script src="office-layout.js"></script>
+<script src="visitor-analytics.js"></script>
+</body>
+</html>
