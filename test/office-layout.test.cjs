@@ -32,3 +32,49 @@ test('Phonebooths stay clear of entrances, with an aisle between clusters of at 
    }
  }
 });
+
+test('Meeting rooms span the perimeter and core, opposite focus and lounge, without double-counting flooring',()=>{
+ const code=js.slice(js.indexOf('const SIZES ='),js.indexOf('const colour ='))+
+   js.slice(js.indexOf('const DW ='),js.indexOf('/* ---- Ký hiệu'))+
+   js.slice(js.indexOf('function areas('),js.indexOf('const sqm ='));
+ const {S,layout,floorAreas,boothPoints,BAND,MAIN}=vm.runInNewContext(code+';({S,layout,floorAreas,boothPoints,BAND,MAIN})');
+ for(const n of [30,50,100,200,300])for(const clustered of [true,false])for(const leftSide of [null,true,false]){
+   Object.assign(S,{n,clustered,leftSide});
+   const l=layout(), rooms=l.zones.filter(z=>z.k==='meet');
+   assert.equal(rooms[0].y,0);
+   assert.equal(rooms.reduce((count,z)=>count+z.count,0),l.q.meet);
+   assert.equal(rooms.length>1,l.q.meet>1);
+   for(const z of rooms.slice(1)){
+     assert.equal(z.w+2*MAIN,l.spine);
+     assert.ok(z.y>=l.top && z.y+BAND+MAIN<=l.H-BAND);
+   }
+   for(const k of ['focus','lounge'])assert.equal(l.zones.find(z=>z.k===k).y,l.H-BAND);
+   assert.equal([...floorAreas(l).values()].reduce((a,b)=>a+b),l.W*l.H);
+   const pts=boothPoints(l,leftSide,S.shift);
+   for(const x of new Set(pts.map(p=>p.x)))assert.ok(Math.abs(Math.max(...pts.filter(p=>p.x===x).map(p=>p.y))+675+MAIN+BAND-l.H)<.01);
+ }
+});
+
+test('Shuffle preserves capacity and area with extra desks and individual chairs',()=>{
+ const code=js.slice(js.indexOf('const SIZES ='),js.indexOf('const colour ='))+
+   js.slice(js.indexOf('const DW ='),js.indexOf('/* ---- Ký hiệu'));
+ const {S,layout,shuffleVariant}=vm.runInNewContext(code+';({S,layout,shuffleVariant})');
+ S.pick.desk=['sls470bench']; S.pick.chair=['niro'];
+ S.own={sls470bench:1,niro:1};
+ for(const n of [30,50,100,200,300]){
+   S.n=n; S.variant=0;
+   const base=layout();
+   assert.equal(base.extraDesks.length,2);
+   assert.equal(base.extraChairs.length,1);
+   assert.equal(base.pairs,n/2+1);
+   for(let i=0;i<8;i++){
+     const next=shuffleVariant(base,S.variant);
+     assert.notEqual(next,S.variant);
+     S.variant=next;
+     const l=layout();
+     assert.equal(l.W*l.H,base.W*base.H);
+     assert.deepEqual(l.seq,base.seq);
+     assert.equal(l.zones.filter(z=>z.k==='meet').reduce((sum,z)=>sum+z.count,0),l.q.meet);
+   }
+ }
+});

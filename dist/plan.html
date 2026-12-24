@@ -9,12 +9,17 @@
 <link rel="stylesheet" href="office-layout.css">
 </head>
 <body>
-<header class="top"><a class="back" href="./">← <span>Về cửa hàng</span></a><a class="home" href="./"><img src="assets/TFW%20logo%20BLACK.png" alt="thefirstworkshop"></a></header>
+<header class="top"><a class="back" href="./">← <span>Về cửa hàng</span></a><a class="home" href="./"><img src="assets/TFW%20logo%20BLACK.png" alt="thefirstworkshop"></a><button id="planLang" type="button">EN</button></header>
 <main>
 <div class="ask">
 <div><h1 lang="en">Let’s <span>plan</span></h1><p class="plan-size">Văn phòng cho <output id="nOut">30</output> người</p></div>
 
-<div class="pickn"><div id="sizes" role="group" aria-label="Quy mô văn phòng"><button type="button" data-n="30">30</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button><button type="button" data-n="200">200</button><button type="button" data-n="300">300</button></div><span id="size"></span></div>
+<div class="pickn">
+  <div class="scaleHeader">
+    <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.5 3.5 0 0 1 0 6.5m2 2.5q4 1 4 6"/></svg>Số người</span>
+    <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 16l8-8m-5 0h5v5"/></svg><span id="size" role="status"></span></span>
+  </div>
+  <div id="sizes" role="group" aria-label="Quy mô văn phòng"><button type="button" data-n="30">30</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button><button type="button" data-n="200">200</button><button type="button" data-n="300">300</button></div></div>
 </div>
 <div class="planNav"><div class="tabs" id="tabs" role="group" aria-label="Khu vực"></div><button class="playTour" type="button" id="tourPlan" aria-pressed="false">▷ Chạy mô phỏng</button></div>
 <div id="boothControls" hidden>
@@ -23,6 +28,9 @@
   <label>Trên <input type="range" id="boothShift" min="0" max="100" value="50" aria-label="Dịch các cụm phonebooth từ trên xuống dưới"> Dưới</label>
   <button type="button" id="boothCenter">Căn giữa</button>
 </div>
+<div class="layoutSwitch" role="group" aria-label="Bố trí bàn"><button id="clusters" type="button">Theo nhóm</button><button id="rowsMode" type="button">Theo dãy</button>
+  <button type="button" id="shufflePlan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3c5 0 7 14 12 14h3m-3-3 3 3-3 3M3 19h3c2 0 3-2 4-4m4-6c1-2 2-4 4-4h3m-3-3 3 3-3 3"/></svg>Đổi bố trí</button>
+  <button type="button" id="undoPlan" disabled>Hoàn tác</button></div>
 <div class="stage">
 <section class="plan" aria-label="Mặt bằng"><div id="svg"></div></section>
 <svg class="lead" id="lead" aria-hidden="true"></svg>

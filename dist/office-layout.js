@@ -1,5 +1,180 @@
 (() => {
 const $ = id => document.getElementById(id);
+const dictionary = {
+  "Số người":"Team size",
+  "Đổi bố trí":"Shuffle", "Hoàn tác":"Undo",
+  "Bố trí bàn":"Desk layout", "Theo nhóm":"Team clusters", "Theo dãy":"Rows",
+  "Thảm":"Carpet",
+  "Mặt bằng văn phòng — thefirstworkshop": "Office planner — thefirstworkshop",
+  "Nhập số người, xem mặt bằng văn phòng gợi ý cùng ảnh sản phẩm thật, số lượng và giá tạm tính.": "Choose your team size to preview an office layout, explore products and estimate costs.",
+  "Về cửa hàng": "Back to shop",
+  "Văn phòng cho": "Office for",
+  "người": "people",
+  "Quy mô văn phòng": "Team size",
+  "Khu vực": "Zones",
+  "▷ Chạy mô phỏng": "▷ Start tour",
+  "Bố trí phonebooth": "Phone booth layout",
+  "Phía đặt phonebooth": "Booth placement",
+  "Phân tán": "Spread out",
+  "Bên trái": "Left",
+  "Bên phải": "Right",
+  "Trên": "Top",
+  "Dưới": "Bottom",
+  "Dịch các cụm phonebooth từ trên xuống dưới": "Move phone booths up or down",
+  "Căn giữa": "Centre",
+  "Mặt bằng": "Floor plan",
+  "Chọn sản phẩm": "Choose products",
+  "Chọn khu trên sơ đồ, sau đó chọn màu thảm. Khu làm việc gồm cả lối đi và phonebooth.": "Select a zone on the plan, then choose a carpet colour. The work area includes aisles and phone booths.",
+  "Bộ sưu tập": "Collection",
+  "Thiết kế": "Design",
+  "Áp dụng cho toàn sàn": "Apply to all zones",
+  "Bỏ thảm khu này": "Remove carpet from this zone",
+  "Màu và họa tiết minh họa. Diện tích ước tính chưa gồm hao hụt. Thảm được báo giá riêng.": "Colours and patterns are illustrative. Estimated areas exclude cutting waste. Carpet is quoted separately.",
+  "Sản phẩm đã chọn": "Selected products",
+  "Bố trí gợi ý, lối đi giữa các dãy tối thiểu 1,1 m. thefirstworkshop sẽ điều chỉnh theo mặt bằng thật.": "This layout allows at least 1.1 m between rows. thefirstworkshop will adapt it to your space.",
+  "Thêm sản phẩm khác": "Add another product",
+  "Gõ tên, ví dụ M2 Pro": "Enter a product name, e.g. M2 Pro",
+  "Thêm": "Add",
+  "Tạm tính": "Estimated total",
+  "Xem tổng thể": "View plan",
+  "Mặt bằng tổng thể": "Plan overview",
+  "Chỉnh sửa": "Edit plan",
+  "Ngân sách tạm tính": "Estimated budget",
+  "Xem báo giá tạm →": "View estimate →",
+  "Xong": "Done",
+  "Báo giá tạm tính": "Cost estimate",
+  "Khách hàng": "Customer",
+  "Tên hoặc công ty": "Name or company",
+  "Điện thoại hoặc email": "Phone or email",
+  "Để thefirstworkshop liên hệ lại": "How we can reach you",
+  "Người tư vấn": "Consultant",
+  "Nếu đã có": "Optional",
+  "Sản phẩm": "Product",
+  "SL": "Qty",
+  "Đơn giá": "Unit price",
+  "Thành tiền": "Total",
+  "Đây là báo giá tạm tính của thefirstworkshop. Đơn giá đã gồm 10% VAT. Chưa gồm vận chuyển và các mẫu ghi \"Liên hệ\". Mặt bằng chỉ để tham khảo. thefirstworkshop sẽ xác nhận giá và thời gian giao hàng.": "Unit prices include 10% VAT. This estimate excludes delivery and items marked “On request”. The floor plan is for reference. thefirstworkshop will confirm final prices and delivery times.",
+  "Gửi cho thefirstworkshop qua Zalo": "Share via Zalo",
+  "Gửi email cho thefirstworkshop": "Email thefirstworkshop",
+  "In hoặc lưu PDF": "Print or save PDF",
+  "Sao chép": "Copy",
+  "Đóng": "Close",
+  "Khi bấm Zalo, nội dung được chép sẵn, bạn chỉ cần dán vào khung chat.": "Select Zalo to copy the estimate, then paste it into the chat.",
+  "Bàn đôi nâng hạ, 2 mặt 1400 × 700 mm": "Height-adjustable bench, two 1,400 × 700 mm tops",
+  "Bàn nâng hạ, mặt 1400 × 700 mm": "Height-adjustable desk, 1,400 × 700 mm top",
+  "thefirstworkshop, xếp lồng": "thefirstworkshop nesting chair",
+  "Ghế khách": "Guest chair",
+  "Ghế bọc đệm": "Upholstered chair",
+  "Ghế quầy": "Bar stool",
+  "Bàn họp 3200 × 1200 mm": "Meeting table, 3,200 × 1,200 mm",
+  "Bàn họp, dài tới 2960 mm": "Meeting table, up to 2,960 mm long",
+  "Wilkhahn, kích thước theo cấu hình": "Wilkhahn, dimensions vary by configuration",
+  "Bàn gập có bánh xe, 1200 × 600 mm": "Folding table on castors, 1,200 × 600 mm",
+  "Zenith, bàn gập có bánh xe": "Zenith folding table on castors",
+  "Zenith, kích thước theo cấu hình": "Zenith, dimensions vary by configuration",
+  "Bàn tròn thấp, Ø800 mm, cao 350 mm": "Low round table, Ø800 mm, 350 mm high",
+  "Ghế có vách và bàn, 920 × 840 mm": "Seat with privacy screen and desk, 920 × 840 mm",
+  "Bản Solo, 820 × 685 mm": "Solo, 820 × 685 mm",
+  "1 người, 1000 × 1000 mm": "Single occupancy, 1,000 × 1,000 mm",
+  "1 người, 1030 × 1000 mm": "Single occupancy, 1,030 × 1,000 mm",
+  "1 người, 1220 × 1000 mm": "Single occupancy, 1,220 × 1,000 mm",
+  "Bản Medium, 2170 × 1435 mm": "Medium, 2,170 × 1,435 mm",
+  "Xám": "Grey",
+  "Đen": "Black",
+  "Xanh": "Green",
+  "theo mẫu": "As shown",
+  "Xám xanh": "Blue-grey",
+  "Gỗ sồi, khung xanh mint": "Oak, mint green frame",
+  "Sồi": "Oak",
+  "Trắng": "White",
+  "Xám nhạt": "Light grey",
+  "Khu làm việc": "Work area",
+  "Phòng họp": "Meeting",
+  "Góc tập trung": "Focus",
+  "Phonebooth": "Phone booths",
+  "Góc trao đổi": "Lounge",
+  "Cable Riser / Sâu Điện": "Cable Riser",
+  "Cable Tray / Máng Điện": "Cable Tray",
+  "Meeting Table Genese / Bàn Họp": "Genese Meeting Table",
+  "Thêm ngoài mặt bằng": "Not shown on the plan",
+  "Liên hệ": "On request",
+  "Thêm mẫu": "Add model",
+  "Chọn ": "Choose ",
+  "Bàn làm việc": "Desks",
+  "Ghế làm việc": "Office chairs",
+  "Bàn họp": "Meeting tables",
+  "Ghế phòng họp": "Meeting chairs",
+  "Số phòng, mỗi phòng 10 chỗ": "Rooms · 10 seats each",
+  "Bàn training": "Training tables",
+  "Ghế training": "Training chairs",
+  "Số bàn, mỗi bàn 2 chỗ": "Tables · 2 seats each",
+  "Kiểu chỗ ngồi": "Focus seating",
+  "Số lượng": "Quantity",
+  "Mẫu phonebooth": "Phone booths",
+  "Mẫu booth": "Meeting booths",
+  "Bàn pantry": "Pantry tables",
+  "Ghế pantry": "Pantry chairs",
+  "Số bàn, mỗi bàn 4 chỗ": "Tables · 4 seats each",
+  "Kết thúc": "End tour",
+  "Phóng to sơ đồ": "Zoom in",
+  "Thu nhỏ": "Zoom out",
+  "Tiếp tục": "Resume",
+  "Tạm dừng": "Pause",
+  ". Số lượng sửa tay": ". Custom quantity",
+  " · Số lượng sửa tay": " · Custom quantity",
+  "Chưa chọn sản phẩm nào. Bấm các ô dấu cộng để chọn.": "Select + to add products.",
+  "Chưa chọn: ": "Still to choose: ",
+  "Dùng bộ gợi ý của thefirstworkshop": "Use thefirstworkshop’s suggestions",
+  "Điền phần còn lại theo gợi ý": "Fill remaining zones with suggestions",
+  "Chưa chọn sản phẩm": "No products selected",
+  "Liên hệ báo giá": "Request a quote",
+  "Giá sẽ được xác nhận theo lựa chọn.": "Prices depend on your selection.",
+  "Đã gồm 10% VAT, chưa gồm vận chuyển": "Includes 10% VAT. Excludes delivery",
+  "bàn làm việc": "desks",
+  "ghế làm việc": "office chairs",
+  "bàn họp": "meeting tables",
+  "ghế phòng họp": "meeting chairs",
+  "bàn training": "training tables",
+  "ghế training": "training chairs",
+  "chỗ tập trung": "focus seating",
+  "phonebooth": "phone booths",
+  "booth trao đổi": "meeting booths",
+  "bàn pantry": "pantry tables",
+  "ghế pantry": "pantry chairs",
+  "Không có sản phẩm này trong danh mục.": "No matching product found.",
+  "Khách hàng: ": "Customer: ",
+  "Liên hệ: ": "Contact: ",
+  "Người tư vấn: ": "Consultant: ",
+  "liên hệ": "on request",
+  " người · ": " people · ",
+  "Sản phẩm đã chọn (": "Selected products (",
+  "Đã chép nội dung. Dán vào khung chat Zalo của thefirstworkshop để gửi.": "Estimate copied. Paste it into your Zalo chat with thefirstworkshop.",
+  "Trình duyệt không cho chép tự động. Hãy bấm Sao chép rồi dán vào Zalo.": "Select Copy, then paste the estimate into Zalo.",
+  "Đã sao chép": "Copied",
+  "Chưa sao chép được": "Could not copy",
+  " · Chọn bộ sưu tập và màu sắc": " · Choose a collection and colour"
+};
+let en=false;
+try { en=localStorage.getItem('tfw-language')==='en'; } catch {}
+const tr = vi => en ? dictionary[vi] ?? vi : vi;
+const locale = () => en ? 'en-GB' : 'vi-VN';
+// Remember original static labels only. Never translate user input or product codes.
+const bindings=[];
+function bindText(obj,key) {
+  const vi=obj[key];
+  if (typeof vi!=='string') return;
+  const label=vi.trim().replace(/\s+/g,' ');
+  if (!Object.hasOwn(dictionary,label)) return;
+  bindings.push(()=>{obj[key]=en ? vi.replace(vi.trim(),dictionary[label]) : vi;});
+}
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while (walker.nextNode()) bindText(walker.currentNode,'nodeValue');
+bindText(document,'title');
+bindText(document.querySelector('meta[name="description"]'),'content');
+document.querySelectorAll('[aria-label],[placeholder]').forEach(el=>{
+  for (const attr of el.attributes) if(['aria-label','placeholder'].includes(attr.name)) bindText(attr,'value');
+});
+
 const P = window.tfwPlannerPrices || {}, NAMES = window.tfwPlannerNames || {};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const title = id => PROD[id] ? PROD[id].n : NAMES[id] || id;
@@ -66,9 +241,9 @@ const SIZES = {
   300: {meet: 6, train: 16, focus: 20, phone: 14, lounge: 6, pantry: 6}
 };
 const MAX = {meet: 8, train: 24, focus: 24, phone: 20, lounge: 8, pantry: 10};
-const S = {leftSide:null, shift:50, n: 30, pick: Object.fromEntries(['desk', 'chair', 'mtab', 'mchair', 'ttab', 'tchair', 'pod', 'phone', 'booth', 'ptab', 'pchair'].map(k => [k, []])), show: {}, split: {}, on: {}, q: {}, own: {}, extra: {}, sel: 'work', top: 'oak', col: {niro: 'd34', worldone: 'grey', wichair: 'oak', vox: 'black', khyn: 'grey', 'daeha-dm3-500': 'grey', dress01: 'green', luno: 'std', jac: 'grey'}};
+const S = {variant:0,clustered:true,leftSide:null, shift:100, n: 30, pick: Object.fromEntries(['desk', 'chair', 'mtab', 'mchair', 'ttab', 'tchair', 'pod', 'phone', 'booth', 'ptab', 'pchair'].map(k => [k, []])), show: {}, split: {}, on: {}, q: {}, own: {}, extra: {}, sel: 'work', top: 'oak', col: {niro: 'd34', worldone: 'grey', wichair: 'oak', vox: 'black', khyn: 'grey', 'daeha-dm3-500': 'grey', dress01: 'green', luno: 'std', jac: 'grey'}};
 // Bộ gợi ý, chỉ dùng khi người xem bấm nút; mặc định chưa chọn mẫu nào
-const SUGGEST = {desk: ['sls470bench'], chair: ['niro'], pod: ['precinct-focus-workpod'], phone: ['spod3'], booth: ['precinct-meet-booth'], mtab: ['lux'], mchair: ['niro'], ttab: ['shirly'], tchair: ['daeha-dm3-500'], ptab: ['teddy-tables'], pchair: ['dress01']};
+const SUGGEST = {desk: ['sls470bench'], chair: ['niro'], pod: ['precinct-focus-workpod'], phone: ['spod3'], booth: ['precinct-meet-booth'], mtab: ['kissen'], mchair: ['niro'], ttab: ['shirly'], tchair: ['daeha-dm3-500'], ptab: ['teddy-tables'], pchair: ['dress01']};
 const PICKS = 3; // số mẫu tối đa được phối trong một nhóm
 const KEY = {meet: 'mtab', train: 'ttab', focus: 'pod', phone: 'phone', lounge: 'booth', pantry: 'ptab'};
 // Chia n vị trí cho các mẫu đã chọn, mỗi mẫu một cụm liền nhau. split = số lượng từng mẫu do người dùng tự sửa
@@ -82,10 +257,10 @@ const top = () => TOPS.find(c => c.k === S.top);
 const thumb = id => COL[id] ? colour(id).t : PROD[id].t;
 const dots = (attr, list, on) => `<div class="dots">${list.map(c => `<button type="button" ${attr} data-c="${c.k}" aria-pressed="${on === c.k}" aria-label="${c.n}" title="${c.n}"><i style="background:${c.dot}"></i></button>`).join('')}</div>`;
 const price = id => P[id] > 0 ? P[id] : null;
-const vnd = v => v.toLocaleString('vi-VN') + ' ₫';
+const vnd = v => v.toLocaleString(locale()) + ' ₫';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const each = (q, f) => document.querySelectorAll(q).forEach(f);
-const m1 = mm => (mm / 1000).toFixed(1).replace('.', ',');
+const m1 = mm => (mm / 1000).toFixed(1).replace('.', en?'.':',');
 
 /* ---- Bố trí, đơn vị mm ---- */
 const DW = 1400, DD = 700, GAP = 25, SIDE = 635, AISLE = 1100, EDGE = 1200, MAIN = 1500, BAND = 4600;
@@ -106,49 +281,80 @@ function boothPoints(l,side,shift) {
     const capacity=boothSpan(n)<=depth && n*PITCH+(n-1)*AISLE<=depth ? 1 : 2;
     const groups=Math.ceil(n/capacity), free=depth-n*PITCH-(groups-1)*AISLE;
     const spacing=groups>1 ? free*.65/(groups-1) : 0;
-    const stagger=side===null && l.phones>1 ? (j?-.28:.28) : 0;
+    const stagger=side===null && !l.lower && l.phones>1 ? (j?-.28:.28) : 0;
     const start=l.top+(free-spacing*(groups-1))*Math.max(0,Math.min(1,shift/100+stagger));
     for(let i=0;i<n;i++) pts.push({x:j?l.W-750:750,y:start+(i+.5)*PITCH+Math.floor(i/capacity)*(AISLE+spacing),rot:j?90:-90});
   });
   return pts;
 }
+// Each bit mirrors one band or moves the shorter desk row. Keep dimensions fixed.
+const previousLayouts = [];
+function variantMask(l) {
+  return (l.q.meet && l.q.train ? 1 : 0) |
+    ([l.q.focus,l.q.pantry,l.q.lounge].filter(Boolean).length>1 ? 2 : 0) |
+    (l.pairs%l.c && l.r>1 ? 4 : 0);
+}
+function shuffleVariant(l, current) {
+  const mask = variantMask(l);
+  const options = Array.from({length:8},(_,i)=>i).filter(i=>(i&mask)===i && i!==(current&mask));
+  const fresh = options.filter(i=>!previousLayouts.slice(-Math.max(1,options.length-1)).some(v=>(v&mask)===i));
+  const pool = fresh.length ? fresh : options;
+  const moved = pool.filter(v=>((v^current)&3)!==0);
+  const choices = moved.length ? moved : pool;
+  return choices.length ? choices[Math.floor(Math.random()*choices.length)] : current;
+}
 function layout() {
-  const pairs = S.n / 2, slots = pairs, seats = 10, tbl = 3200, q = {}, w = {};
+  const standard = S.n / 2, extraDesks=[], extraChairs=[];
+  for (const [id,delta] of Object.entries(S.own)) {
+    if(delta<=0) continue;
+    if(S.pick.desk.includes(id)) extraDesks.push(...Array(delta*(id==='sls470bench'?2:1)).fill(id));
+    else if(['chair','mchair','tchair','pchair'].some(k=>S.pick[k].includes(id))) extraChairs.push(...Array(delta).fill(id));
+  }
+  const pairs = standard+Math.ceil(Math.max(extraDesks.length,extraChairs.length)/2), slots = pairs, seats = 10, tbl = 3200, q = {}, w = {};
   Object.keys(MAX).forEach(k => { q[k] = S.q[k] ?? SIZES[S.n][k]; S.on[k] = q[k] > 0; });
   const sides=boothSides(q.phone,S.leftSide), strip=sides.filter(Boolean).length*BOOTH_STRIP;
   const boothDepth=Math.max(...sides.map(boothSpan));
   const pc = q.focus > 1 ? Math.ceil(q.focus / 2) : 1;
-  w.meet = q.meet * (tbl + 2700); w.focus = pc * 1250 + 1100; w.train = Math.ceil(q.train / 2) * 1700 + 1500; w.pantry = q.pantry * 2250 + 1700; w.lounge = q.lounge * 2170 + (q.lounge - 1) * 900 + 1500;
+  const middle = Math.floor(q.meet / 2), perimeter = q.meet - middle, roomWidth = tbl + 2700;
+  const spine = middle ? roomWidth + 2 * MAIN : 0;
+  w.meet = perimeter * roomWidth; w.focus = pc * 1250 + 1100; w.train = Math.ceil(q.train / 2) * 1700 + 1500; w.pantry = q.pantry * 2250 + 1700; w.lounge = q.lounge * 2170 + (q.lounge - 1) * 900 + 1500;
   const has = ks => ks.filter(k => S.on[k]), sum = ks => ks.reduce((t, k) => t + w[k], 0);
-  const work = c => c * (DW + GAP) - GAP + (Math.ceil(c / BLOCK) - 1) * CROSS;
-  // Keep the same floor plan and area across screen sizes.
-  const target = 1.5;
-  // Một dải khu chức năng phía trên, hoặc chia hai dải trên và dưới; thử mọi cách chia, chọn cách gọn nhất. Phòng kính luôn ở dải trên.
-  const all = has(['meet', 'train', 'focus', 'lounge', 'pantry']), room = ['meet', 'train'], free = all.filter(k => !room.includes(k)), plans = [];
-  for (let bits = 0; bits < 1 << free.length; bits++) plans.push([all.filter(k => room.includes(k) || !(bits >> free.indexOf(k) & 1)), free.filter((k, i) => bits >> i & 1)]);
+  const block = S.clustered ? 3 : BLOCK, cross = S.clustered ? 1950 : CROSS;
+  const bank = c => c * (DW + GAP) - GAP + (Math.ceil(c / block) - 1) * cross;
+  // Quiet and social spaces face the perimeter meeting rooms across the desk banks.
+  const a = has(['meet', 'train']), b = has(['focus', 'pantry', 'lounge']);
+  if (S.variant & 1) a.reverse();
+  if (S.variant & 2) b.reverse();
+  const top = a.length ? BAND + MAIN : EDGE, bot = b.length ? BAND + MAIN : EDGE;
+  const middleDepth = middle * (BAND + MAIN);
+  const work = c => middle ? 2 * bank(c / 2) + spine : bank(c);
+  const pitch = 2 * DD + GAP + 2 * SIDE + AISLE;
   let best = null;
-  plans.forEach(([a, b]) => {
-    if (b.length && !a.length) return;
-    const top = a.length ? BAND + MAIN : EDGE, bot = b.length ? BAND + MAIN : EDGE;
-    for (let c = 1; c <= Math.min(slots, 36); c++) {
-      const r = Math.ceil(slots / c), W = Math.max(sum(a), sum(b), work(c) + 2 * EDGE + strip), H = top + Math.max(boothDepth, r * (2 * DD + GAP + 2 * SIDE) + (r - 1) * AISLE) + bot;
-      const score = Math.abs(Math.log(W / H / target)) + (r * c - slots) / slots * .5 + W * H / (S.n * 6e6) * .9;
-      if (!best || score < best.score) best = {score, c, r, W, H, a, b, top};
-    }
-  });
-  const {c, r, W, H, a, b, top} = best, zones = [];
+  for (let c = middle ? 2 : 1; c <= Math.min(slots + 1, 36); c += middle ? 2 : 1) {
+    const r = Math.ceil(slots / c), W = Math.max(sum(a), sum(b), work(c) + 2 * EDGE + strip);
+    const H = top + Math.max(boothDepth, middleDepth, r * pitch - AISLE) + bot;
+    const score = Math.abs(Math.log(W / H / 1.5)) + (r * c - slots) / slots * .5 + W * H / (S.n * 6e6) * .9;
+    if (!best || score < best.score) best = {score, c, r, W, H};
+  }
+  const {c, r, W, H} = best, zones = [];
   const row = (ks, y) => { let x = 0, slack = W - sum(ks); ks.forEach((k, i) => { const add = i === ks.length - 1 ? slack : Math.round(slack / (ks.length - i)); slack -= add; zones.push({k, x, y, w: w[k] + add, h: BAND}); x += w[k] + add; }); };
   row(a, 0); row(b, H - BAND);
-  return {W, H, c, r, zones, top, upper: a.length > 0, lower: b.length > 0, pairs, seats, tbl, q, pc, strip, boothDepth, offsetY: (H-top-(b.length ? BAND+MAIN : EDGE)-r*(2*DD+GAP+2*SIDE)-(r-1)*AISLE)/2, pods: q.focus, phones: q.phone, booths: q.lounge, workW: work(c), seq: {desk: deal('desk', pairs), chair: deal('chair', pairs), mtab: deal('mtab', q.meet), ttab: deal('ttab', q.train), tchair: deal('tchair', q.train), ptab: deal('ptab', q.pantry), pchair: deal('pchair', q.pantry), room: deal('mchair', q.meet), pod: deal('pod', q.focus), phone: deal('phone', q.phone), booth: deal('booth', q.lounge)}};
+  if (perimeter) Object.assign(zones.find(z=>z.k==='meet'), {first:0, count:perimeter});
+  const axis = (W + (sides[0] ? BOOTH_STRIP : 0) - (sides[1] ? BOOTH_STRIP : 0)) / 2;
+  for (let i=0; i<middle; i++) {
+    zones.push({k:'meet', first:perimeter+i, count:1, island:true, w:roomWidth, h:BAND,
+      x:axis-roomWidth/2, y:top+(H-top-bot-middleDepth)/2+i*(BAND+MAIN)});
+  }
+  return {W, H, c, r, standard, extraDesks, extraChairs, block, cross, spine, zones, top, upper: a.length > 0, lower: b.length > 0, pairs, seats, tbl, q, pc, strip, boothDepth, offsetY: (H-top-(b.length ? BAND+MAIN : EDGE)-r*(2*DD+GAP+2*SIDE)-(r-1)*AISLE)/2, pods: q.focus, phones: q.phone, booths: q.lounge, workW: work(c), seq: {desk: deal('desk', standard), chair: deal('chair', standard), mtab: deal('mtab', q.meet), ttab: deal('ttab', q.train), tchair: deal('tchair', q.train), ptab: deal('ptab', q.pantry), pchair: deal('pchair', q.pantry), room: deal('mchair', q.meet), pod: deal('pod', q.focus), phone: deal('phone', q.phone), booth: deal('booth', q.lounge)}};
 }
 
 /* ---- Ký hiệu mặt bằng ---- */
-const L = '#23302a', OAK = '#ecdcc0', OAK2 = '#d9c39d';
+const L = '#26463e', OAK = '#ecdcc0', OAK2 = '#d9c39d';
 const g = (x, y, rot, body, id) => `<g class="item" data-p="${id || ''}" transform="translate(${x} ${y}) rotate(${rot})"><g class="model">${body}</g></g>`;
 const BLANK = '#f0f2ee', EDGEC = '#b4bbb5'; // nét trống khi chưa chọn mẫu
-const chair = (x, y, rot, id) => { const c = id ? colour(id) : {s: BLANK, b: EDGEC}; return g(x, y, rot, `<rect x="-245" y="-240" width="490" height="450" rx="150" fill="${c.s}" stroke="${c.b}" stroke-width="14"/><path d="M-265 -40Q-300 270 0 275Q300 270 265 -40" fill="none" stroke="${c.b}" stroke-width="66" stroke-linecap="round"/>`, id); };
-const desk = (x, y, rot, id) => g(x, y, rot, `<rect x="-700" y="-350" width="1400" height="700" rx="22" fill="${id ? top().f : BLANK}" stroke="${id ? top().e : EDGEC}" stroke-width="12"/><rect x="-280" y="-270" width="560" height="44" rx="12" fill="${id ? '#23302a' : EDGEC}" opacity=".55"/>`, id);
-const table = (x, y, id, h, blank) => { const p = PROD[id] || {...blank, f: BLANK}, w = p.w || 1200; h = p.h || h; return g(x, y, 0, `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${p.rx || 20}" fill="${p.f}" stroke="${id ? L : EDGEC}" stroke-width="14"/>`, id); };
+const drawChair = (x, y, rot, id) => { const c = id ? colour(id) : {s: BLANK, b: EDGEC}; return g(x, y, rot, `<rect x="-245" y="-240" width="490" height="450" rx="150" fill="${c.s}" stroke="${c.b}" stroke-width="14"/><path d="M-265 -40Q-300 270 0 275Q300 270 265 -40" fill="none" stroke="${c.b}" stroke-width="66" stroke-linecap="round"/>`, id); };
+const drawDesk = (x, y, rot, id) => g(x, y, rot, `<rect x="-700" y="-350" width="1400" height="700" rx="22" fill="${id ? top().f : BLANK}" stroke="${id ? top().e : EDGEC}" stroke-width="12"/><rect x="-280" y="-270" width="560" height="44" rx="12" fill="${id ? '#23302a' : EDGEC}" opacity=".55"/>`, id);
+const table = (x, y, id, h, blank, footprint) => { const p = PROD[id] || {...blank, f: BLANK}, w = footprint?.w || p.w || 1200; h = footprint?.h || p.h || h; return g(x, y, 0, `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${p.rx || 20}" fill="${p.f}" stroke="${id ? L : EDGEC}" stroke-width="14"/>`, id); };
 const plant = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#7d9a76" stroke="#466343" stroke-width="12">${[0, 51, 103, 154, 206, 257, 309].map(a => `<path transform="rotate(${a})" d="M0 0C-120 -120 -90 -300 0 -370C90 -300 120 -120 0 0Z"/>`).join('')}<circle r="55" fill="#466343"/></g>`;
 const ghost = (x, y, rot, w, h, rx) => g(x, y, rot, `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${rx}" fill="${BLANK}" stroke="${EDGEC}" stroke-width="16"/>`, '');
 const pod = (x, y, rot, id) => !id ? ghost(x, y, rot, 900, 840, 90) : id === 'precinct-focus-workpod'
@@ -164,26 +370,39 @@ function areas(l) {
   const y = l.upper ? BAND : 0;
   return [{k:'work',x:0,y,w:l.W,h:l.H-y-(l.lower ? BAND : 0)}, ...l.zones];
 }
-const sqm = q => q.toLocaleString('vi-VN',{maximumFractionDigits:2}) + ' m²';
+// Net areas for quantities and estimates. Islands occupy part of the work rectangle.
+function floorAreas(l) {
+  const totals = new Map();
+  for (const z of areas(l)) {
+    const size = z.w*z.h;
+    totals.set(z.k,(totals.get(z.k)||0)+size);
+    if (z.island) totals.set('work',totals.get('work')-size);
+  }
+  return totals;
+}
+const sqm = q => q.toLocaleString(locale(),{maximumFractionDigits:2}) + ' m²';
 const amount = r => r.floor ? sqm(r.q) : r.q;
 function floorRows(l) {
   const groups = new Map();
-  for (const z of areas(l)) {
-    const f = finishes[z.k];
+  for (const [k,size] of floorAreas(l)) {
+    const f = finishes[k];
     if (!f) continue;
     if (!groups.has(f.image)) groups.set(f.image,{id:f.id, floor:f.image, q:0, places:[]});
-    const row = groups.get(f.image), m = z.w*z.h/1e6;
+    const row = groups.get(f.image), m = size/1e6;
     row.q += m;
-    row.places.push(Z[z.k] + ' ' + sqm(m));
+    row.places.push(Z[k] + ' ' + sqm(m));
     row.note = f.design + ' · ' + f.name + ' · ' + row.places.join(', ');
   }
   return [...groups.values()];
 }
 function floorLayer(l) {
-  return areas(l).map(z => {
+  return areas(l).map((z,index) => {
     const f = finishes[z.k];
-    if (!f) return '';
-    return '<defs><pattern id="rug-'+z.k+'" patternUnits="userSpaceOnUse" width="1800" height="1800"><image width="1800" height="1800" href="'+esc(f.image)+'" preserveAspectRatio="xMidYMid slice"/></pattern></defs><rect x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" fill="url(#rug-'+z.k+')" opacity=".52" pointer-events="none"/>';
+    const base = z.island ? '<rect x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" fill="white"/>' : '';
+    if (!f) return z.island && finishes.work
+      ? base+'<rect class="zoneTint" data-zone="meet" x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'"/>' : '';
+    const pattern = z.k+'-'+index;
+    return base+'<defs><pattern id="rug-'+pattern+'" patternUnits="userSpaceOnUse" width="1800" height="1800"><image width="1800" height="1800" href="'+esc(f.image)+'" preserveAspectRatio="xMidYMid slice"/></pattern></defs><rect x="'+z.x+'" y="'+z.y+'" width="'+z.w+'" height="'+z.h+'" fill="url(#rug-'+pattern+')" opacity=".52" pointer-events="none"/>';
   }).join('');
 }
 const zoneKey = () => S.sel === 'phone' ? 'work' : S.sel;
@@ -202,11 +421,11 @@ collection.onchange = () => designs();
 design.onchange = showColors;
 let prevZone;
 function floorPanel(l) {
-  const k = zoneKey(), z = areas(l).find(a=>a.k===k), f = finishes[k];
+  const k = zoneKey(), z = floorAreas(l).get(k), f = finishes[k];
   $('floorPicker').hidden = !z;
   if (!z) return;
   const previews = f ? [f] : [carpets.retrofit[0].colors[0],carpets.patina[0].colors[3],carpets['natural-supply'][0].colors[2]];
-  $('floorLabel').innerHTML = '<span class="mini">' + previews.map(c=>'<img alt="" src="'+esc(c.image)+'">').join('')+'</span><span><b>Thảm · '+Z[k]+'</b><small>'+sqm(z.w*z.h/1e6)+(f?' · '+esc(f.name):' · Chọn bộ sưu tập và màu sắc')+'</small></span>';
+  $('floorLabel').innerHTML = '<span class="mini">' + previews.map(c=>'<img alt="" src="'+esc(c.image)+'">').join('')+'</span><span><b>'+tr('Thảm')+' · '+Z[k]+'</b><small>'+sqm(z/1e6)+(f?' · '+esc(f.name):tr(' · Chọn bộ sưu tập và màu sắc'))+'</small></span>';
   $('clearFloor').disabled = $('allFloor').disabled = !f;
   if (prevZone !== k) {
     prevZone = k;
@@ -228,27 +447,60 @@ $('allFloor').onclick = () => { for (const z of areas(LAY)) finishes[z.k] = fini
 function draw() {
   stopTour();
   const l = layout(), {W, H} = l, wall = 130, pad = 0;
+  // Apply reductions to individual symbols, including both halves of each bench.
+  const remaining = Object.fromEntries(count(l).filter(r=>r.own).map(r=>[r.id,r.q*(r.id==='sls470bench'?2:1)]));
+  const limited = fn => (x,y,rot,id) => id && id in remaining && remaining[id]-- <= 0 ? '' : fn(x,y,rot,id);
+  const chair = limited(drawChair), desk = limited(drawDesk);
   const small = innerWidth <= 760, box = small ? Math.max($('svg').clientWidth, W / 1000 * 13) : $('svg').clientWidth || 800, vw = W + 2 * wall + pad, vh = H + 2 * wall + pad;
   $('svg').style.height = small ? Math.min(560, Math.ceil(box * (vh + 20) / (vw + 20)) + 18) + 'px' : '';
   const scale = Math.max(vw / box, vh / ($('svg').clientHeight || 600)), fs = Math.min(780, (small ? 11.5 : Math.max(13, Math.min(15, box / 45))) * scale), short = small, ly = Math.min((short ? 140 : 300) + fs * .7, 760);
   let s = '', items = '';
   const label = (x, y, t) => `<text class="lab" x="${x}" y="${y}" font-size="${fs}" >${t}</text>`;
-  const zone = (k, x, y, w, h, body, lab) => `<g class="z${S.sel === k ? ' on' : ''}" data-z="${k}"><rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}"/><g class="body">${body}</g>${lab}</g>`;
+  const zone = (k, x, y, w, h, body, lab, offset=0) => `<g data-offset="${offset}" class="z${S.sel === k ? ' on' : ''}" data-z="${k}"><rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}"/><g class="body">${body}</g>${lab}</g>`;
   // Tường, cửa ra vào, cửa sổ
   s += `<rect x="${-wall}" y="${-wall}" width="${W + 2 * wall}" height="${H + 2 * wall}" fill="${L}"/><rect class="floor" width="${W}" height="${H}" fill="#fbfbf8"/>`;
+  // Keep material samples true to their swatches. Colour only uncarpeted zones.
+  for (const a of areas(l)) {
+    if (finishes[a.k]) continue;
+    s += '<rect class="zoneTint" data-zone="'+a.k+'" x="'+(a.x+55)+'" y="'+(a.y+55)+'" width="'+(a.w-110)+'" height="'+(a.h-110)+'" rx="'+(a.k==='work'?0:320)+'"/>';
+  }
   s += floorLayer(l);
+  $('clusters').setAttribute('aria-pressed',S.clustered);
+  $('rowsMode').setAttribute('aria-pressed',!S.clustered);
   const win = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${L}" stroke-width="18"/>` + (w > h ? `<path d="M${x} ${y + h / 2}h${w}" stroke="${L}" stroke-width="12"/>` : `<path d="M${x + w / 2} ${y}v${h}" stroke="${L}" stroke-width="12"/>`);
   const nw = Math.max(2, Math.round(W / 3200)), ws = W / nw;
   for (let i = 0; i < nw; i++) s += win(i * ws + 350, H, ws - 700, wall);
   const dy = l.upper ? BAND + 250 : 150;
   s += `<rect x="${-wall - 5}" y="${dy}" width="${wall + 5}" height="1000" fill="#fdfdfb"/><path d="M0 ${dy}h1000A1000 1000 0 0 1 0 ${dy + 1000}" fill="none" stroke="${L}" stroke-width="16"/>`;
   // Khu làm việc
-  const startX = (W - l.strip - l.workW) / 2 + (S.leftSide || (S.leftSide===null && l.phones>1) ? BOOTH_STRIP : 0);
+  const startX = (W - l.strip - l.workW) / 2 + (l.phones && (S.leftSide || (S.leftSide===null && l.phones>1)) ? BOOTH_STRIP : 0);
   const x0 = startX + DW / 2; let k = 0;
   for (let r = 0; r < l.r; r++) for (let c = 0; c < l.c; c++) {
-    if (k >= l.pairs) continue;
-    const x = x0 + c * (DW + GAP) + Math.floor(c / Math.ceil(l.c / Math.ceil(l.c / BLOCK))) * CROSS, y = l.top + l.offsetY + SIDE + DD + r * (2 * DD + GAP + 2 * SIDE + AISLE);
-    items += chair(x, y - DD - 190, 180, l.seq.chair[k]) + chair(x, y + DD + GAP + 190, 0, l.seq.chair[k]) + desk(x, y - DD / 2, 180, l.seq.desk[k]) + desk(x, y + GAP + DD / 2, 0, l.seq.desk[k]);
+    const rowIndex = S.variant & 4 ? l.r-1-r : r;
+    const remaining = Math.min(l.c,l.pairs-rowIndex*l.c);
+    if (c>=remaining) continue;
+    const leftCount = Math.ceil(remaining/2), right = l.spine && c>=leftCount;
+    const used = l.spine ? (right ? remaining-leftCount : leftCount) : remaining;
+    const col = right ? c-leftCount : c;
+    const bankWidth = l.spine ? (l.workW-l.spine)/2 : l.workW;
+    const blocks = Math.ceil(used/l.block), group = Math.floor(col*blocks/used);
+    const rowWidth = used*(DW+GAP)-GAP+(blocks-1)*l.cross;
+    const x = x0+(right ? bankWidth+l.spine : 0)+(bankWidth-rowWidth)/2+col*(DW+GAP)+group*l.cross, y = l.top + l.offsetY + SIDE + DD + r * (2 * DD + GAP + 2 * SIDE + AISLE);
+    if(S.clustered && col>0 && group!==Math.floor((col-1)*blocks/used)){
+      // A short planter at the end of a bench leaves the central aisle open.
+      const px=x-DW/2-265;
+      items+='<rect x="'+(px-210)+'" y="'+(y-610)+'" width="420" height="1220" rx="150" fill="#bed3c1"/>';
+      for(const off of [-380,0,380]) items+=plant(px,y+off,.57);
+    }
+    if (k<l.standard) {
+      items += chair(x, y - DD - 190, 180, l.seq.chair[k]) + chair(x, y + DD + GAP + 190, 0, l.seq.chair[k]) + desk(x, y - DD / 2, 180, l.seq.desk[k]) + desk(x, y + GAP + DD / 2, 0, l.seq.desk[k]);
+    } else {
+      for(let side=0;side<2;side++){
+        const idx=2*(k-l.standard)+side, d=l.extraDesks[idx], seat=l.extraChairs[idx];
+        if(d) items+=desk(x,y+(side?GAP+DD/2:-DD/2),side?0:180,d);
+        if(seat) items+=chair(x,y+(side?GAP+DD+190:-DD-190),side?0:180,seat);
+      }
+    }
     k++;
   }
   // Keep the entrance and circulation bands clear on either side.
@@ -269,13 +521,17 @@ function draw() {
   l.zones.forEach(z => {
     const mark = s.length, cx = z.x + z.w / 2, cy = z.h / 2 + 200; let b = '', lb = '';
     if (z.k === 'meet') {
-      const n = l.seats / 2, sp = l.tbl / n, rw = z.w / l.q.meet; let glassW = '';
-      for (let m = 0; m < l.q.meet; m++) {
-        const mx = z.x + rw * (m + .5), a = z.x + rw * m, e = a + rw;
+      const n = l.seats / 2, sp = l.tbl / n, rw = z.w / z.count; let glassW = '';
+      for (let j = 0; j < z.count; j++) {
+        const m = z.first + j;
+        const mx = z.x + rw * (j + .5), a = z.x + rw * j, e = a + rw;
         for (let i = 0; i < n; i++) { const x = mx - l.tbl / 2 + sp * (i + .5); b += chair(x, cy - 840, 180, l.seq.room[m]) + chair(x, cy + 840, 0, l.seq.room[m]); }
-        b += table(mx, cy, l.seq.mtab[m], 1200, {w: 3200, rx: 90});
+        const meetingTable = l.seq.mtab[m];
+        // Keep the ten-seat schematic separate from the smaller pantry configuration.
+        b += table(mx, cy, meetingTable, 1200, {w: l.tbl, rx: 90}, meetingTable === 'kissen' ? {w: l.tbl, h: 1200} : null);
         glassW += `<path d="M${a} ${z.h - 40}H${e - 1300}M${a} ${z.h + 40}H${e - 1300}M${e - 400} ${z.h - 40}H${e}M${e - 400} ${z.h + 40}H${e}M${e - 40} 0V${z.h}M${e + 40} 0V${z.h}"/><path d="M${e - 400} ${z.h}V${z.h - 900}A900 900 0 0 0 ${e - 1300} ${z.h}"/>`;
       }
+      if (z.island) glassW += `<path d="M${z.x} ${z.h}V0h${z.w}"/>`;
       b += `<g fill="none" stroke="${L}" stroke-width="14">${glassW}</g>`;
       lb = label(z.x + (short ? 160 : 300), ly, Z.meet);
     } else if (z.k === 'train') {
@@ -308,15 +564,15 @@ function draw() {
     }
     const glass = b.indexOf('<g fill="none"');
     if (glass > 0) { s += b.slice(glass); b = b.slice(0, glass); }
-    s += zone(z.k, z.x, 0, z.w, z.h, b, lb);
+    s += zone(z.k, z.x, 0, z.w, z.h, b, lb, z.y);
     if (z.y) s = s.slice(0, mark) + `<g transform="translate(0 ${z.y})">${s.slice(mark)}</g>`;
   });
   if (!l.lower) s += plant(W - 420, H - 420, .85) + plant(420, H - 420, .75);
-  $('svg').innerHTML = `<svg viewBox="${-wall - 20} ${-wall - 20} ${vw + 20} ${vh + 20}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mặt bằng ${m1(W)} × ${m1(H)} m cho ${S.n} người" style="${small ? `width:${box}px` : ''}" font-family="Arial,Helvetica,sans-serif">${s}</svg>`;
+  $('svg').innerHTML = `<svg viewBox="${-wall - 20} ${-wall - 20} ${vw + 20} ${vh + 20}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${tr('Mặt bằng')} ${m1(W)} × ${m1(H)} m ${en?'for':'cho'} ${S.n} ${tr('người')}" style="${small ? `width:${box}px` : ''}" font-family="Arial,Helvetica,sans-serif">${s}</svg>`;
   // Leave a clear gutter even for narrow adjacent rooms with long labels.
   $('svg').querySelectorAll('.lab').forEach(text=>{
     const key = text.closest('[data-z]').dataset.z;
-    const room = l.zones.find(zone=>zone.k===key);
+    const room = l.zones.find(zone=>zone.k===key && zone.y===Number(text.parentNode.dataset.offset));
     if (!room) return;
     const available = room.w - 2*(+text.getAttribute('x')-room.x);
     const baseSize = Math.min(fs,560);
@@ -325,7 +581,7 @@ function draw() {
     const width = text.getComputedTextLength();
     if (width>available) text.setAttribute('font-size',baseSize*available/width);
   });
-  $('size').textContent = `Khoảng ${Math.round(W * H / 1e6).toLocaleString('vi-VN')} m²`;
+  $('size').textContent = `${en?'Approx.':'Khoảng'} ${Math.round(W * H / 1e6).toLocaleString(locale())} m²`;
   return l;
 }
 
@@ -335,9 +591,9 @@ function count(l) {
   const r = [], add = (id, q, note) => { const old = r.find(x => x.id === id); if (old) old.q += q; else r.push({id, q, note, p: price(id)}); };
   const tally = a => a.reduce((o, id) => { o[id] = (o[id] || 0) + 1; return o; }, {});
   const d = tally(l.seq.desk), c = tally(l.seq.chair);
-  S.pick.desk.forEach(id => add(id, (d[id] || 0) * (id === 'sls470bench' ? 1 : 2), `Mặt bàn 1400 × 700 mm, màu ${top().n}`));
-  S.pick.chair.forEach(id => add(id, (c[id] || 0) * 2, `${PROD[id].d}, màu ${colour(id).n}`));
-  const chairs = (key, seq, per) => { const n = tally(seq); S.pick[key].forEach(id => add(id, (n[id] || 0) * per, `${PROD[id].d}, màu ${colour(id).n}`)); };
+  S.pick.desk.forEach(id => add(id, (d[id] || 0) * (id === 'sls470bench' ? 1 : 2), `${en?'1,400 × 700 mm top, ':'Mặt bàn 1400 × 700 mm, màu '}${top().n}`));
+  S.pick.chair.forEach(id => add(id, (c[id] || 0) * 2, `${PROD[id].d}, ${en?'':'màu '}${colour(id).n}`));
+  const chairs = (key, seq, per) => { const n = tally(seq); S.pick[key].forEach(id => add(id, (n[id] || 0) * per, `${PROD[id].d}, ${en?'':'màu '}${colour(id).n}`)); };
   Object.keys(KEY).filter(z => S.on[z]).forEach(z => {
     const n = tally(l.seq[KEY[z]]); S.pick[KEY[z]].forEach(id => add(id, n[id] || 0));
     if (z === 'meet') chairs('mchair', l.seq.room, l.seats);
@@ -345,20 +601,20 @@ function count(l) {
     if (z === 'pantry') chairs('pchair', l.seq.pchair, 4);
   });
   // Số lượng sale sửa tay cho bàn, ghế; món thêm ngoài mặt bằng
-  r.forEach(x => { if (S.own[x.id] != null) { x.q = S.own[x.id]; x.own = true; } });
-  Object.keys(S.extra).forEach(id => r.push({id, q: S.extra[id], note: 'Thêm ngoài mặt bằng', p: price(id), extra: true}));
+  r.forEach(x => { if (S.own[x.id] != null) { x.base=x.q; x.q = Math.max(0,x.q+S.own[x.id]); x.own = true; } });
+  Object.keys(S.extra).forEach(id => r.push({id, q: S.extra[id], note: tr('Thêm ngoài mặt bằng'), p: price(id), extra: true}));
   return r;
 }
 // Mỗi nhóm bắt đầu trống: hiện các mẫu đã chọn và một ô "Chọn" mở bảng mẫu
-const GROUP = {}, money = id => price(id) ? vnd(price(id)) : 'Liên hệ';
+const GROUP = {}, money = id => price(id) ? vnd(price(id)) : tr('Liên hệ');
 function choice(title, key, ids) {
   GROUP[key] = {title, ids}; const on = S.pick[key], more = on.length < Math.min(PICKS, ids.length), name = title.toLowerCase();
-  return `<div class="og"><h3>${title}${on.length ? `<small>${on.length}/${Math.min(PICKS, ids.length)} mẫu</small>` : ''}</h3><div class="ch">${on.map(id => `<div class="card on"><span class="im"><img src="${A + thumb(id)}.jpg" alt=""><button type="button" class="rm" data-rm="${id}" data-key="${key}" aria-label="Bỏ ${PROD[id].n}">×</button></span><b>${PROD[id].n}</b><span class="pr">${money(id)}</span>${COL[id] && COL[id].length > 1 ? dots(`data-chair="${id}" data-key="${key}"`, COL[id], S.col[id]) : ''}</div>`).join('')}${more ? `<button type="button" class="addt" data-add="${key}"><i>+</i>${on.length ? 'Thêm mẫu' : 'Chọn ' + name}</button>` : ''}</div>${key === 'desk' && on.length ? `<div class="top-c"><span>Mặt bàn: ${top().n}</span>${dots('data-top', TOPS, S.top)}</div>` : ''}</div>`;
+  return `<div class="og"><h3>${title}${on.length ? `<small>${on.length}/${Math.min(PICKS, ids.length)} ${en?'selected':'mẫu'}</small>` : ''}</h3><div class="ch">${on.map(id => `<div class="card on"><span class="im"><img src="${A + thumb(id)}.jpg" alt=""><button type="button" class="rm" data-rm="${id}" data-key="${key}" aria-label="${en?'Remove':'Bỏ'} ${PROD[id].n}">×</button></span><b>${PROD[id].n}</b><span class="pr">${money(id)}</span>${COL[id] && COL[id].length > 1 ? dots(`data-chair="${id}" data-key="${key}"`, COL[id], S.col[id]) : ''}</div>`).join('')}${more ? `<button type="button" class="addt" data-add="${key}"><i>+</i>${on.length ? tr('Thêm mẫu') : tr('Chọn ') + name}</button>` : ''}</div>${key === 'desk' && on.length ? `<div class="top-c"><span>${en?'Desktop':'Mặt bàn'}: ${top().n}</span>${dots('data-top', TOPS, S.top)}</div>` : ''}</div>`;
 }
 let OPEN = null;
 function picker() {
   const {title, ids} = GROUP[OPEN], on = S.pick[OPEN], full = on.length >= PICKS;
-  $('ptitle').textContent = 'Chọn ' + title.toLowerCase(); $('pinfo').textContent = MSG[OPEN] || `Tối đa ${Math.min(PICKS, ids.length)} mẫu, đã chọn ${on.length}`;
+  $('ptitle').textContent = tr('Chọn ') + title.toLowerCase(); $('pinfo').textContent = MSG[OPEN] || (en ? `${on.length} selected · Up to ${Math.min(PICKS, ids.length)}` : `Tối đa ${Math.min(PICKS, ids.length)} mẫu, đã chọn ${on.length}`);
   $('pgrid').innerHTML = ids.map(id => { const sel = on.includes(id), lock = !sel && full; return `<div class="card${lock ? ' lock' : ''}"><button type="button" class="pk" data-k="${OPEN}" data-id="${id}" aria-pressed="${sel}"${lock ? ' aria-disabled="true"' : ''}><span class="im"><img src="${A + thumb(id)}.jpg" alt=""></span><b>${PROD[id].n}</b><span>${money(id)}</span></button>${COL[id] && COL[id].length > 1 ? dots(`data-chair="${id}"`, COL[id], sel ? S.col[id] : '') : ''}</div>`; }).join('');
 }
 function openPicker(key) { OPEN = key; MSG[key] = ''; S.show[S.sel] = key; picker(); $('pdlg').showModal(); }
@@ -367,8 +623,8 @@ const MSG = {};
 function toggle(key, id, keep) {
   const on = S.pick[key]; MSG[key] = '';
   S.show[S.sel] = key; if (on.includes(id)) { if (keep) return true; S.pick[key] = on.filter(x => x !== id); }
-  else { if (on.length >= PICKS) { MSG[key] = `Đã đủ ${PICKS} mẫu. Bỏ bớt một mẫu để chọn mẫu khác.`; return false; } S.pick[key] = [...on, id]; }
-  delete S.split[key]; delete S.own[id]; S.show[S.sel] = key; if (!Object.values(KEY).includes(key)) S.own = {};
+  else { if (on.length >= PICKS) { MSG[key] = en ? `Limit of ${PICKS} models reached. Remove one to choose another.` : `Đã đủ ${PICKS} mẫu. Bỏ bớt một mẫu để chọn mẫu khác.`; return false; } S.pick[key] = [...on, id]; }
+  delete S.split[key]; delete S.own[id]; S.show[S.sel] = key;
   const z = Object.keys(KEY).find(k => KEY[k] === key); if (z && LAY.q[z] && LAY.q[z] < S.pick[key].length) S.q[z] = S.pick[key].length;
   return true;
 }
@@ -377,17 +633,17 @@ function panel() {
   callout();
   const SEATS = ['niro', 'worldone', 'wichair', 'vox', 'khyn'];
   const Q = {
-    work: () => choice('Bàn làm việc', 'desk', ['sls470bench', 'sls470', 'sls-470-pro']) + choice('Ghế làm việc', 'chair', SEATS),
-    meet: () => choice('Bàn họp', 'mtab', ['lux', 'meeting', 'graph-table']) + choice('Ghế phòng họp', 'mchair', SEATS) + stepper('Số phòng, mỗi phòng 10 chỗ'),
-    train: () => choice('Bàn training', 'ttab', ['shirly', 'kissen-folding']) + choice('Ghế training', 'tchair', ['daeha-dm3-500', 'dress01', 'luno']) + stepper('Số bàn, mỗi bàn 2 chỗ'),
-    focus: () => choice('Kiểu chỗ ngồi', 'pod', ['precinct-focus-workpod', 'precinct-focus-lounge']) + stepper('Số lượng'),
-    phone: () => choice('Mẫu phonebooth', 'phone', ['spod3', 'framery-one-compact', 'framery-one-premium']) + stepper('Số lượng'),
-    lounge: () => choice('Mẫu booth', 'booth', ['precinct-meet-booth']) + stepper('Số lượng'),
-    pantry: () => choice('Bàn pantry', 'ptab', ['teddy-tables', 'kissen', 'noah800']) + choice('Ghế pantry', 'pchair', ['dress01', 'jac', 'luno']) + stepper('Số bàn, mỗi bàn 4 chỗ')
+    work: () => choice(tr('Bàn làm việc'), 'desk', ['sls470bench', 'sls470', 'sls-470-pro']) + choice(tr('Ghế làm việc'), 'chair', SEATS),
+    meet: () => choice(tr('Bàn họp'), 'mtab', ['kissen', 'lux', 'meeting', 'graph-table']) + choice(tr('Ghế phòng họp'), 'mchair', SEATS) + stepper(tr('Số phòng, mỗi phòng 10 chỗ')),
+    train: () => choice(tr('Bàn training'), 'ttab', ['shirly', 'kissen-folding']) + choice(tr('Ghế training'), 'tchair', ['daeha-dm3-500', 'dress01', 'luno']) + stepper(tr('Số bàn, mỗi bàn 2 chỗ')),
+    focus: () => choice(tr('Kiểu chỗ ngồi'), 'pod', ['precinct-focus-workpod', 'precinct-focus-lounge']) + stepper(tr('Số lượng')),
+    phone: () => choice(tr('Mẫu phonebooth'), 'phone', ['spod3', 'framery-one-compact', 'framery-one-premium']) + stepper(tr('Số lượng')),
+    lounge: () => choice(tr('Mẫu booth'), 'booth', ['precinct-meet-booth']) + stepper(tr('Số lượng')),
+    pantry: () => choice(tr('Bàn pantry'), 'ptab', ['teddy-tables', 'kissen', 'noah800']) + choice(tr('Ghế pantry'), 'pchair', ['dress01', 'jac', 'luno']) + stepper(tr('Số bàn, mỗi bàn 4 chỗ'))
   };
   $('opts').innerHTML = Q[S.sel]();
 }
-const stepper = title => { const q = LAY.q[S.sel]; return `<div class="og"><h3>${title}</h3><div class="qty"><button type="button" data-q="-1" aria-label="Bớt"${q < 1 ? ' disabled' : ''}>−</button><output>${q}</output><button type="button" data-q="1" aria-label="Thêm"${q >= MAX[S.sel] ? ' disabled' : ''}>+</button></div></div>`; };
+const stepper = title => { const q = LAY.q[S.sel]; return `<div class="og"><h3>${title}</h3><div class="qty"><button type="button" data-q="-1" aria-label="${en?'Decrease':'Bớt'}"${q < 1 ? ' disabled' : ''}>−</button><output>${q}</output><button type="button" data-q="1" aria-label="${en?'Increase':'Thêm'}"${q >= MAX[S.sel] ? ' disabled' : ''}>+</button></div></div>`; };
 let LAY = null;
 // Hình món đang chọn đặt ngay trên mặt bằng, có đường chỉ tới vị trí gần nhất của món đó
 function connector(route,x,y,r) {
@@ -469,7 +725,7 @@ function buildScene(svg,overview=false) {
 }
 function unfoldFloor(all=false) {
   $('svg').querySelectorAll('[fill^="url(#rug-"]').forEach((el,i)=>{
-    if (all || el.getAttribute('fill')==='url(#rug-'+zoneKey()+')')
+    if (all || el.getAttribute('fill').startsWith('url(#rug-'+zoneKey()+'-'))
       play(el,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],540,i*35);
   });
 }
@@ -500,7 +756,7 @@ function stopTour() {
   svg.querySelectorAll('.tourFocus').forEach(el=>el.classList.remove('tourFocus'));
   tour = null;
   animations.forEach(a=>a.cancel());
-  button.textContent = '▷ Chạy mô phỏng';
+  button.textContent = tr('▷ Chạy mô phỏng');
   button.setAttribute('aria-pressed','false');
 }
 function lightZone(svg,key,delay=0,duration=850) {
@@ -550,13 +806,13 @@ function showZoneProducts(state,key) {
   group.style.setProperty('--rows',Math.max(1,Math.ceil(products.size/2)));
   gallery.append(group);
   if (!products.size) {
-    group.innerHTML='<span>Chưa chọn sản phẩm cho khu này</span>';
+    group.innerHTML=en?'<span>No products selected for this zone</span>':'<span>Chưa chọn sản phẩm cho khu này</span>';
     return;
   }
   const entries=[...products];
   entries.forEach(([id,{qty}])=>{
     const fig=document.createElement('figure');
-    const count=S.own[id]==null?' × '+qty:'';
+    const count=' × '+qty;
     fig.innerHTML='<img src="'+A+thumb(id)+'.jpg" alt=""><figcaption>'+esc(title(id))+count+'</figcaption>';
     group.append(fig);
   });
@@ -581,23 +837,24 @@ function toggleTour(button,svg) {
   const host = overview ? $('overview').querySelector('header') : button.parentElement;
   const controls = document.createElement('div');
   controls.className='walk';
-  controls.innerHTML='<div role="status"></div><div class="walkBtns"><button aria-label="Khu trước">‹</button><button>Tạm dừng</button><button aria-label="Khu tiếp theo">›</button></div>';
+  controls.innerHTML=en?'<div role="status"></div><div class="walkBtns"><button aria-label="Previous zone">‹</button><button>Pause</button><button aria-label="Next zone">›</button></div>':'<div role="status"></div><div class="walkBtns"><button aria-label="Khu trước">‹</button><button>Tạm dừng</button><button aria-label="Khu tiếp theo">›</button></div>';
   host.classList.add('walking');
   host.prepend(controls);
   const [prev,pause,next] = controls.querySelectorAll('button');
   const q = LAY.q;
-  const info = {work:S.n+' chỗ làm việc',meet:q.meet+' phòng · '+(q.meet*LAY.seats)+' chỗ',train:q.train+' bàn · '+q.train*2+' chỗ',focus:q.focus+' chỗ cá nhân',phone:q.phone+' buồng'+(S.leftSide===null?'':S.leftSide?' · bên trái':' · bên phải'),lounge:q.lounge+' cụm trao đổi',pantry:q.pantry+' bàn · '+q.pantry*4+' chỗ'};
+  const units=(n,label)=>n+' '+label+(n===1?'':'s');
+  const info = en ? {work:units(S.n,'workstation'),meet:units(q.meet,'room')+' · '+units(q.meet*LAY.seats,'seat'),train:units(q.train,'table')+' · '+units(q.train*2,'seat'),focus:units(q.focus,'focus seat'),phone:units(q.phone,'booth')+(S.leftSide===null?'':S.leftSide?' · left':' · right'),lounge:units(q.lounge,'meeting booth'),pantry:units(q.pantry,'table')+' · '+units(q.pantry*4,'seat')} : {work:S.n+' chỗ làm việc',meet:q.meet+' phòng · '+(q.meet*LAY.seats)+' chỗ',train:q.train+' bàn · '+q.train*2+' chỗ',focus:q.focus+' chỗ cá nhân',phone:q.phone+' buồng'+(S.leftSide===null?'':S.leftSide?' · bên trái':' · bên phải'),lounge:q.lounge+' cụm trao đổi',pantry:q.pantry+' bàn · '+q.pantry*4+' chỗ'};
   const gallery=document.createElement('div');
   gallery.className='tourGallery';
   (overview?svg.closest('.overview-body'):svg.closest('.stage')).append(gallery);
   const state = tour = {button,controls,host,svg,gallery,animations:[],index:0,paused:false};
-  button.textContent = 'Kết thúc';
+  button.textContent = tr('Kết thúc');
   button.setAttribute('aria-pressed','true');
   svg.classList.add('touring');
   if (overview) {
     $('overview').scrollTop=0;
     $('overviewMap').classList.remove('zoom');
-    $('overviewMap').querySelector('button').textContent='Phóng to sơ đồ';
+    $('overviewMap').querySelector('button').textContent=tr('Phóng to sơ đồ');
   } else {
     const stage = $('svg').closest('.stage');
     const limit = innerHeight - $('bar').offsetHeight;
@@ -629,7 +886,7 @@ function toggleTour(button,svg) {
   }
   pause.onclick=()=>{
     state.paused=!state.paused;
-    pause.textContent=state.paused?'Tiếp tục':'Tạm dừng';
+    pause.textContent=state.paused?tr('Tiếp tục'):tr('Tạm dừng');
     schedule();
   };
   prev.onclick=()=>show((state.index+keys.length-1)%keys.length);
@@ -640,22 +897,35 @@ $('tourPlan').onclick = e=>toggleTour(e.currentTarget,$('svg').querySelector('sv
 $('tourOverview').onclick = e=>toggleTour(e.currentTarget,$('overviewMap').querySelector('svg'));
 $('overview').addEventListener('close',stopTour);
 
+function quantityControl(r) {
+  const label=esc(title(r.id)), id=esc(r.id);
+  const zones=Object.keys(KEY).filter(z=>S.pick[KEY[z]].includes(r.id));
+  const max=r.extra?9999:zones.length?r.q+zones.reduce((total,z)=>total+MAX[z]-LAY.q[z],0):(r.base??r.q)+300;
+  return `<div class="qtyControl">
+    <button type="button" data-step="-1" aria-label="${en?'Decrease':'Giảm'} ${label}" ${r.q<=0?'disabled':''}>−</button>
+    <input class="q" type="number" min="0" max="${max}" inputmode="numeric" value="${r.q}" data-id="${id}" aria-label="${tr('Số lượng')} ${label}"/>
+    <button type="button" data-step="1" aria-label="${en?'Increase':'Tăng'} ${label}" ${r.q>=max?'disabled':''}>+</button>
+  </div>`;
+}
 function render() {
   $('nOut').textContent = S.n; each('#sizes button', b => b.setAttribute('aria-pressed', +b.dataset.n === S.n));
-  const l = LAY = draw(); panel(); floorPanel(l); rows = count(l).concat(floorRows(l));
-  $('list').innerHTML = rows.map(r => r.floor ? `<li><img src="${esc(r.floor)}" alt=""><b>${amount(r)}</b><div><b>${esc(title(r.id))}</b><span>${esc(r.note)}</span></div><span class="p">Liên hệ báo giá</span></li>` : `<li data-p="${r.id}">${PROD[r.id] ? `<img src="${A + thumb(r.id)}.jpg" alt="">` : '<i></i>'}<input class="q" type="number" min="0" max="9999" inputmode="numeric" value="${r.q}" data-id="${r.id}" aria-label="Số lượng ${esc(title(r.id))}"><div><b>${esc(title(r.id))}</b><span>${r.note || PROD[r.id].d}${r.own ? '. Số lượng sửa tay' : ''}</span></div><span class="p">${r.p ? vnd(r.p * r.q) : 'Liên hệ báo giá'}</span></li>`).join('');
+  const l = LAY = draw();
+  $('shufflePlan').disabled=!variantMask(l);
+  $('undoPlan').disabled=!previousLayouts.length;
+  panel(); floorPanel(l); rows = count(l).concat(floorRows(l));
+  $('list').innerHTML = rows.map(r => r.floor ? `<li><img src="${esc(r.floor)}" alt=""><b>${amount(r)}</b><div><b>${esc(title(r.id))}</b><span>${esc(r.note)}</span></div><span class="p">${tr('Liên hệ báo giá')}</span></li>` : `<li data-p="${r.id}">${PROD[r.id] ? `<img src="${A + thumb(r.id)}.jpg" alt="">` : '<i></i>'}${quantityControl(r)}<div><b>${esc(title(r.id))}</b><span>${r.note || PROD[r.id].d}${r.own ? tr('. Số lượng sửa tay') : ''}</span></div><span class="p">${r.p ? vnd(r.p * r.q) : tr('Liên hệ báo giá')}</span></li>`).join('');
   const t = rows.reduce((a, r) => a + (r.p || 0) * r.q, 0), c = rows.filter(r => !r.p && r.q).length;
   const none = !Object.values(S.pick).some(a => a.length) && !rows.length, left = Object.keys(LEFT).filter(k => !S.pick[k].length && (LEFT[k][1] === 'work' || S.on[LEFT[k][1]])).map(k => LEFT[k][0]);
   document.body.classList.toggle('none', none); each('.go', b => { b.disabled = !rows.some(r => r.q > 0); });
-  $('left').textContent = none ? 'Chưa chọn sản phẩm nào. Bấm các ô dấu cộng để chọn.' : left.length ? 'Chưa chọn: ' + left.join(', ') + '.' : '';
-  $('suggest').hidden = !left.length; $('suggest').textContent = none ? 'Dùng bộ gợi ý của thefirstworkshop' : 'Điền phần còn lại theo gợi ý';
-  TOT = none ? 'Chưa chọn sản phẩm' : !t && c ? 'Liên hệ báo giá' : vnd(t); NOTE = none ? '' : !t && c ? 'Giá sẽ được xác nhận theo lựa chọn.' : 'Đã gồm 10% VAT, chưa gồm vận chuyển' + (c && !none ? ` và ${c} mẫu báo giá riêng` : '');
+  $('left').textContent = none ? tr('Chưa chọn sản phẩm nào. Bấm các ô dấu cộng để chọn.') : left.length ? tr('Chưa chọn: ') + left.join(', ') + '.' : '';
+  $('suggest').hidden = !left.length; $('suggest').textContent = none ? tr('Dùng bộ gợi ý của thefirstworkshop') : tr('Điền phần còn lại theo gợi ý');
+  TOT = none ? tr('Chưa chọn sản phẩm') : !t && c ? tr('Liên hệ báo giá') : vnd(t); NOTE = none ? '' : !t && c ? tr('Giá sẽ được xác nhận theo lựa chọn.') : tr('Đã gồm 10% VAT, chưa gồm vận chuyển') + (c && !none ? (en ? ` and ${c} separately quoted item${c===1?'':'s'}` : ` và ${c} mẫu báo giá riêng`) : '');
   each('.tot', e => { e.textContent = TOT; }); each('.note', e => { e.textContent = NOTE; });
 }
 let TOT = '', NOTE = '';
 const LEFT = {desk: ['bàn làm việc', 'work'], chair: ['ghế làm việc', 'work'], mtab: ['bàn họp', 'meet'], mchair: ['ghế phòng họp', 'meet'], ttab: ['bàn training', 'train'], tchair: ['ghế training', 'train'], pod: ['chỗ tập trung', 'focus'], phone: ['phonebooth', 'phone'], booth: ['booth trao đổi', 'lounge'], ptab: ['bàn pantry', 'pantry'], pchair: ['ghế pantry', 'pantry']};
 $('sizes').onclick = e => { const b = e.target.closest('[data-n]'); if (b && S.n !== +b.dataset.n) {
-    S.n = +b.dataset.n; S.q = {}; S.own = {}; S.split = {}; render();
+    previousLayouts.length=0; S.variant=0; S.n = +b.dataset.n; S.q = {}; S.own = {}; S.split = {}; render();
     if (!calm) {
       buildScene($('svg').querySelector('svg'));
       $('svg').querySelector('svg').animate([{opacity:.45,transform:'scale(.97)'}, {opacity:1,transform:'scale(1)'}], {duration:320,easing:'ease-out'});
@@ -696,36 +966,61 @@ addEventListener('resize', () => {
   clearTimeout(rz);
   rz=setTimeout(render,120);
 });
-// Sửa số lượng trong danh sách: khu chức năng thì vẽ lại mặt bằng, bàn ghế thì chỉ đổi báo giá
-const zoneOf = id => Object.keys(KEY).find(z => S.pick[KEY[z]].includes(id));
+// Cập nhật số lượng trên mặt bằng và báo giá
+function changeZoneCount(id,delta) {
+  // A model such as Kissen may be used in both the pantry and the meeting rooms.
+  const zones=Object.keys(KEY).filter(z=>S.pick[KEY[z]].includes(id));
+  if (!zones.length) return false;
+  if (delta<0) zones.reverse();
+  for(const z of zones){
+    const key=KEY[z], counts=Object.fromEntries(S.pick[key].map(x=>[x,LAY.seq[key].filter(v=>v===x).length]));
+    const change=Math.max(-counts[id],Math.min(delta,MAX[z]-LAY.q[z]));
+    if(change){
+      counts[id]+=change; S.split[key]=counts; S.q[z]=LAY.q[z]+change; delta-=change;
+    }
+    if(!delta) break;
+  }
+  return true;
+}
+$('list').onclick=e=>{
+  const btn=e.target.closest('[data-step]');
+  if(!btn) return;
+  const input=btn.parentNode.querySelector('input'), step=btn.dataset.step;
+  input.value=Number(input.value)+Number(step);
+  input.dispatchEvent(new Event('change',{bubbles:true}));
+  $('list').querySelector(`[data-id="${input.dataset.id}"]`)?.parentNode.querySelector(`[data-step="${step}"]`)?.focus({preventScroll:true});
+};
 $('list').onchange = e => {
   const id = e.target.dataset.id; if (!id) return;
-  const v = Math.max(0, Math.min(9999, Math.round(+e.target.value) || 0)), z = zoneOf(id);
-  if (id in S.extra) { if (v) S.extra[id] = v; else delete S.extra[id]; }   else if (z) { // sửa riêng từng mẫu trong khu, các mẫu còn lại giữ nguyên
-    const k = KEY[z], cut = Object.fromEntries(S.pick[k].map(x => [x, rows.find(r => r.id === x && !r.extra)?.q || 0])), rest = Object.values(cut).reduce((a, b) => a + b, 0) - cut[id];
-    cut[id] = Math.min(v, MAX[z] - rest); S.split[k] = cut; S.q[z] = rest + cut[id];
-  } else S.own[id] = v;
+  const row=rows.find(r=>r.id===id);
+  if(!row) return;
+  const base=row.base??row.q;
+  const v=Math.max(0,Math.min(row.extra?9999:base+300,Math.round(+e.target.value)||0));
+  if(row.extra){ if(v) S.extra[id]=v; else delete S.extra[id]; }
+  else if(!changeZoneCount(id,v-row.q)){
+    if(v===base) delete S.own[id]; else S.own[id]=v-base;
+  }
   render(); const back = $('list').querySelector(`[data-id="${id}"]`); if (back) back.focus();
 };
-$('cat').innerHTML = Object.keys(NAMES).filter(id=>!carpets[id]).map(id => `<option value="${esc(NAMES[id])}">${price(id) ? vnd(price(id)) : 'Liên hệ'}</option>`).join('');
+
 $('add').onsubmit = e => {
   e.preventDefault(); const s = $('more').value.trim().toLowerCase(); if (!s) return;
   const ids = Object.keys(NAMES), hit = ids.find(id => NAMES[id].toLowerCase() === s) || ids.filter(id => NAMES[id].toLowerCase().includes(s))[0];
-  if (!hit) { $('addMsg').textContent = 'Không có sản phẩm này trong danh mục.'; return; }
+  if (!hit) { $('addMsg').textContent = tr('Không có sản phẩm này trong danh mục.'); return; }
   if (carpets[hit]) { $('floorPicker').open = true; collection.value = hit; designs(); collection.focus(); return; }
   const row = rows.find(r => r.id === hit && !r.extra);
-  if (row) { $('addMsg').textContent = `${title(hit)} đã có trong danh sách, hãy sửa số lượng ở trên.`; return; }
-  S.extra[hit] = (S.extra[hit] || 0) + 1; $('more').value = ''; $('addMsg').textContent = `Đã thêm ${title(hit)}.`; render();
+  if (row) { $('addMsg').textContent = en ? `${title(hit)} is already listed. Change the quantity above.` : `${title(hit)} đã có trong danh sách, hãy sửa số lượng ở trên.`; return; }
+  S.extra[hit] = (S.extra[hit] || 0) + 1; $('more').value = ''; $('addMsg').textContent = en ? `Added ${title(hit)}.` : `Đã thêm ${title(hit)}.`; render();
 };
-const quoteText = () => { const c = $('qcus').value.trim(), by = $('qby').value.trim(), tel = $('qtel').value.trim(); return [`BÁO GIÁ TẠM TÍNH · Văn phòng ${S.n} người`, $('qdate').textContent, ...(c ? ['Khách hàng: ' + c] : []), ...(tel ? ['Liên hệ: ' + tel] : []), ...(by ? ['Người tư vấn: ' + by] : []), '', ...rows.filter(r => r.q).map(r => `- ${amount(r)} × ${title(r.id)}${r.note && !r.extra ? ' (' + r.note + ')' : ''}: ${r.p ? vnd(r.p * r.q) : 'liên hệ'}`), '', `Tổng tạm tính: ${TOT} (${NOTE.toLowerCase().replace('vat', 'VAT')})`].join('\n'); };
-const setMail = () => { $('mail').href = `mailto:hi@tfw.space?subject=${encodeURIComponent(`Báo giá tạm tính văn phòng ${S.n} người`)}&body=${encodeURIComponent(quoteText())}`; };
+const quoteText = () => { const c = $('qcus').value.trim(), by = $('qby').value.trim(), tel = $('qtel').value.trim(); return [en ? `COST ESTIMATE · Office for ${S.n} people` : `BÁO GIÁ TẠM TÍNH · Văn phòng ${S.n} người`, $('qdate').textContent, ...(c ? [tr('Khách hàng: ') + c] : []), ...(tel ? [tr('Liên hệ: ') + tel] : []), ...(by ? [tr('Người tư vấn: ') + by] : []), '', ...rows.filter(r => r.q).map(r => `- ${amount(r)} × ${title(r.id)}${r.note && !r.extra ? ' (' + r.note + ')' : ''}: ${r.p ? vnd(r.p * r.q) : tr('liên hệ')}`), '', `${en?'Estimated total':'Tổng tạm tính'}: ${TOT} (${NOTE.toLowerCase().replace('vat', 'VAT')})`].join('\n'); };
+const setMail = () => { $('mail').href = `mailto:hi@tfw.space?subject=${encodeURIComponent(en ? `Office estimate for ${S.n} people` : `Báo giá tạm tính văn phòng ${S.n} người`)}&body=${encodeURIComponent(quoteText())}`; };
 const openQuote = () => {
   stopTour();
-  $('qdate').textContent = `Văn phòng ${S.n} người, ngày ${new Date().toLocaleDateString('vi-VN')}`;
+  $('qdate').textContent = en ? `Office for ${S.n} people · ${new Date().toLocaleDateString(locale(),{dateStyle:'medium'})}` : `Văn phòng ${S.n} người, ngày ${new Date().toLocaleDateString('vi-VN')}`;
   const svg = photoMap('quote'); $('qplan').replaceChildren(svg);
   const total = rows.reduce((a, r) => a + (r.p || 0) * r.q, 0), net = Math.round(total / 1.1);
-  $('qrows').innerHTML = rows.filter(r => r.q).map(r => `<tr><td><b>${esc(title(r.id))}</b>${r.note && !r.extra ? `<span>${esc(r.note)}</span>` : PROD[r.id] ? `<span>${PROD[r.id].d}</span>` : ''}</td><td>${amount(r)}</td><td>${r.p ? vnd(r.p) : 'Liên hệ'}</td><td>${r.p ? vnd(r.p * r.q) : 'Liên hệ'}</td></tr>`).join('');
-  $('qsum').innerHTML = !total ? '<strong>Liên hệ báo giá</strong>' : `<span>Trước VAT</span><b>${vnd(net)}</b><span>VAT 10%</span><b>${vnd(total - net)}</b><span>Tổng tạm tính</span><strong>${vnd(total)}</strong>`;
+  $('qrows').innerHTML = rows.filter(r => r.q).map(r => `<tr><td><b>${esc(title(r.id))}</b>${r.note && !r.extra ? `<span>${esc(r.note)}</span>` : PROD[r.id] ? `<span>${PROD[r.id].d}</span>` : ''}</td><td>${amount(r)}</td><td>${r.p ? vnd(r.p) : tr('Liên hệ')}</td><td>${r.p ? vnd(r.p * r.q) : tr('Liên hệ')}</td></tr>`).join('');
+  $('qsum').innerHTML = !total ? `<strong>${tr('Liên hệ báo giá')}</strong>` : `<span>${en?'Subtotal before VAT':'Trước VAT'}</span><b>${vnd(net)}</b><span>VAT 10%</span><b>${vnd(total - net)}</b><span>${en?'Estimated total':'Tổng tạm tính'}</span><strong>${vnd(total)}</strong>`;
   setMail(); $('dlg').showModal(); $('dlg').scrollTop = 0;
 };
 $('qcus').oninput = $('qtel').oninput = $('qby').oninput = setMail;
@@ -744,9 +1039,9 @@ function photoMap(prefix) {
     const id = node.dataset.p, k = node.closest('[data-z]').dataset.z;
     const row = rows.find(r=>r.id===id && !r.extra && !r.floor && r.q);
     if (!row) continue;
-    const key = k + ':' + id, z = zones.find(a=>a.k===k);
+    const key = k + ':' + id, z = zones.find(a=>a.k===k && a.y===Number(node.closest('[data-z]').dataset.offset));
     const [x,y] = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
-    if (!groups.has(key)) groups.set(key,{id,k,x,y:y+(z?.y||0),upper:z && !z.y,points:[],n:0,own:row.own});
+    if (!groups.has(key)) groups.set(key,{id,k,x,y:y+(z?.y||0),upper:z && !z.y,points:[],n:0,own:false});
     groups.get(key).points.push({x,y:y+(z?.y||0)});
     groups.get(key).n += id==='sls470bench' ? .5 : 1;
   }
@@ -779,18 +1074,18 @@ function openOverview() {
   $('overviewMap').replaceChildren(map);
   $('overviewMap').classList.remove('zoom');
   const zoom = document.createElement('button');
-  zoom.textContent = 'Phóng to sơ đồ';
-  zoom.onclick = () => { zoom.textContent = $('overviewMap').classList.toggle('zoom') ? 'Thu nhỏ' : 'Phóng to sơ đồ'; };
+  zoom.textContent = tr('Phóng to sơ đồ');
+  zoom.onclick = () => { zoom.textContent = $('overviewMap').classList.toggle('zoom') ? tr('Thu nhỏ') : tr('Phóng to sơ đồ'); };
   $('overviewMap').append(zoom);
-  $('overviewInfo').textContent = S.n + ' người · ' + $('size').textContent;
-  $('overviewCount').textContent = 'Sản phẩm đã chọn (' + selected.length + ')';
+  $('overviewInfo').textContent = S.n + tr(' người · ') + $('size').textContent;
+  $('overviewCount').textContent = tr('Sản phẩm đã chọn (') + selected.length + ')';
   $('overviewItems').replaceChildren(...selected.map(r => {
     const li = document.createElement('li');
     const src = r.floor || (PROD[r.id] ? A + thumb(r.id) + '.jpg' : window.tfwPlannerImages[r.id]);
     const info = r.note || PROD[r.id]?.d || '';
     li.innerHTML = '<img alt=""><div><b>' + esc(title(r.id)) + '</b><small>' + esc(info) +
-      (r.own ? ' · Số lượng sửa tay' : '') + '</small><span>' +
-      (r.p ? vnd(r.p * r.q) : 'Liên hệ báo giá') + '</span></div><strong>' + (r.floor ? amount(r) : '× ' + r.q) + '</strong>';
+      (r.own ? tr(' · Số lượng sửa tay') : '') + '</small><span>' +
+      (r.p ? vnd(r.p * r.q) : tr('Liên hệ báo giá')) + '</span></div><strong>' + (r.floor ? amount(r) : '× ' + r.q) + '</strong>';
     const img = li.querySelector('img');
     img.onerror = () => { img.style.visibility = 'hidden'; };
     if (src) img.src = src;
@@ -838,9 +1133,50 @@ $('editPlan').onclick = () => $('overview').close();
 $('quotePlan').onclick = openQuote;
 new IntersectionObserver(e => $('bar').classList.toggle('hide', e[0].isIntersecting), {rootMargin: '0px 0px -120px'}).observe(document.querySelector('.total'));
 $('close').onclick = () => $('dlg').close();
-$('zalo').onclick = () => { navigator.clipboard?.writeText(quoteText()).then(() => { $('sent').textContent = 'Đã chép nội dung. Dán vào khung chat Zalo của thefirstworkshop để gửi.'; }, () => { $('sent').textContent = 'Trình duyệt không cho chép tự động. Hãy bấm Sao chép rồi dán vào Zalo.'; }); };
+$('zalo').onclick = () => { navigator.clipboard?.writeText(quoteText()).then(() => { $('sent').textContent = tr('Đã chép nội dung. Dán vào khung chat Zalo của thefirstworkshop để gửi.'); }, () => { $('sent').textContent = tr('Trình duyệt không cho chép tự động. Hãy bấm Sao chép rồi dán vào Zalo.'); }); };
 $('print').onclick = () => window.print();
-$('copy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(quoteText()); } catch (x) { ok = false; } $('copy').textContent = ok ? 'Đã sao chép' : 'Chưa sao chép được'; setTimeout(() => { $('copy').textContent = 'Sao chép'; }, 1800); };
-render();
+$('copy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(quoteText()); } catch (x) { ok = false; } $('copy').textContent = ok ? tr('Đã sao chép') : tr('Chưa sao chép được'); setTimeout(() => { $('copy').textContent = tr('Sao chép'); }, 1800); };
+for(const button of [$('clusters'),$('rowsMode')]) button.onclick=()=>{
+  S.clustered=button.id==='clusters';
+  render();
+  buildScene($('svg').querySelector('svg'));
+};
+function showVariant(variant) {
+  S.variant=variant;
+  $('undoPlan').disabled=!previousLayouts.length;
+  render();
+  buildScene($('svg').querySelector('svg'));
+}
+$('shufflePlan').onclick=()=>{
+  const next=shuffleVariant(LAY,S.variant);
+  if(next===S.variant) return;
+  previousLayouts.push(S.variant);
+  if(previousLayouts.length>30) previousLayouts.shift();
+  showVariant(next);
+};
+$('undoPlan').onclick=()=>{ if(previousLayouts.length) showVariant(previousLayouts.pop()); };
+function applyPlanLanguage(){
+  document.documentElement.lang=en?'en':'vi';
+  $('planLang').textContent=en?'VI':'EN';
+  $('planLang').setAttribute('aria-label',en?'Switch to Vietnamese':'Chuyển sang tiếng Anh');
+  bindings.forEach(apply=>apply());
+  $('addMsg').textContent='';
+  for(const id of ['tourOverview','tourPlan']) $(id).textContent=tr('▷ Chạy mô phỏng');
+  $('copy').textContent=tr('Sao chép');
+  $('calls').dataset.key='reset';
+  $('cat').innerHTML = Object.keys(NAMES).filter(id=>!carpets[id]).map(id => `<option value="${esc(NAMES[id])}">${price(id) ? vnd(price(id)) : tr('Liên hệ')}</option>`).join('');
+  render();
+}
+for(const p of Object.values(PROD)) bindText(p,'d');
+for(const c of [...Object.values(COL).flat(),...TOPS]) bindText(c,'n');
+for(const id of Object.keys(Z)) bindText(Z,id);
+for(const id of Object.keys(NAMES)) bindText(NAMES,id);
+for(const item of Object.values(LEFT)) bindText(item,0);
+$('planLang').onclick=()=>{
+  en=!en;
+  try {localStorage.setItem('tfw-language',en?'en':'vi');} catch {}
+  applyPlanLanguage();
+};
+applyPlanLanguage();
 buildScene($('svg').querySelector('svg'));
 })();
