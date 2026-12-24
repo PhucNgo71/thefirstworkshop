@@ -1,6 +1,9 @@
 (() => {
 const $ = id => document.getElementById(id);
 const dictionary = {
+  "Dự toán chi phí văn phòng dựa trên thông tin sản phẩm và mức giá được đội ngũ thefirstworkshop kiểm tra, cập nhật thường xuyên.": "Plan your office budget with up-to-date pricing and product details verified by our team.",
+  "Liên hệ với chúng tôi": "Contact us",
+  "để được tư vấn và nhận dự toán chi tiết cho dự án của bạn.": "for a detailed estimate and advice tailored to your project.",
   "Số người":"Team size",
   "Đổi bố trí":"Shuffle", "Hoàn tác":"Undo",
   "Bố trí bàn":"Desk layout", "Theo nhóm":"Team clusters", "Theo dãy":"Rows",

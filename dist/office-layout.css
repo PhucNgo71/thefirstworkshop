@@ -374,3 +374,8 @@ h1,h2,h3{line-height:1.22}
 #sizes button:hover{border-color:var(--green);background:#e8f1ec}
 #sizes button[aria-pressed=true]{border-color:var(--green);background:var(--green);color:white;box-shadow:0 3px 7px #20554526}
 @media(max-width:760px){.pickn{width:100%}.scaleHeader{font-size:13px}#sizes{gap:6px}}
+
+.ask>div:first-child{row-gap:.55rem}
+.planIntro{flex:0 0 100%;max-width:70ch;margin:0;font-size:.9375rem;line-height:1.55;color:var(--muted)}
+.planIntro a{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.planIntro{font-size:.875rem;line-height:1.45}}
