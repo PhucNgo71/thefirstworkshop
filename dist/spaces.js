@@ -18,8 +18,8 @@
       key:'meet', zone:'meet', label:['Họp','Meet'],
       title:['Phòng họp','Meeting rooms'],
       copy:['Bàn và ghế Graph của Wilkhahn cho phòng họp chung. Thử bố trí phòng trên sơ đồ và xem chi phí theo số chỗ ngồi.','Explore Wilkhahn Graph tables and chairs. Try them on the floor plan and see how meeting room capacity affects the estimate.'],
-      image:'spaces-graph-conference-room.webp', alt:['Bàn và ghế Graph trong phòng họp nhìn ra thành phố','Graph conference table and chairs overlooking the city'],
-      pins:[['graph-table',27,50],['graph-chair',69,60]], picks:['graph-table','graph-chair']
+      image:'wilkhahn-graph-005487.webp', positionY:86, alt:['Bàn họp Graph mặt gỗ sáng và ghế Graph bọc da nâu trắng bên cửa kính','Light wood Graph conference table and brown and white Graph chairs beside tall windows'],
+      pins:[['graph-table',46,65.5],['graph-chair',23.5,71.5]], picks:['graph-table','graph-chair']
     },
     {
       key:'focus', zone:'focus', label:['Tập trung','Focus'],
@@ -95,16 +95,22 @@
     nav.append(tab);
     return tab;
   });
-  // Map the original photograph coordinates through the centred object-fit crop.
+  function setSceneImage(image,src) {
+    const space = layouts.find(s => photo(s.image) === src);
+    if (space?.positionY != null) image.style.objectPosition = '50% ' + space.positionY + '%';
+    image.src = src;
+  }
+  // Pin coordinates follow the same object-fit framing as the photo.
   function positionPins() {
     const image = scene.querySelector('img');
     if (!image?.naturalWidth || !scene.clientWidth) return;
     const w = scene.clientWidth, h = scene.clientHeight;
     const scale = Math.max(w/image.naturalWidth,h/image.naturalHeight);
+    const anchor = (layouts[current].positionY ?? 50) / 100;
     layouts[current].pins.forEach(([,x,y],i) => {
       const pin = pins.children[i];
       const left = w/2 + (x/100-.5)*image.naturalWidth*scale;
-      const top = h/2 + (y/100-.5)*image.naturalHeight*scale;
+      const top = h*anchor + (y/100-anchor)*image.naturalHeight*scale;
       pin.style.left = left + 'px';
       pin.style.top = top + 'px';
       pin.classList.toggle('labelLeft',left > w/2);
@@ -134,7 +140,7 @@
       positionPins();
       image.classList.add('ready');
     };
-    image.src = photo(space.image);
+    setSceneImage(image,photo(space.image));
     get('.sceneImage').replaceChildren(image);
     pins.replaceChildren(...space.pins.map(([id]) => {
       const pin = productButton(id);
@@ -233,7 +239,7 @@
     image.alt = '';
     image.onload = () => image.classList.add('ready');
     image.onerror = () => image.remove();
-    image.src = src;
+    setSceneImage(image,src);
     button.after(image);
   }
   get('#productGrid').addEventListener('pointerover',preview);

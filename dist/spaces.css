@@ -38,7 +38,8 @@ body.comparing .zalo-contact{visibility:hidden;pointer-events:none}
 .scenePins button::before{content:"+";position:absolute;inset:5px;border-radius:50%;display:grid;place-items:center;color:#133e31;background:#fff;font:500 24px/1 Arial,sans-serif}
 .scenePins button span{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);line-height:1.25;min-width:max-content;color:white;background:#133e31f2;padding:9px 13px;font-size:.86rem;border-radius:4px;box-shadow:0 3px 14px #112b2240}
 .scenePins button.labelLeft span{right:calc(100% + 8px);left:auto}
-.scenePins button:not(:first-child):not(:hover):not(:focus-visible) span{visibility:hidden}
+.scenePins button:not(:first-child):not(:hover):not(:focus-visible) span,
+.spaceBoard[data-space="meet"] .scenePins button:not(:hover):not(:focus-visible) span{visibility:hidden}
 .scenePins button:is(:hover,:focus-visible){z-index:1;background:#fff}
 .scenePins button:is(:hover,:focus-visible)::before{background:var(--forest);color:white}
 .sceneBrowse{position:absolute;bottom:clamp(12px,1.8vw,36px);left:clamp(12px,1.8vw,36px);display:flex;gap:8px}
@@ -104,6 +105,8 @@ body.comparing .zalo-contact{visibility:hidden;pointer-events:none}
  .spaceActions a{font-size:.84rem}
  #scenePlan{padding:.35rem .8rem}
  .scenePins button span{display:none}
+ .spaceBoard[data-space="meet"] .scenePins button{border-color:transparent;background:none;box-shadow:none}
+ .spaceBoard[data-space="meet"] .scenePins button::before{inset:7px;font-size:20px;box-shadow:0 1px 7px #183b304d,0 0 0 3px #ffffff60}
  .sceneBrowse{gap:7px;bottom:9px;left:10px}
  .sceneBrowse button{width:38px;height:38px}
  .sceneBrowse svg{width:20px;height:20px}

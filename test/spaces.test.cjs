@@ -56,3 +56,25 @@ test('Home office detail links retain the one-person workspace for product varia
   });
   assert.equal(makeLink('anchor-headrest'),'plan.html?team=1&items=anchor-headrest');
 });
+
+test('Graph room and both product previews show Wilkhahn 005487 with matching controls',()=>{
+  const meeting=layouts.find(s=>s.key==='meet');
+  const src='assets/products/wilkhahn-graph-005487.webp';
+  assert.equal('assets/products/'+meeting.image,src);
+  for(const id of ['graph-table','graph-chair']) assert.equal(alternate[id],src);
+  for(const [w,h] of [[278,174],[366,229],[675,490],[1060,560],[1420,610]]){
+    const img={naturalWidth:2048,naturalHeight:2048,style:{}};
+    const scene={clientWidth:w,clientHeight:h,querySelector:()=>img};
+    const pins={children:meeting.pins.map(()=>({style:{},classList:{toggle(){}}}))};
+    vm.runInNewContext(evaluate('function setSceneImage(', 'if (window.ResizeObserver)')+
+      'setSceneImage(img,src); positionPins();',
+      {layouts,current:layouts.indexOf(meeting),scene,pins,src,img,photo:f=>'assets/products/'+f});
+    const anchor=parseFloat(img.style.objectPosition.split(' ')[1])/100;
+    pins.children.forEach((pin,i)=>{
+      assert.equal(pin.hidden,false);
+      const [,x,y]=meeting.pins[i];
+      assert.ok(Math.abs(parseFloat(pin.style.left)-w*x/100)<1);
+      assert.ok(Math.abs(parseFloat(pin.style.top)-(h-w)*anchor-w*y/100)<1);
+    });
+  }
+});
