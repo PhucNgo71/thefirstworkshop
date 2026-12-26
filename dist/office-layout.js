@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const dictionary = {
   "Dự toán":"Estimate", "Trung bình mỗi người":"Average per person", "Tự chọn từ đầu":"Start from scratch",
-  "Chọn số người để xem bố trí văn phòng và dự toán theo giá do đội ngũ thefirstworkshop cập nhật.": "Choose your team size to see a floor plan and budget based on our team’s latest pricing.",
+  "Chọn số người, thử vài cách bố trí và xem dự toán thay đổi khi bạn chọn nội thất. Giá do đội ngũ thefirstworkshop cập nhật.": "Try different layouts for your team. See your budget change as you pick furniture, using our latest prices.",
   "Nhận tư vấn và báo giá chi tiết": "Get advice and a detailed quote",
   "Số người":"Team size",
   "Đổi bố trí":"Shuffle", "Hoàn tác":"Undo",
@@ -16,7 +16,7 @@ const dictionary = {
   "Mô phỏng": "Start tour",
   "Bố trí phonebooth": "Phone booth layout",
   "Phía đặt phonebooth": "Booth placement",
-  "Phân tán": "Spread out",
+  "Hai bên": "Both sides",
   "Bên trái": "Left",
   "Bên phải": "Right",
   "Trên": "Top",
@@ -92,7 +92,8 @@ const dictionary = {
   "Khu làm việc": "Work area",
   "Phòng họp": "Meeting",
   "Góc tập trung": "Focus",
-  "Phonebooth": "Phone booths",
+  "Buồng gọi": "Phone booths",
+  "Đào tạo": "Training",
   "Góc trao đổi": "Lounge",
   "Cable Riser / Sâu Điện": "Cable Riser",
   "Cable Tray / Máng Điện": "Cable Tray",
@@ -106,12 +107,12 @@ const dictionary = {
   "Bàn họp": "Meeting tables",
   "Ghế phòng họp": "Meeting chairs",
   "Số phòng, mỗi phòng 10 chỗ": "Rooms · 10 seats each",
-  "Bàn training": "Training tables",
-  "Ghế training": "Training chairs",
+  "Bàn đào tạo": "Training tables",
+  "Ghế đào tạo": "Training chairs",
   "Số bàn, mỗi bàn 2 chỗ": "Tables · 2 seats each",
   "Kiểu chỗ ngồi": "Focus seating",
   "Số lượng": "Quantity",
-  "Mẫu phonebooth": "Phone booths",
+  "Mẫu buồng gọi": "Phone booths",
   "Mẫu booth": "Meeting booths",
   "Bàn pantry": "Pantry tables",
   "Ghế pantry": "Pantry chairs",
@@ -221,7 +222,7 @@ const chairArt = {
   'jac': {s: '#a9b3ab', b: '#808b83', t: 't-jac'},
   'wichair': {s: '#dcb994', b: '#8fa886', t: 't-wilkhahn-wichair-oak-cutout'}
 };
-const Z = {work: 'Khu làm việc', meet: 'Phòng họp', train: 'Training', focus: 'Góc tập trung', phone: 'Phonebooth', lounge: 'Góc trao đổi', pantry: 'Pantry'};
+const Z = {work: 'Khu làm việc', meet: 'Phòng họp', train: 'Đào tạo', focus: 'Góc tập trung', phone: 'Buồng gọi', lounge: 'Góc trao đổi', pantry: 'Pantry'};
 // Gợi ý cho từng quy mô: rooms = phòng họp 10 chỗ, focus = chỗ tập trung, phone = phonebooth, lounge = booth trao đổi, train = bàn training 2 chỗ, pantry = bàn 4 chỗ
 const SIZES = {
   30: {meet: 1, train: 4, focus: 4, phone: 2, lounge: 1, pantry: 2},
@@ -281,8 +282,28 @@ function boothPoints(l,side,shift) {
   });
   return pts;
 }
-// Select a different zoning strategy, then vary orientation and bench distribution.
+// Only the board's own controls participate in undo. Keep unrelated product edits.
 const previousLayouts = [];
+let boothDragStart = null;
+function layoutSettings() {
+  const {variant,clustered,leftSide,shift}=S;
+  return {variant,clustered,leftSide,shift};
+}
+function rememberLayout(before=layoutSettings()) {
+  previousLayouts.push(before);
+  if(previousLayouts.length>30)previousLayouts.shift();
+}
+function forgetZoneCounts(zone) {
+  // An explicit selection or item count supersedes older splits in that zone.
+  for(let i=previousLayouts.length-1;i>=0;i--) {
+    if(previousLayouts[i].quantity?.zone===zone) previousLayouts.splice(i,1);
+  }
+}
+function clearLayoutHistory() {
+  boothDragStart=null;
+  previousLayouts.length=0;
+}
+// Select a different zoning strategy, then vary orientation and bench distribution.
 function variantMask(l) {
   return (l.q.meet && l.q.train ? 1 : 0) |
     ([l.q.focus,l.q.pantry,l.q.lounge].filter(Boolean).length>1 ? 2 : 0) |
@@ -294,7 +315,8 @@ function shuffleVariant(l,current) {
   const options=Array.from({length:24},(_,i)=>i).filter(i=>(i&mask)===i && i!==(current&mask));
   const change=options.filter(i=>(i>>3)!==((current&mask)>>3));
   const pool=change.length?change:options;
-  const fresh=pool.filter(i=>!previousLayouts.slice(-5).some(v=>(v&mask)===i));
+  const recent=previousLayouts.filter(({variant},i)=>variant!==(previousLayouts[i+1]?.variant??current)).slice(-5);
+  const fresh=pool.filter(i=>!recent.some(v=>(v.variant&mask)===i));
   const choices=fresh.length?fresh:pool;
   return choices.length?choices[Math.floor(Math.random()*choices.length)]:current;
 }
@@ -616,10 +638,12 @@ function draw() {
   const remaining = Object.fromEntries(count(l).filter(r=>r.own).map(r=>[r.id,r.q*(r.id==='sls470bench'?2:1)]));
   const limited = fn => (x,y,rot,id) => id && id in remaining && remaining[id]-- <= 0 ? '' : fn(x,y,rot,id);
   const chair = limited(drawChair), desk = limited(drawDesk);
-  // Fit the standard 30/50-person plans onto a phone while keeping larger
-  // layouts scrollable once a metre would occupy less than ten pixels.
+  // Keep the common team sizes fully visible beside the vertical booth control.
+  // Preserve a scrollable 10 px per metre for larger plans.
+  const travel = H - l.top - (l.lower ? BAND+MAIN : EDGE) - l.boothDepth;
+  $('boothPosition').hidden=S.sel!=='phone'||!l.phones||travel<=0;
   const small = innerWidth <= 760, available = $('svg').clientWidth || 800;
-  const box = small ? Math.max(available,W/100) : available, vw = W + 2 * wall + pad, vh = H + 2 * wall + pad;
+  const box = small && S.n>50 ? Math.max(available,W/100) : available, vw = W + 2 * wall + pad, vh = H + 2 * wall + pad;
   $('svg').style.overflowX = small && box<=available ? 'hidden' : '';
   $('svg').style.height = small ? Math.min(560, Math.ceil(box * (vh + 20) / (vw + 20)) + 18) + 'px' : '';
   const scale = Math.max(vw / box, vh / ($('svg').clientHeight || 600)), fs = Math.min(780, (small ? 11.5 : Math.max(13, Math.min(15, box / 45))) * scale), short = small, ly = Math.min((short ? 140 : 300) + fs * .7, 760);
@@ -663,7 +687,6 @@ function draw() {
     k++;
   }
   // Keep the entrance and circulation bands clear on either side.
-  const travel = H - l.top - (l.lower ? BAND+MAIN : EDGE) - l.boothDepth;
   const points=boothPoints(l,l.side,l.shift);
   $('sideAuto').setAttribute('aria-pressed',S.leftSide===null);
   $('boothControls').hidden = S.sel!=='phone' || !l.phones;
@@ -726,7 +749,7 @@ function draw() {
     if (z.y) s = s.slice(0, mark) + `<g transform="translate(0 ${z.y})">${s.slice(mark)}</g>`;
   });
 
-  $('svg').innerHTML = `<svg viewBox="${-wall - 20} ${-wall - 20} ${vw + 20} ${vh + 20}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${tr('Mặt bằng')} ${m1(W)} × ${m1(H)} m ${en?'for':'cho'} ${S.n} ${tr('người')}" style="${small ? `width:${box}px` : ''}" font-family="Arial,Helvetica,sans-serif">${s}</svg>`;
+  $('svg').innerHTML = `<svg viewBox="${-wall - 20} ${-wall - 20} ${vw + 20} ${vh + 20}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${tr('Mặt bằng')} ${m1(W)} × ${m1(H)} m ${en?'for':'cho'} ${S.n} ${tr('người')}" style="${small && box>available ? `width:${box}px` : ''}" font-family="Arial,Helvetica,sans-serif">${s}</svg>`;
   // Leave a clear gutter even for narrow adjacent rooms with long labels.
   $('svg').querySelectorAll('.lab').forEach(text=>{
     const key = text.closest('[data-z]').dataset.z;
@@ -783,7 +806,9 @@ function toggle(key, id) {
   S.show[S.sel] = key; if (on.includes(id)) { S.pick[key] = on.filter(x => x !== id); }
   else { if (on.length >= PICKS) { MSG[key] = en ? `Limit of ${PICKS} models reached. Remove one to choose another.` : `Đã đủ ${PICKS} mẫu. Bỏ bớt một mẫu để chọn mẫu khác.`; return false; } S.pick[key] = [...on, id]; }
   delete S.split[key]; delete S.own[id]; S.show[S.sel] = key;
-  const z = Object.keys(KEY).find(k => KEY[k] === key); if (z && LAY.q[z] && LAY.q[z] < S.pick[key].length) S.q[z] = S.pick[key].length;
+  const z = Object.keys(KEY).find(k => KEY[k] === key);
+  if (z) forgetZoneCounts(z);
+  if (z && LAY.q[z] && LAY.q[z] < S.pick[key].length) S.q[z] = S.pick[key].length;
   return true;
 }
 const zoneIcons = {
@@ -795,28 +820,37 @@ const zoneIcons = {
   lounge: 'M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M6 14v-1a2 2 0 1 0-4 0v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a2 2 0 1 0-4 0v1ZM5 18v2m14-2v2',
   pantry: 'M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 10h2a3 3 0 0 1 0 6h-2M7 3v2m4-2v2'
 };
-const shortZones = {
-  vi: {work:'Làm việc', meet:'Họp', train:'Đào tạo', focus:'Tập trung', phone:'Gọi điện', lounge:'Trao đổi'},
-  en: {work:'Work', phone:'Booths'}
-};
+
 // Keep the controls mounted so a zone change preserves keyboard focus.
-$('tabs').innerHTML = Object.keys(Z).map(k => `<button type="button" data-z="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${zoneIcons[k]}"/></svg><span class="zoneName"></span><span class="zoneShort"></span></button>`).join('');
+$('tabs').innerHTML = Object.keys(Z).map(k => `<button type="button" data-z="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${zoneIcons[k]}"/></svg><span class="zoneName"></span><span class="zoneTotal" aria-hidden="true"></span></button>`).join('');
 function panel() {
+  $('zoneSelect').value=S.sel;
+  $('zoneSelect').parentElement.dataset.zone=S.sel;
+  $('zoneIcon').setAttribute('d',zoneIcons[S.sel]);
+  $('deskMode').hidden=S.sel!=='work';
+  $('zoneCount').hidden=S.sel==='work';
+  $('zoneCount').replaceChildren();
+  if(S.sel!=='work') {
+    const unit=en?{meet:'Rooms',train:'Tables',phone:'Booths',lounge:'Booths',focus:'Seats',pantry:'Tables'}:
+      {meet:'Phòng',train:'Bàn',phone:'Buồng',lounge:'Cụm ghế',focus:'Chỗ ngồi',pantry:'Bàn'};
+    $('zoneCount').innerHTML=stepper(unit[S.sel]);
+  }
   each('#tabs button', button => {
     const k = button.dataset.z;
     button.setAttribute('aria-pressed', S.sel === k);
+    button.querySelector('.zoneTotal').textContent=k==='work'?S.n:LAY.q[k];
     button.classList.toggle('off', k !== 'work' && !S.on[k]);
   });
   callout();
   const SEATS = ['niro', 'worldone', 'wichair', 'vox', 'khyn'];
   const Q = {
     work: () => choice(tr('Bàn làm việc'), 'desk', ['sls470bench', 'sls470', 'sls-470-pro']) + choice(tr('Ghế làm việc'), 'chair', SEATS),
-    meet: () => choice(tr('Bàn họp'), 'mtab', ['kissen', 'lux', 'meeting', 'graph-table']) + choice(tr('Ghế phòng họp'), 'mchair', SEATS) + stepper(tr('Số phòng, mỗi phòng 10 chỗ')),
-    train: () => choice(tr('Bàn training'), 'ttab', ['shirly', 'kissen-folding']) + choice(tr('Ghế training'), 'tchair', ['daeha-dm3-500', 'dress01', 'luno']) + stepper(tr('Số bàn, mỗi bàn 2 chỗ')),
-    focus: () => choice(tr('Kiểu chỗ ngồi'), 'pod', ['precinct-focus-workpod', 'precinct-focus-lounge']) + stepper(tr('Số lượng')),
-    phone: () => choice(tr('Mẫu phonebooth'), 'phone', ['spod3', 'framery-one-compact', 'framery-one-premium']) + stepper(tr('Số lượng')),
-    lounge: () => choice(tr('Mẫu booth'), 'booth', ['precinct-meet-booth']) + stepper(tr('Số lượng')),
-    pantry: () => choice(tr('Bàn pantry'), 'ptab', ['teddy-tables', 'kissen', 'noah800']) + choice(tr('Ghế pantry'), 'pchair', ['dress01', 'jac', 'luno']) + stepper(tr('Số bàn, mỗi bàn 4 chỗ'))
+    meet: () => choice(tr('Bàn họp'), 'mtab', ['kissen', 'lux', 'meeting', 'graph-table']) + choice(tr('Ghế phòng họp'), 'mchair', SEATS),
+    train: () => choice(tr('Bàn đào tạo'), 'ttab', ['shirly', 'kissen-folding']) + choice(tr('Ghế đào tạo'), 'tchair', ['daeha-dm3-500', 'dress01', 'luno']),
+    focus: () => choice(tr('Kiểu chỗ ngồi'), 'pod', ['precinct-focus-workpod', 'precinct-focus-lounge']),
+    phone: () => choice(tr('Mẫu buồng gọi'), 'phone', ['spod3', 'framery-one-compact', 'framery-one-premium']),
+    lounge: () => choice(tr('Mẫu booth'), 'booth', ['precinct-meet-booth']),
+    pantry: () => choice(tr('Bàn pantry'), 'ptab', ['teddy-tables', 'kissen', 'noah800']) + choice(tr('Ghế pantry'), 'pchair', ['dress01', 'jac', 'luno'])
   };
   $('opts').innerHTML = Q[S.sel]();
 }
@@ -828,6 +862,8 @@ function connector(route,x,y,r) {
 }
 function callout() {
   const ids = S.pick[S.show[S.sel] || {work: 'chair', meet: 'mchair'}[S.sel] || KEY[S.sel]], stage = $('calls').parentElement, o = stage.getBoundingClientRect(), svg = $('svg'), lead = $('lead');
+  const base = Math.max(76, Math.min(175, o.width * .13));
+  stage.style.setProperty('--c', base+'px');
   const f = svg.querySelector('.floor').getBoundingClientRect(), small = innerWidth <= 760, touch = S.on[S.sel] && S.sel !== 'work' && S.sel !== 'phone' ? svg.querySelector(`[data-z="${S.sel}"] rect`).getBoundingClientRect() : null;
   const atRight = touch && touch.right > f.right - 4, left = S.sel === "phone" ? S.leftSide : !!touch && !atRight && touch.left < f.left + 4, elbow = !!touch && !atRight && !left;
   const zone = svg.querySelector(`[data-z="${S.sel}"] rect`), zr = zone && zone.getBoundingClientRect(), low = zr && zr.bottom > f.bottom - 4;
@@ -846,16 +882,17 @@ function callout() {
     $('calls').innerHTML = list.map(c => { const name = PROD[c.id].n; return `<div class="call"><img src="${A + thumb(c.id)}.jpg" alt=""><span>${name}</span></div>`; }).join('');
     if (!calm) [...$('calls').children].forEach(n => n.animate([{opacity: 0}, {opacity: 1}], {duration: 260}));
   }
-  const m = list.length, base = parseFloat(getComputedStyle(stage).getPropertyValue('--cpx')) || Math.max(120, Math.min(210, innerWidth * .145));
-  const d = small ? Math.min(112, (o.width - 24) / 3 - 14) : Math.min(base, (o.height - 20) / (m || 1) - 48);
+  const m = list.length;
+  const d = small ? Math.min(86, (o.width - 12) / m - 10) : Math.min(base, (o.height - 20) / (m || 1) - 48);
   const nodes = [...$('calls').children]; nodes.forEach(n => { n.style.width = (small ? d : base) + 'px'; n.style.setProperty('--d', d + 'px'); });
-  lead.innerHTML = ''; if (small) { nodes.forEach((n, i) => { n.style.left = o.width / 2 + (i - (m - 1) / 2) * (d + 14) - d / 2 + 'px'; n.style.top = f.bottom - o.top + 16 + 'px'; }); return; }
+  lead.innerHTML = '';
+  if (small) return;
   // Hình luôn nằm ngoài mặt bằng, xếp dọc, đường chỉ không đè lên hình khác
   const bend = i => low ? zr.top - 14 - i * 7 : zr.bottom + 14 + i * 7, H = nodes.map(n => n.offsetHeight), total = H.reduce((a, b) => a + b, 0) + (m - 1) * 10;
   const want = m === 1 ? (elbow ? bend(0) : list[0].p[1]) - o.top - d / 2 : (m ? list.reduce((a, c) => a + c.p[1], 0) / m : 0) - o.top - total / 2;
   let y = Math.max(10, Math.min(o.height - total - 10, want)), out = '';
   nodes.forEach((n, i) => {
-    const x = (left ? f.left - base - 30 : f.right + 30) - o.left, cy = y + d / 2, ex = left ? x + base / 2 + d / 2 - 1 : x + base / 2 - d / 2 + 1, px = list[i].p[0] - o.left, py = list[i].p[1] - o.top;
+    const x = (left ? f.left - base - 20 : f.right + 20) - o.left, cy = y + d / 2, ex = left ? x + base / 2 + d / 2 - 1 : x + base / 2 - d / 2 + 1, px = list[i].p[0] - o.left, py = list[i].p[1] - o.top;
     n.style.left = x + 'px'; n.style.top = y + 'px'; y += H[i] + 10;
     const by = bend(i) - o.top, gx = f.right - o.left + 8 + i * 6;
     const dx = ex-px, dir = Math.sign(by-py), radius = Math.min(12,Math.abs(by-py)/2,Math.abs(cy-by)/2);
@@ -907,6 +944,8 @@ function unfoldFloor(all=false) {
   });
 }
 function moveBooths(left,shift) {
+  if(S.leftSide===left && S.shift===shift)return;
+  rememberLayout();
   const positions = () => [...$('svg').querySelectorAll('[data-z="phone"]>.item')];
   const before = positions().map(el=>el.getBoundingClientRect());
   const flipped = S.leftSide!==left;
@@ -934,6 +973,7 @@ function stopTour() {
   svg.querySelectorAll('.tourFocus').forEach(el=>el.classList.remove('tourFocus'));
   tour = null;
   syncPeople();
+  if(button.id==='tourPlan')requestAnimationFrame(()=>{if(!tour)callout();});
   animations.forEach(a=>a.cancel());
   button.textContent = tr('Mô phỏng');
   button.setAttribute('aria-pressed','false');
@@ -1123,6 +1163,7 @@ function syncPeople() {
   }
 }
 function updatePeopleControl() {
+  peopleButton.setAttribute('aria-label',en?'People':'Người đi lại');
   peopleButton.setAttribute('aria-pressed',String(peoplePlaying));
   peopleButton.querySelector('span').textContent=en?'People':'Người đi lại';
   peopleButton.title=en?(peoplePlaying?'Pause people':'Animate people'):(peoplePlaying?'Tạm dừng người đi lại':'Cho người di chuyển');
@@ -1401,7 +1442,9 @@ function showMeasurements(l) {
   $('footprint').textContent=room;
   $('furnishing').textContent=items;
 }
-function render() {
+const subtotal=items=>items.reduce((sum,r)=>sum+(r.p||0)*r.q,0);
+function render(compareCost=false) {
+  const before=compareCost===true?subtotal(rows):null;
   const sizes = $('sizes');
   for (const [index, button] of [...sizes.children].entries()) {
     const selected = +button.dataset.n === S.n;
@@ -1410,12 +1453,17 @@ function render() {
   }
   const l = LAY = draw();
   showMeasurements(l);
-  placePeople(l);
   $('shufflePlan').disabled=!variantMask(l);
   $('undoPlan').disabled=!previousLayouts.length;
-  panel(); floorPanel(l); rows = count(l).concat(floorRows(l));
+  panel(); placePeople(l); floorPanel(l); rows = count(l).concat(floorRows(l));
   $('list').innerHTML = rows.map(r => r.floor ? `<li><img src="${esc(r.floor)}" alt=""><b>${amount(r)}</b><div><b>${esc(title(r.id))}</b><span>${esc(r.note)}</span></div><span class="p">${tr('Liên hệ báo giá')}</span></li>` : `<li data-p="${r.id}">${PROD[r.id] ? `<img src="${A + thumb(r.id)}.jpg" alt="">` : '<i></i>'}${quantityControl(r)}<div><b>${esc(title(r.id))}</b><span>${r.note || PROD[r.id].d}${r.own ? tr('. Số lượng sửa tay') : ''}</span></div><span class="p">${r.p ? vnd(r.p * r.q) : tr('Liên hệ báo giá')}</span></li>`).join('');
-  const t = rows.reduce((a, r) => a + (r.p || 0) * r.q, 0), c = rows.filter(r => !r.p && r.q).length;
+  const t = subtotal(rows), c = rows.filter(r => !r.p && r.q).length;
+  const feedback=$('costChange');
+  feedback.textContent='';
+  if(before!=null && before!==t) {
+    feedback.textContent=(en?'Estimate ':'Dự toán ')+(t>before?'+':'−')+vnd(Math.abs(t-before));
+    play(feedback,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],240);
+  }
   const none = !Object.values(S.pick).some(a => a.length) && !rows.length, left = Object.keys(LEFT).filter(k => !S.pick[k].length && (LEFT[k][1] === 'work' || S.on[LEFT[k][1]])).map(k => LEFT[k][0]);
   document.body.classList.toggle('none', none); each('.go', b => { b.disabled = !rows.some(r => r.q > 0); });
   $('left').textContent = none ? tr('Chưa chọn sản phẩm nào. Bấm các ô dấu cộng để chọn.') : left.length ? tr('Chưa chọn: ') + left.join(', ') + '.' : '';
@@ -1427,7 +1475,7 @@ function render() {
 let TOT = '', NOTE = '';
 const LEFT = {desk: ['bàn làm việc', 'work'], chair: ['ghế làm việc', 'work'], mtab: ['bàn họp', 'meet'], mchair: ['ghế phòng họp', 'meet'], ttab: ['bàn training', 'train'], tchair: ['ghế training', 'train'], pod: ['chỗ tập trung', 'focus'], phone: ['phonebooth', 'phone'], booth: ['booth trao đổi', 'lounge'], ptab: ['bàn pantry', 'pantry'], pchair: ['ghế pantry', 'pantry']};
 $('sizes').onclick = e => { const b = e.target.closest('[data-n]'); if (b && S.n !== +b.dataset.n) {
-    previousLayouts.length=0; S.variant=0; S.n = +b.dataset.n; S.q = {}; S.own = {}; S.split = {}; render();
+    clearLayoutHistory(); S.variant=0; S.n = +b.dataset.n; S.q = {}; S.own = {}; S.split = {}; render();
     if (!calm) {
       buildScene($('svg').querySelector('svg'));
       $('svg').querySelector('svg').animate([{opacity:.45,transform:'scale(.97)'}, {opacity:1,transform:'scale(1)'}], {duration:320,easing:'ease-out'});
@@ -1435,9 +1483,9 @@ $('sizes').onclick = e => { const b = e.target.closest('[data-n]'); if (b && S.n
     }
   } };
 const pick = e => {
-  const zone = e.target.closest('[data-z]');
-  if (!zone) return;
-  S.sel = zone.dataset.z;
+  const key = e.target===$('zoneSelect') ? e.target.value : e.target.closest('[data-z]')?.dataset.z;
+  if (!key || !Z[key]) return;
+  S.sel = key;
   render();
   if (!calm) lightZone($('svg').querySelector('svg'), S.sel, 0, 620);
 };
@@ -1445,11 +1493,34 @@ $('sideAuto').onclick = () => moveBooths(null,S.shift);
 $('sideLeft').onclick = () => { moveBooths(true,S.shift); };
 $('sideRight').onclick = () => { moveBooths(false,S.shift); };
 $('boothCenter').onclick = () => { moveBooths(S.leftSide,50); };
-$('boothShift').oninput = e => { S.shift=+e.target.value; LAY=draw(); callout(); };
-$('svg').onclick = pick; $('tabs').onclick = pick;
-$('opts').onclick = e => {
+const boothShift=$('boothShift');
+boothShift.oninput = () => {
+  boothDragStart??=layoutSettings();
+  S.shift=+boothShift.value;
+  LAY=draw();
+  placePeople(LAY);
+  callout();
+};
+// Commit once per gesture. A drag back to its origin may not emit change.
+boothShift.onchange=boothShift.onpointerup=boothShift.onpointercancel=boothShift.onblur=()=>{
+  if(boothDragStart && boothDragStart.shift!==S.shift)rememberLayout(boothDragStart);
+  boothDragStart=null;
+  $('undoPlan').disabled=!previousLayouts.length;
+};
+$('svg').onclick = pick; $('tabs').onclick = pick; $('zoneSelect').onchange=pick;
+$('zoneCount').onclick = e => {
   const q = e.target.closest('[data-q]');
-  if (q) { const k = S.sel; S.q[k] = LAY.q[k] + +q.dataset.q; delete S.split[KEY[k]]; render(); ($('opts').querySelector(`[data-q="${q.dataset.q}"]:not(:disabled)`) || $('opts').querySelector('[data-q]:not(:disabled)')).focus(); return; }
+  if (!q || q.disabled) return;
+  const zone = S.sel, key = KEY[zone];
+  rememberLayout({...layoutSettings(), quantity:{zone,count:S.q[zone],split:S.split[key]}});
+  S.q[zone] = LAY.q[zone] + Number(q.dataset.q);
+  delete S.split[key];
+  render(true);
+  const controls = $('zoneCount');
+  const next = controls.querySelector(`[data-q="${q.dataset.q}"]:not(:disabled)`) || controls.querySelector('[data-q]:not(:disabled)');
+  next?.focus({preventScroll:true});
+};
+$('opts').onclick = e => {
   const add = e.target.closest('[data-add]'); if (add) { openPicker(add.dataset.add); return; }
   const rm = e.target.closest('[data-rm]'); if (rm) { toggle(rm.dataset.key, rm.dataset.rm); render(); const back = $('opts').querySelector(`[data-add="${rm.dataset.key}"]`); if (back) back.focus(); return; }
 };
@@ -1459,6 +1530,7 @@ $('pdlg').onclick = e => { if (e.target === $('pdlg')) $('pdlg').close(); };
 $('pdlg').onclose = () => { const key = OPEN; OPEN = null; const back = $('opts').querySelector(`[data-add="${key}"]`) || $('opts').querySelector('button'); if (back) back.focus(); };
 $('suggest').onclick = () => { Object.keys(SUGGEST).forEach(k => { if (!S.pick[k].length) S.pick[k] = [...SUGGEST[k]]; }); render(); buildScene($('svg').querySelector('svg')); };
 $('startBlank').onclick=()=>{
+  clearLayoutHistory();
   for(const key of Object.keys(S.pick)) S.pick[key]=[];
   S.split={}; S.show={}; S.sel='work'; render();
   $('suggest').focus({preventScroll:true});
@@ -1482,6 +1554,7 @@ function changeZoneCount(id,delta) {
     const key=KEY[z], counts=Object.fromEntries(S.pick[key].map(x=>[x,LAY.seq[key].filter(v=>v===x).length]));
     const change=Math.max(-counts[id],Math.min(delta,MAX[z]-LAY.q[z]));
     if(change){
+      forgetZoneCounts(z);
       counts[id]+=change; S.split[key]=counts; S.q[z]=LAY.q[z]+change; delta-=change;
     }
     if(!delta) break;
@@ -1651,25 +1724,62 @@ $('close').onclick = () => $('dlg').close();
 $('zalo').onclick = () => { navigator.clipboard?.writeText(quoteText()).then(() => { $('sent').textContent = tr('Đã chép nội dung. Dán vào khung chat Zalo của thefirstworkshop để gửi.'); }, () => { $('sent').textContent = tr('Trình duyệt không cho chép tự động. Hãy bấm Sao chép rồi dán vào Zalo.'); }); };
 $('print').onclick = () => window.print();
 $('copy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(quoteText()); } catch (x) { ok = false; } $('copy').textContent = ok ? tr('Đã sao chép') : tr('Chưa sao chép được'); setTimeout(() => { $('copy').textContent = tr('Sao chép'); }, 1800); };
-for(const button of [$('clusters'),$('rowsMode')]) button.onclick=()=>{
-  S.clustered=button.id==='clusters';
-  render();
-  buildScene($('svg').querySelector('svg'));
-};
-function showVariant(variant) {
-  S.variant=variant;
-  $('undoPlan').disabled=!previousLayouts.length;
-  render();
-  buildScene($('svg').querySelector('svg'));
+// Group by zone and model so the same product in two rooms never swaps places.
+function furniturePositions(){
+  const nodes=$('svg').querySelectorAll('.item');
+  if(nodes.length>160) return null;
+  const groups=new Map();
+  for(const node of nodes){
+    const id=node.closest('.z').dataset.z+'/'+node.dataset.p;
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push({node,matrix:node.getScreenCTM()});
+  }
+  return groups;
 }
+function settleFurniture(before){
+  const after=before && furniturePositions();
+  if(!after) return buildScene($('svg').querySelector('svg'));
+  for(const [key,items] of after){
+    const previous=before.get(key);
+    items.forEach(({node,matrix},index)=>{
+      const old=previous?.[index]?.matrix;
+      if(!old || !matrix) return;
+      const {x,y}=matrix.inverse().transformPoint({x:old.e,y:old.f});
+      const distance=Math.hypot(x,y);
+      if(distance<1) return;
+      // Keep the movement local even if a room moves across the whole floor.
+      const fraction=Math.min(1,1400/distance);
+      play(node.querySelector('.model'),[
+        {opacity:fraction,transform:`translate(${x*fraction}px,${y*fraction}px) scale(.95)`},
+        {opacity:1,transform:'translate(0,0) scale(1)'}
+      ],390,100*index/items.length);
+    });
+  }
+}
+function showLayout({quantity,...settings}) {
+  const before=calm?null:furniturePositions();
+  if(quantity){
+    const {zone,count,split}=quantity;
+    if(count==null) delete S.q[zone]; else S.q[zone]=count;
+    if(split) S.split[KEY[zone]]=split; else delete S.split[KEY[zone]];
+  }
+  Object.assign(S,settings);
+  render(Boolean(quantity));
+  if(!calm) settleFurniture(before);
+}
+for(const button of [$('clusters'),$('rowsMode')]) button.onclick=()=>{
+  const clustered=button.id==='clusters';
+  if(clustered===S.clustered)return;
+  rememberLayout();
+  showLayout({clustered});
+};
 $('shufflePlan').onclick=()=>{
   const next=shuffleVariant(LAY,S.variant);
   if(next===S.variant) return;
-  previousLayouts.push(S.variant);
-  if(previousLayouts.length>30) previousLayouts.shift();
-  showVariant(next);
+  rememberLayout();
+  showLayout({variant:next});
 };
-$('undoPlan').onclick=()=>{ if(previousLayouts.length) showVariant(previousLayouts.pop()); };
+$('undoPlan').onclick=()=>{ if(previousLayouts.length)showLayout(previousLayouts.pop()); };
 function applyPlanLanguage(){
   document.documentElement.lang=en?'en':'vi';
   $('planLang').textContent=en?'VI':'EN';
@@ -1680,9 +1790,10 @@ function applyPlanLanguage(){
   each('#tabs button', button => {
     const k = button.dataset.z;
     button.querySelector('.zoneName').textContent = Z[k];
-    button.querySelector('.zoneShort').textContent = shortZones[en?'en':'vi'][k] || Z[k];
     button.title = Z[k];
   });
+  $('zoneSelect').replaceChildren(...Object.entries(Z).map(([key,name])=>new Option(name,key)));
+  $('undoPlan').title=tr('Hoàn tác');
   $('copy').textContent=tr('Sao chép');
   $('calls').dataset.key='reset';
   $('cat').innerHTML = Object.keys(NAMES).filter(id=>!carpets[id]).map(id => `<option value="${esc(NAMES[id])}">${price(id) ? vnd(price(id)) : tr('Liên hệ')}</option>`).join('');

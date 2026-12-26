@@ -81,6 +81,96 @@ test('Shuffle preserves capacity and area with extra desks and individual chairs
  }
 });
 
+function layoutControls(){
+ const code=[
+   ['const previousLayouts =','const chairSize ='],
+   ['function moveBooths(','// One pass through'],
+   ["$('sizes').onclick","$('opts').onclick"],
+   ["$('startBlank').onclick",'const hl ='],
+   ['function showLayout(','function applyPlanLanguage(']
+ ].map(([start,end])=>js.slice(js.indexOf(start),js.indexOf(end))).join('\n');
+ const controls={}, walkers=[];
+ const $=id=>controls[id]??={id,focus(){},querySelector(){},querySelectorAll(){return [];}};
+ const S={n:50,variant:0,clustered:true,leftSide:null,shift:100,sel:'phone',pick:{chair:['niro']},q:{},split:{}};
+ const draw=()=>({q:{meet:2,train:3,phone:S.q.phone??3},bays:[{y:0}],r:1,core:0,shift:S.shift});
+ const history=vm.runInNewContext(code+';({previousLayouts,forgetZoneCounts})',{
+   S,$,KEY:{phone:'phone'},calm:true,draw,LAY:draw(),placePeople:l=>walkers.push(l.shift),callout(){},buildScene(){},render(){this.LAY=draw();}
+ });
+ const move=value=>{ $('boothShift').value=String(value); $('boothShift').oninput(); };
+ return {S,$,history:history.previousLayouts,forget:history.forgetZoneCounts,walkers,move,click:id=>$(id).onclick()};
+}
+
+test('Undo steps through layout edits while preserving the current zone, models and quantities',()=>{
+ const {S,history,click}=layoutControls();
+ const settings=()=>[S.variant,S.clustered,S.leftSide,S.shift];
+ const snapshots=[];
+ for(const id of ['sideLeft','boothCenter','rowsMode','shufflePlan','sideRight','sideAuto','clusters']){
+   snapshots.push(settings());
+   click(id);
+   assert.notDeepEqual(settings(),snapshots.at(-1),id);
+   if(id!=='shufflePlan')click(id);
+   assert.equal(history.length,snapshots.length,id+' must skip redundant changes');
+ }
+ S.sel='meet'; S.pick.chair=['vox']; S.own={vox:2}; S.q={meet:3};
+ for(const expected of snapshots.reverse()){
+   click('undoPlan');
+   assert.deepEqual(settings(),expected);
+   assert.equal(S.sel,'meet');
+   assert.deepEqual(S.pick.chair,['vox']);
+   assert.deepEqual(S.own,{vox:2});
+   assert.deepEqual(S.q,{meet:3});
+ }
+ assert.equal(history.length,0);
+});
+
+test('Board quantity undo restores the model split without overwriting later product edits',()=>{
+ const {S,$,history,click,forget}=layoutControls();
+ S.split.phone={spod3:2,compact:1};
+ const add=()=> $('zoneCount').onclick({target:{closest:()=>({dataset:{q:'1'}})}});
+ add();
+ assert.equal(S.q.phone,4);
+ assert.equal(S.split.phone,undefined);
+ click('undoPlan');
+ assert.equal('phone' in S.q,false);
+ assert.deepEqual(S.split.phone,{spod3:2,compact:1});
+ click('sideLeft');
+ add();
+ forget('phone');
+ assert.equal(history.length,1);
+ click('undoPlan');
+ assert.equal(S.q.phone,4);
+ assert.equal(S.leftSide,null);
+});
+
+test('One booth drag is one undo step with people redrawn on each input',()=>{
+ const {S,$,history,walkers,move,click}=layoutControls();
+ const slider=$('boothShift');
+ move(80); move(65); move(20);
+ slider.onpointerup(); slider.onchange(); slider.onblur();
+ assert.deepEqual(walkers,[80,65,20]);
+ assert.equal(history.length,1);
+ assert.equal($('undoPlan').disabled,false);
+ move(35); move(20); slider.onpointerup();
+ assert.equal(history.length,1);
+ move(21); slider.onchange(); // keyboard
+ click('undoPlan'); assert.equal(S.shift,20);
+ click('undoPlan'); assert.equal(S.shift,100);
+});
+
+test('Layout undo history is bounded and cleared on team changes or starting blank',()=>{
+ const {S,$,history,move,click}=layoutControls();
+ for(let i=0;i<40;i++)click(i%2?'sideLeft':'sideRight');
+ assert.equal(history.length,30);
+ move(40);
+ $('sizes').onclick({target:{closest:()=>({dataset:{n:'100'}})}});
+ $('boothShift').onchange();
+ assert.equal(S.n,100);
+ assert.equal(history.length,0);
+ click('rowsMode'); move(80);
+ click('startBlank'); $('boothShift').onblur();
+ assert.equal(history.length,0);
+});
+
 test('Plan selects products and carpet collections without finish controls',()=>{
  const html=fs.readFileSync('dist/plan.html','utf8');
  assert.doesNotMatch(js+html,/data-chair=|data-top|colourClick|floorDesign|id="samples"/);
@@ -105,7 +195,7 @@ test('Pinned estimate keeps its original team and compares against the current b
  const $=id=>elements[id]??={setAttribute(k,v){this[k]=String(v);}};
  const ctx={$,S:{n:50,q:{},own:{},extra:{}},SUGGEST:{},finishes:{},calm:true,
    en:true,vnd:n=>n.toLocaleString('en-GB')+' ₫',NOTE:'',TOT:'2,319,240,000 ₫'};
- const refresh=vm.runInNewContext(js.slice(js.indexOf('let reference=null;'),js.indexOf('function render()'))+';budgetView',ctx);
+ const refresh=vm.runInNewContext(js.slice(js.indexOf('let reference=null;'),js.indexOf('function render('))+';budgetView',ctx);
  refresh(2319240000,false);
  assert.equal($('perSeat').textContent,'46,384,800 ₫');
  $('pinBudget').onclick();
@@ -244,6 +334,15 @@ function verifyTour(l,api,context){
  }
  for(const count of [3,4,5,6])verifyPeople(l,api,items,count,context+' walkers='+count);
 }
+test('Adding a fourth phone booth changes the 50-person estimate by the displayed unit price',()=>{
+ const {S,draw,count}=planningGeometry();
+ const sum=vm.runInNewContext(js.slice(js.indexOf('const subtotal='),js.indexOf('function render('))+';subtotal');
+ S.n=50;
+ const initial=sum(count(draw()));
+ S.q.phone=4;
+ assert.equal(sum(count(draw()))-initial,catalog.spod3.price);
+});
+
 test('A standard 50-person layout has three to six ambient walkers',()=>{
  const api=planningGeometry();
  api.S.n=50;

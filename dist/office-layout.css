@@ -149,14 +149,6 @@ body:has(#overview[open]){overflow:hidden}
  #editPlan{padding:.4rem .65rem}
 }
 
-#boothControls:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.7rem 1.5rem;background:white;padding:.8rem var(--side);font-size:.875rem}
-#boothControls div{display:flex;border-radius:9px;border:1px solid var(--line);overflow:hidden}
-#boothControls button{border:0;background:transparent;padding:.6rem .9rem}
-#boothControls button[aria-pressed=true]{background:var(--green);color:white}
-#boothControls label{display:flex;align-items:center;gap:.65rem}
-#boothShift{accent-color:var(--green);width:clamp(90px,22vw,300px)}
-#boothCenter{text-decoration:underline}
-@media(max-width:620px){#boothControls:not([hidden]){gap:.4rem .7rem;font-size:.8125rem}#boothControls button{padding:.55rem}#boothShift{width:33vw}}
 
 .model,.badge,.z>.body,.photoPin path,rect[fill^="url(#rug-"]{transform-box:fill-box;transform-origin:center}
 @media screen{
@@ -284,7 +276,7 @@ h1,h2,h3{line-height:1.22}
 }
 @media(max-width:760px){
  .stage:has(.tourGallery) .plan{padding-bottom:.75rem}
- .stage>.tourGallery{position:relative;inset:auto;height:162px;background:#e6eae2}
+ .stage>.tourGallery{position:relative;inset:auto;height:162px;background:white}
  .stage .zonePhotos figure:only-child,.stage .zonePhotos span{grid-column:1/-1}
 }
 
@@ -315,19 +307,10 @@ h1,h2,h3{line-height:1.22}
 #svg .z>.lab,#overviewMap .z>.lab{fill:var(--accent);paint-order:stroke;stroke:#ffffffbb;stroke-width:28;stroke-linejoin:round}
 .z[data-z=phone]>.hit{fill:var(--tint);rx:140}
 #svg .touring .z.tourFocus>.hit,#overviewMap .touring .z.tourFocus>.hit{stroke:var(--accent);fill:color-mix(in srgb,var(--accent) 14%,transparent)}
-.plan{background:#e9efea}
 #svg>svg{filter:drop-shadow(0 5px 6px #183a2f12)}
-.layoutSwitch{display:flex;justify-content:center;background:#e9efea;gap:3px;padding:14px 0 0}
-.layoutSwitch button{font-size:.875rem;padding:.55rem 1rem;border:0;background:#ffffffa8;color:var(--muted);border-radius:6px}
-.layoutSwitch button[aria-pressed=true]{background:var(--green);color:white}
-.planNav.walking~.layoutSwitch{display:none}
 .go,#quotePlan{border-radius:7px}
 @media(max-width:760px){.bar .go{padding:.8rem}.bar .tot{font-size:1rem}}
 
-#shufflePlan{display:inline-flex;gap:.45rem;align-items:center;margin-left:.6rem;background:#e0e5fa;color:#343f94;font-weight:600}
-#shufflePlan:hover{background:#4e5bbb;color:white}
-#undoPlan:disabled{opacity:.5;cursor:default}
-@media(max-width:520px){.layoutSwitch button{font-size:13px;padding:10px 8px}#shufflePlan{margin-left:2px;gap:4px}.layoutSwitch{flex-wrap:wrap}}
 
 .sum li{grid-template-columns:72px 122px minmax(0,1fr) auto}
 .qtyControl{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -339,24 +322,10 @@ h1,h2,h3{line-height:1.22}
 
 #budgetDelta:empty,.sug:not(:has(button:not([hidden]))),#barLabel:empty{display:none}
 #barLabel{display:block;color:var(--muted);font-size:.78rem}
-.plan,.layoutSwitch,.planMeasure{background-color:#e8f0eb;background-image:radial-gradient(#295f451f 1px,transparent 1px);background-size:16px 16px}
-.layoutSwitch{padding-top:18px}
-.planMeasure{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:5px 20px;padding:14px var(--side) 0;color:#395d51;font-size:.86rem;font-variant-numeric:tabular-nums;text-align:center}
-#scheme{font-weight:700;color:var(--green)}
-.planNav.walking~.planMeasure{display:none}
 .peopleFlow{pointer-events:none}
 .walkPath{opacity:.9}
 #svg .touring [data-z=work]>.lab,#overviewMap .touring [data-z=work]>.lab{visibility:hidden}
 #svg .touring>.peopleFlow{overflow:visible}
-@media(max-width:760px){
-  .planMeasure{font-size:.8rem;gap:3px 14px}
-  .planActivity{width:100%}
-  .layoutSwitch button{padding-inline:6px}
-}
-@media(max-width:360px){
-  .layoutSwitch button{font-size:12px;padding-inline:4px}
-  #shufflePlan{margin-left:0}
-}
 #svg>svg{filter:drop-shadow(0 10px 10px #163a3026)}
 .sug button{font-size:.94rem;text-underline-offset:4px}
 .bar .go,.total .go{border-radius:10px}
@@ -400,7 +369,24 @@ h1,h2,h3{line-height:1.22}
 .planIntro a:hover{text-decoration:underline;text-underline-offset:4px}
 .planIntro svg,.scaleHeader svg,#pinBudget svg,#tabs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
 .planIntro a svg{width:14px;height:14px;stroke-width:2}
-.deskSketch{grid-column:2;grid-row:1/4;width:100%;height:auto;justify-self:end}
+.planArt{grid-column:2;grid-row:1/4;width:100%;justify-self:end;text-align:center;container-type:inline-size}
+.deskSketch{display:block;width:95%;height:auto;margin:0 auto}
+.planInvite{
+ display:inline-block;transform:rotate(-3deg);margin-top:5px;padding-right:1em;
+ font:italic 600 clamp(.9rem,8.2cqi,1.28rem)/1.16 Georgia,serif;color:#303f92;text-wrap:balance
+}
+.planInvite span{display:block;position:relative;width:max-content;margin-inline:auto;white-space:nowrap}
+.planInvite span svg{width:145%;height:auto;position:absolute;top:-.22em;left:0;overflow:visible;pointer-events:none}
+.planInvite .swoosh{stroke:#e3693d;stroke-width:2.7;stroke-dasharray:1}
+.planInvite .spark{fill:currentColor;stroke:none;transform-box:fill-box;transform-origin:center}
+.planInvite .spark:last-child{fill:#e3693d}
+@media screen{
+ .planInvite .swoosh{animation:drawInvite .6s ease-out .38s backwards}
+ .planInvite .spark{animation:inviteSpark .5s ease-out .72s backwards}
+ .planInvite .spark:last-child{animation-delay:.86s}
+ @keyframes drawInvite{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ @keyframes inviteSpark{from{transform:scale(0) rotate(-25deg)}60%{transform:scale(1.24) rotate(9deg)}to{transform:scale(1)}}
+}
 .scaleHeader,.floorArea{display:flex;align-items:center;gap:8px}
 .scaleHeader{justify-content:space-between;margin-bottom:14px}
 #teamLabel{font-size:1rem;font-weight:700}
@@ -454,37 +440,13 @@ h1,h2,h3{line-height:1.22}
 }
 #budgetNote{display:block;margin-top:12px;color:#c1d6ce;font-size:.83rem;line-height:1.55;text-wrap:pretty}
 
-/* All seven zones and the tour stay visible, including on touch screens. */
-.planNav{padding-block:12px;border-block:1px solid var(--line);gap:clamp(14px,2vw,36px)}
-#tabs{flex:1;display:flex;align-items:stretch;justify-content:space-between;gap:4px}
-#tabs button,.planNav .playTour{
-  display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:10px clamp(8px,.95vw,17px);
-  font-size:.915rem;line-height:1.35;border:0;min-height:46px;border-radius:10px;
-  color:#375046;background:transparent;
-}
-#tabs svg{color:var(--accent);width:21px;height:21px}
-#tabs button:hover{color:var(--accent);background:#f0f4f1}
-#tabs button[aria-pressed=true]{color:var(--accent);font-weight:700;background:var(--tint)}
-#tabs .off span{text-decoration:line-through}
-.zoneShort{display:none}
-.planNav .playTour{color:white;background:var(--green);padding-inline:20px}
 .playTour::before{display:inline-block;content:"";width:12px;height:14px;background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%);vertical-align:-1px}
 #tourOverview::before{margin-right:6px}
 .playTour[aria-pressed=true]::before{clip-path:none;width:11px;height:11px;border-radius:2px}
-.planNav .playTour:hover{background:#123f34}
-@media(min-width:760px) and (max-width:1180px){
-  .planNav:not(.walking){gap:10px}
-  #tabs button,.planNav:not(.walking) .playTour{flex-direction:column;font-size:.82rem;gap:5px;padding:9px 6px;flex:1}
-  .planNav:not(.walking) .playTour{flex:0 0 94px}
-}
-@media(max-width:480px),(min-width:760px) and (max-width:939px){
-  .zoneShort{display:block}
-  .zoneName{display:none}
-}
 @media(max-width:939px){
   .planHead{grid-template-columns:100%;gap:26px;padding-block:28px}
   .planIntro{grid-template-columns:1fr minmax(175px,31%)}
-  .deskSketch{max-width:222px}
+  .planArt{max-width:218px}
   .planIntro h1{font-size:clamp(40px,6.6vw,56px)}
   .teamScale{padding-inline:3px}
   .budgetStrip{padding:20px 24px;border-radius:16px}
@@ -505,14 +467,9 @@ h1,h2,h3{line-height:1.22}
   #budgetDelta{grid-area:5/1/6/-1}
 }
 @media(max-width:759px){
-  .planNav:not(.walking){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:10px max(8px,2vw)}
-  #tabs{display:contents}
-  #tabs button,.planNav:not(.walking) .playTour{flex-direction:column;gap:5px;padding:8px 2px;font-size:.795rem;letter-spacing:-.01em;white-space:normal}
-  .planNav:not(.walking) .playTour::before{height:18px;width:16px}
   .planNav.walking{padding:.5rem .65rem;gap:0}
   .planNav.walking .playTour{font-size:.82rem;padding:8px 10px}
   .planNav.walking .walk{flex-wrap:wrap}
-  .layoutSwitch{padding-top:12px}
 }
 @media(max-width:560px){
   .planHead{padding-block:22px;gap:22px}
@@ -520,7 +477,8 @@ h1,h2,h3{line-height:1.22}
   .planIntro h1{font-size:clamp(36px,9vw,46px)}
   .planIntro p{font-size:.88rem;margin-top:10px}
   .planIntro a{font-size:.86rem;margin-top:6px;grid-column:1/-1}
-  .deskSketch{grid-row:1/3;width:107%;align-self:center}
+  .planArt{grid-row:1/3;width:106%;align-self:center}
+  .planInvite{font-size:clamp(.78rem,10cqi,1rem);padding:0;text-wrap:balance}
   .scaleHeader{margin-bottom:12px}
   #teamLabel{font-size:.94rem}
   .floorArea{font-size:.85rem}
@@ -533,9 +491,9 @@ h1,h2,h3{line-height:1.22}
   #budgetNote{font-size:.78rem}
 }
 @media(max-width:375px){
-  .planIntro p{grid-column:1/-1}
-  .deskSketch{grid-row:1;max-height:58px;width:auto}
-  #tabs button,.planNav:not(.walking) .playTour{font-size:.75rem}
+  .planArt{grid-row:1/3;width:100%}
+  .planIntro p{grid-column:1}
+  .deskSketch{max-height:64px}
   .seatCost{flex-wrap:wrap}
   #perSeat{margin-left:auto}
   #pinBudget{padding-inline:8px}
@@ -544,25 +502,180 @@ h1,h2,h3{line-height:1.22}
   .deskSketch{animation:placeDesk .6s cubic-bezier(.2,.75,.2,1) both}
   .budgetStrip{animation:enterBudget .45s ease-out}
   #sizes::before{transition:background-size .35s ease}
-  #sizes button,#tabs button,#pinBudget,.planNav .playTour,.layoutSwitch button{transition:background-color .22s,color .22s,border-color .22s,box-shadow .22s}
+  #sizes button,#tabs button,#pinBudget,.planNav .playTour,.boardTools button{transition:background-color .22s,color .22s,border-color .22s,box-shadow .22s}
   .planIntro a svg{transition:transform .22s}
   .planIntro a:hover svg{transform:translate(2px,-2px)}
   @keyframes placeDesk{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
   @keyframes enterBudget{from{opacity:.4;translate:0 6px}to{opacity:1;translate:0 0}}
 }
 
-.planActivity{display:inline-flex;align-items:center;justify-content:center;gap:14px}
-#peopleToggle{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 11px 6px 9px;border:1px solid #acc8bb;background:#fcfdfb;color:#1b5746;border-radius:20px;font-size:.83rem;font-weight:600;white-space:nowrap}
-#peopleToggle[aria-pressed=true]{background:#d7eddf;border-color:#a6c9b7}
-#peopleToggle:hover{border-color:#427a65}
-#peopleToggle[aria-pressed=true] .startPeople,#peopleToggle[aria-pressed=false] .pausePeople{display:none}
 #svg [data-z=work]>.lab{transition:opacity .18s ease}
 #svg [data-z=work]>.lab.crossing{opacity:.08}
 #svg>.peopleLayer{pointer-events:none;filter:none;overflow:visible}
 #svg:has(.touring)>.peopleLayer{visibility:hidden}
-@media(max-width:760px){
-  .planMeasure{row-gap:6px;padding-top:9px}
-  .planActivity{gap:10px}
-  #peopleToggle{min-height:36px;font-size:.79rem}
-}
 @media print{#peopleToggle,#svg>.peopleLayer{display:none}}
+
+/* A single work surface, with one placement control for the selected zone. */
+.plannerBoard{
+ --board-edge:#dcdfeb;--board-action:#3648b8;--board-ink:#212a40;
+ display:grid;grid-template-columns:clamp(197px,16vw,240px) minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr) auto;background:white;color:var(--board-ink);
+ margin:0 max(var(--side),(100% - 1440px)/2) 20px;
+ border:1px solid var(--board-edge);border-radius:18px;overflow:clip;
+}
+.plannerBoard [hidden]{display:none!important}
+.planNav:not(.walking){
+ grid-row:1/4;grid-column:1;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ padding:22px 12px 14px;background:white;gap:14px;border-right:1px solid var(--board-edge)
+}
+.zoneHeading{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:#68718a;padding:0 12px}
+.zoneSelect{display:none}
+#tabs{display:grid;gap:4px}
+#tabs button{
+ display:flex;align-items:center;gap:11px;min-height:46px;padding:8px 11px;background:none;
+ border:0;border-radius:9px;color:#344158;text-align:left;font-size:.91rem
+}
+#tabs .zoneTotal{margin-left:auto;font-size:.82rem;font-variant-numeric:tabular-nums;font-weight:500;color:#667085}
+#tabs svg{color:var(--accent);flex:none;width:20px;height:20px}
+#tabs button:hover{background:#f6f7fa}
+#tabs button[aria-pressed=true]{background:var(--tint);color:var(--accent);font-weight:700}
+#tabs button[aria-pressed=true] .zoneTotal{color:inherit;font-weight:700}
+#tabs .off .zoneName{color:#697185}
+.planNav .playTour{
+ display:inline-flex;gap:9px;align-items:center;justify-content:center;padding:11px 16px;
+ font-size:.9rem;min-height:44px;border-radius:9px;color:white;background:var(--board-ink)
+}
+.planNav:not(.walking) .playTour{margin-top:auto}
+.planNav .playTour:hover{background:#394b6c}
+.boardTools,.boardActions,.modeGroup,.boardActions button,.modeGroup button,#zoneCount .og,.planMeasure{
+ display:flex;align-items:center
+}
+.boardTools{padding:12px 18px;gap:18px;min-height:68px;border-bottom:1px solid var(--board-edge)}
+.modeGroup{gap:2px;border-radius:10px;background:#f1f3f7;padding:4px}
+.modeGroup button,.boardActions button{
+ border:0;justify-content:center;gap:7px;min-height:36px;padding:7px 13px;border-radius:7px;background:none;
+ color:#525e76;font-weight:600;font-size:.855rem;white-space:nowrap
+}
+.modeGroup button[aria-pressed=true]{
+ background:white;box-shadow:0 1px 4px #1123541c,0 0 0 1px #1123540c;color:var(--board-action)
+}
+.modeGroup button:hover:not([aria-pressed=true]),.boardActions button:not(:disabled):hover{background:#e6ebf6;color:#263890}
+.modeGroup svg,.planMeasure svg,#undoPlan svg,.zoneSelect svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.boardActions{margin-left:auto;gap:4px}
+#shufflePlan{color:var(--board-action);background:#eff1ff}
+#undoPlan:disabled{color:#9ba3b2;cursor:default}
+#peopleToggle{margin-left:6px;border:1px solid var(--board-edge);gap:7px}
+#peopleToggle[aria-pressed=true]{background:#ecf4ff;color:#20528a;border-color:#d0e1f5}
+#peopleToggle[aria-pressed=true] .startPeople,#peopleToggle[aria-pressed=false] .pausePeople{display:none}
+#zoneCount .og{flex-wrap:nowrap;gap:12px}
+#zoneCount h3{margin:0;font-size:.875rem;font-weight:600}
+#zoneCount .qty{border:1px solid var(--board-edge);border-radius:10px;gap:0;overflow:hidden}
+#zoneCount .qty button{border:0;background:white;color:#3648b8;border-radius:0;width:35px;height:38px;padding:0;font-size:1.28rem}
+#zoneCount .qty button:disabled{color:#9299af;cursor:default}
+#zoneCount .qty button:hover:not(:disabled){background:#eef0fb}
+#zoneCount .qty output{width:32px;min-width:0;text-align:center;font-size:.94rem;font-weight:700;font-variant-numeric:tabular-nums}
+#zoneCount .qty button:focus-visible{outline-offset:-3px}
+.mapArea{display:flex;align-items:stretch;position:relative}
+.mapArea .stage{flex:1}
+.mapArea{background:#f5f6f9 radial-gradient(#dfe2e9 .85px,transparent 1px) 0 0/18px 18px}
+.mapArea .plan{background:transparent}
+.planMeasure{padding:12px 20px;gap:12px;color:#4a556d;font-size:.84rem;border-top:1px solid var(--board-edge);font-variant-numeric:tabular-nums}
+.planMeasure svg{color:#697491;flex:none}
+#footprint{font-weight:600}
+#furnishing:not(:empty){border-left:1px solid var(--board-edge);padding-left:12px}
+#scheme{margin-left:auto;color:#667087;font-size:.81rem}
+#costChange:empty,.planMeasure:has(#costChange:not(:empty)) #scheme{display:none}
+#costChange{margin-left:auto;color:#3145a2;font-weight:700;white-space:nowrap}
+#boothPosition{
+ align-self:center;margin-right:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:10px;min-width:74px;padding:13px 7px 7px;border-radius:12px;
+ background:#fff;border:1px solid var(--board-edge);font-size:.79rem;color:#505970
+}
+#boothShift{writing-mode:vertical-lr;direction:ltr;accent-color:#3655c0;width:34px;height:clamp(125px,23vh,255px);margin:0;cursor:ns-resize}
+#boothCenter{background:#eff1ff;color:#3349ab;border:0;border-radius:7px;padding:9px 8px;font-weight:600}
+#boothCenter:hover{background:#dfe4ff}
+.plannerBoard:has(.walking){display:block}
+.planNav.walking{padding:10px 20px}
+.planNav.walking :is(#tabs,.zoneHeading,.zoneSelect),.planNav.walking~:is(.boardTools,.planMeasure),.planNav.walking~.mapArea #boothPosition{display:none}
+@media(min-width:761px){
+ .mapArea .stage{height:clamp(421px,55vh,740px)}
+ .mapArea .plan{padding:22px calc(var(--c) + 31px)}
+}
+@media(min-width:1001px) and (max-width:1260px),(min-width:761px) and (max-width:925px){
+ .boardTools{gap:10px;padding-inline:12px}
+ .boardActions button,.modeGroup button{padding-inline:10px}
+ #undoPlan span{display:none}
+}
+@media(max-width:1000px){
+ .plannerBoard{display:block}
+ .planNav:not(.walking){flex-direction:row;justify-content:space-between;padding:12px 16px;border:0;border-bottom:1px solid var(--board-edge);gap:12px}
+ .planNav:not(.walking) .playTour{margin:0}
+ .zoneHeading,#tabs{display:none}
+ .zoneSelect{display:flex;align-items:center;position:relative;color:var(--accent);background:var(--tint);border-radius:9px;max-width:280px;flex:1}
+ .zoneSelect select{width:100%;appearance:none;background:none;color:inherit;font-size:1rem;font-weight:600;cursor:pointer;padding:10px 31px 10px 42px;line-height:1.5;border:0;border-radius:9px}
+ .zoneSelect svg{position:absolute;left:12px;pointer-events:none;width:21px;height:21px}
+ .zoneSelect::after{content:'';position:absolute;pointer-events:none;right:14px;width:6px;height:6px;transform:translateY(-2px) rotate(45deg);border-bottom:2px solid;border-right:2px solid}
+}
+@media(max-width:760px){
+ .plannerBoard{margin-inline:0;border-radius:0;border-inline:0}
+ .planNav:not(.walking){padding:10px 12px;gap:10px}
+ .planNav .playTour{font-size:.84rem;padding:10px 12px}
+ .plannerBoard:not(:has(.walking)){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto}
+ .planNav:not(.walking),.boardActions,.mapArea,.planMeasure{grid-column:1/-1}
+ .planNav:not(.walking){grid-row:1}
+ .boardTools{display:contents}
+ #deskMode,#zoneCount,#boothControls{grid-row:2;margin:9px 12px;justify-self:center}
+ #deskMode,#zoneCount{grid-column:1/-1}
+ #deskMode{width:calc(100% - 24px);max-width:360px}
+ .modeGroup button{flex:1}
+ #zoneCount:has(+ #boothControls:not([hidden])){grid-column:1;margin-right:0}
+ #boothControls{grid-column:2;width:calc(100% - 20px);max-width:270px;justify-self:end}
+ .mapArea{grid-row:3;border-block:1px solid var(--board-edge)}
+ .boardActions{grid-row:4;gap:8px;margin:0;justify-content:center;padding:9px}
+ .mapArea .plan{padding-bottom:9px}
+ .mapArea .stage{grid-template-rows:auto}
+ .mapArea #calls:not(:empty){display:flex;justify-content:center;align-items:flex-start;gap:12px;padding:0 6px 14px}
+ .mapArea .stage:has(.tourGallery) #calls{display:none}
+ .mapArea .call{position:static}
+ .mapArea .call:only-child{display:flex;align-items:center;gap:12px;width:auto!important}
+ .mapArea .call:only-child img{width:58px;height:58px;padding:4px;margin:0}
+ .mapArea .call:only-child span{margin:0;text-align:left}
+ .mapArea .call span{overflow-wrap:anywhere}
+ .modeGroup button,.boardActions button{padding:8px;font-size:.81rem;min-height:38px;gap:5px}
+ #peopleToggle{margin-left:0}
+ #zoneCount .og{gap:8px}
+ #boothPosition{margin-right:5px;min-width:53px;gap:6px;padding:8px 4px;font-size:.73rem;align-self:flex-start;margin-top:12px}
+ #boothCenter{font-size:.73rem;padding:9px 5px}
+ #boothShift{height:115px}
+ .planMeasure{justify-content:center;flex-wrap:wrap;gap:5px 9px;padding:11px;font-size:.79rem}
+ #furnishing:not(:empty){border:none;padding:0}
+ #scheme,.planMeasure svg{display:none}
+ .planNav.walking{padding:8px}
+ #costChange{margin:0}
+ .planMeasure:has(#costChange:not(:empty)) #furnishing{display:none}
+}
+@media(max-width:590px){
+ #zoneCount:has(+ #boothControls:not([hidden])) h3{display:none}
+ #zoneCount .qty button{width:36px;height:42px}
+ #zoneCount .qty output{width:28px}
+ #boothControls button{padding-inline:6px}
+ .zoneSelect select{font-size:.92rem;padding-left:37px}
+ .zoneSelect svg{left:9px}
+ .boardActions{justify-content:space-between;gap:3px}
+}
+@media(max-width:385px){
+ #zoneCount .qty button{width:34px}
+ #boothControls{margin-right:8px;width:calc(100% - 14px)}
+ #zoneCount{margin-left:8px}
+ .boardActions button,.modeGroup button{font-size:.77rem;padding-inline:6px}
+ .zoneSelect select{font-size:.86rem;padding-right:25px}
+ #undoPlan span{display:none}
+ #undoPlan{min-width:44px}
+}
+@media(max-width:355px){
+ #boothControls button{padding-inline:2px;font-size:.73rem}
+ #zoneCount .qty output{width:23px}
+ .planNav:not(.walking){gap:6px;padding-inline:8px}
+ .zoneSelect select{padding-left:10px}
+ .zoneSelect svg{display:none}
+}
