@@ -498,6 +498,24 @@ h1,h2,h3{line-height:1.22}
 #svg:has(.touring)>.peopleLayer{visibility:hidden}
 @media print{#peopleToggle,#svg>.peopleLayer{display:none}}
 
+/* Selection brought in from a product or a workspace. */
+#linkedItems:not([hidden]){
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;
+  margin:0 max(var(--side),(100% - 1440px)/2) 16px;padding:12px 16px;
+  color:#26495c;background:#e9f2f6;border-radius:12px;font-size:.89rem;line-height:1.5;
+}
+#linkedItems svg{width:22px;height:22px}
+#linkedItems div{display:grid;gap:3px;overflow-wrap:anywhere}
+#linkedItems a{color:inherit;text-underline-offset:3px}
+#linkedItems a:hover{color:#1d3f9a}
+#linkedItems div :empty{display:none}
+#resetLink{font-size:.84rem;padding-block:6px;white-space:nowrap}
+@media(max-width:620px){
+  #linkedItems:not([hidden]){grid-template-columns:auto minmax(0,1fr);align-items:start;font-size:.82rem;gap:4px 8px;padding:12px}
+  #resetLink{grid-column:2;justify-self:start;padding:4px 0}
+}
+#list li:target{background:#e9f2f6;scroll-margin-top:15vh}
+
 /* A single work surface, with one placement control for the selected zone. */
 .plannerBoard{
  --board-edge:#dcdfeb;--board-action:#3648b8;--board-ink:#212a40;
@@ -661,4 +679,82 @@ h1,h2,h3{line-height:1.22}
  .planNav:not(.walking){gap:6px;padding-inline:8px}
  .zoneSelect select{padding-left:10px}
  .zoneSelect svg{display:none}
+}
+
+/* A home workstation has its own setup, without the multi-room controls. */
+#sizes{
+  --homeWidth:clamp(200px,15vw,226px);
+  --start:calc(var(--homeWidth) + (100% - var(--homeWidth) - 5 * var(--diameter)) / 5 + var(--diameter) / 2);
+}
+#sizes::before{inset-inline-start:var(--start)}
+#sizes #homeChoice{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:var(--homeWidth);border-radius:14px;position:relative;font-size:.9rem;
+  line-height:1.25;text-align:left;padding-inline:10px
+}
+#sizes #homeChoice:not([aria-pressed=true]){background:#eaf4ef;border-color:#bacec4;color:#174538}
+#sizes #homeChoice:not([aria-pressed=true]):hover{border-color:#287656;background:#ddecdf}
+#homeChoice svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#homeChoice span{white-space:nowrap}
+#homeChoice small{font-size:.76rem;font-weight:500;white-space:nowrap;padding-left:8px;border-left:1px solid #91ac9e}
+@media(max-width:1110px) and (min-width:940px),(max-width:545px){
+  #sizes{flex-wrap:wrap;row-gap:13px}
+  #sizes::before{inset-inline:calc(var(--diameter) / 2);top:auto;bottom:calc(var(--diameter) / 2 - 1px)}
+  #sizes #homeChoice{width:100%;border-radius:12px;padding-inline:15px}
+  #homeChoice small{margin-left:auto;font-size:.85rem;padding-left:0;border-left:0}
+}
+#homeSetup[hidden],.homeOffice :is(.planNav,#opts,#peopleToggle,#shufflePlan,.seatCost,#tourOverview,#calls,#lead,#allFloor,#floorPicker p:first-of-type){display:none!important}
+.homeOffice .plannerBoard:not(:has(.walking)){
+  display:grid;grid-template-columns:clamp(295px,30%,350px) minmax(0,1fr);grid-template-rows:auto 1fr auto
+}
+#homeSetup{grid-column:1;grid-row:1/4;padding:22px;border-right:1px solid var(--board-edge);display:grid;align-content:center}
+#homeSetup h2{font-size:1.27rem;letter-spacing:-.035em;margin:0}
+#homeSetup p{font-size:.89rem;color:#53637a;margin:7px 0 17px}
+#homeSetup h3{font-size:.94rem;margin:20px 0 6px}
+#homeSetup button{background:none;border:0;text-align:left;display:flex;align-items:center;gap:10px;padding:0}
+#homeFurniture{display:grid;gap:9px}
+.homeItem{border-radius:12px;display:flex;align-items:center;border:1px solid var(--board-edge);overflow:hidden}
+.homeItem:hover{border-color:#97a7d6}
+.homeItem button:focus-visible{outline-offset:-3px}
+.homeItem [data-add]{flex:1;font-size:.88rem;line-height:1.32;min-height:83px;padding:9px!important}
+.homeItem img,.homeItem i{display:block;width:clamp(48px,4vw,68px);aspect-ratio:1;object-fit:contain;flex:none}
+.homeItem i{font-style:normal;font-size:1.5rem;display:grid;place-items:center;border-radius:9px;background:#f2f5f9}
+.homeItem [data-add] span span{display:block;color:#354baf;font-weight:600;margin-top:4px;font-size:.81rem}
+#homeSetup small{display:block;color:#58667c;font-size:.81rem;font-weight:400;margin-top:2px;font-variant-numeric:tabular-nums}
+.homeItem [data-rm]{font-size:1.4rem;color:#657080;min-height:44px;width:37px;justify-content:center;align-self:stretch}
+.homeItem [data-rm]:hover{background:#fbf1ed;color:#7d3321}
+#homeExtras button{width:100%;min-height:56px;padding:6px 2px;justify-content:space-between;font-size:.88rem;font-weight:500}
+#homeExtras button+button{border-top:1px solid var(--board-edge)}
+#homeExtras button span+span{display:grid;place-items:center;font-size:1.15rem;width:30px;height:30px;border-radius:50%;background:#f0f2fd;color:#3648b8}
+#homeExtras button:hover span+span{background:#d8dff7}
+#homeExtras button[aria-pressed=true] span+span{color:white;background:#205441;font-size:.92rem}
+.homeOffice .mapArea .plan{padding:clamp(16px,2.5vw,40px)}
+.homeOffice .mapArea .stage{height:auto;min-height:380px;max-height:660px;align-self:stretch}
+.homeOffice #svg .z{cursor:default}
+.homeOffice #svg .hit{fill:none}
+.homeOffice #svg .item{cursor:pointer}
+.homeOffice #svg .item:hover{filter:drop-shadow(0 12px 14px #234f5150)}
+.homeOffice .boardActions{margin-left:auto}
+.homeOffice .planMeasure{flex-wrap:wrap}
+.homeOffice #svg svg{filter:drop-shadow(0 8px 10px #163a3015)}
+.homeOffice #liveBudget{margin-bottom:0}
+@media(max-width:760px){
+  .homeOffice .plannerBoard:not(:has(.walking)){grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,auto)}
+  .homeOffice .boardTools{display:flex;grid-column:1;grid-row:1;padding:9px 12px;gap:7px;min-height:0}
+  .homeOffice .boardActions{padding:0}
+  .homeOffice .mapArea{grid-row:2;grid-column:1;border:none}
+  .homeOffice .mapArea .stage{min-height:auto}
+  .homeOffice #svg{height:clamp(225px,78vw,460px)}
+  .homeOffice .mapArea .plan{padding:6px 18px 8px}
+  .homeOffice .planMeasure{grid-row:3;grid-column:1}
+  .homeOffice #undoPlan span{display:none}
+  #homePlacement button{flex:auto}
+  #homeSetup{padding:18px;grid-row:4;grid-column:1;border:0;border-top:1px solid var(--board-edge)}
+  #homeSetup p{margin-bottom:12px}
+  #homeSetup h2{font-size:1.1rem}
+  #homeSetup h3{margin-top:15px}
+  .homeItem [data-add]{min-height:76px}
+}
+@media(min-width:520px) and (max-width:760px){
+  #homeFurniture{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

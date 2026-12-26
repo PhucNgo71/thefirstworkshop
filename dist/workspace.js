@@ -65,7 +65,7 @@
     }
     entrances(grid,'.product-card',null,true);
     entrances(gallery,'.detail-image:not(:first-child)',details,true);
-    entrances(document.querySelector('main'),'.configurator-header, .configurator-card, .arm-configurator header, .material-copy, .solution-intro, .solution-list > *, .faq-section h2, .story h2, .service-grid > *');
+    entrances(document.querySelector('main'),'.configurator-header, .configurator-card, .arm-configurator header, .material-copy, .spacesHeader, .spaceBoard, .faq-section h2, .story h2, .service-grid > *');
   }
 
   const resizeDetails = CSS.supports('interpolate-size:allow-keywords') && CSS.supports('selector(details::details-content)');
@@ -86,7 +86,7 @@
   }).observe(count,{childList:true,characterData:true,subtree:true});
   // Leave the bottom corner free while controls or answers occupy it.
   if ('IntersectionObserver' in window) {
-    const regions = document.querySelectorAll('.collection-toolbar,.planFeature,.faq-list');
+    const regions = () => document.querySelectorAll('.product-card .product-meta,.collection-toolbar,.planFeature,.faq-list,.spaceGuide,.configurator-action,.arm-configurator,.spaceNav');
     let observer;
     const positionContacts = () => {
       observer?.disconnect();
@@ -99,9 +99,10 @@
         }
         document.body.classList.toggle('filtering',covered.size>0);
       },{rootMargin:'-'+inset+'px 0px 0px'});
-      regions.forEach(node => observer.observe(node));
+      regions().forEach(node => observer.observe(node));
     };
     positionContacts();
+    new MutationObserver(positionContacts).observe(document.querySelector('#productGrid'),{childList:true});
     window.addEventListener('resize',positionContacts);
   }
 })();

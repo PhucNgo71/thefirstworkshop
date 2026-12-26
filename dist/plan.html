@@ -15,7 +15,8 @@
   <div class="planSetup">
     <div class="planIntro">
       <h1 lang="en">Let’s <span>plan</span></h1>
-      <p>Chọn số người, thử vài cách bố trí và xem dự toán thay đổi khi bạn chọn nội thất. Giá do đội ngũ thefirstworkshop cập nhật.</p>
+      <p class="homeIntro" hidden>Chọn bàn ghế cho góc làm việc của bạn. Thử hai cách đặt bàn và xem chi phí thay đổi theo từng món.</p>
+      <p class="officeIntro">Chọn số người, thử vài cách bố trí và xem dự toán thay đổi khi bạn chọn nội thất. Giá do đội ngũ thefirstworkshop cập nhật.</p>
       <a href="mailto:hi@tfw.space">Nhận tư vấn và báo giá chi tiết<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
       <div class="planArt">
         <img class="deskSketch" src="assets/layout/plan-desk.svg" width="320" height="212" alt="">
@@ -27,6 +28,7 @@
         <span class="floorArea"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 16l8-8m-5 0h5v5"/></svg><span id="size" role="status"></span></span>
       </div>
       <div id="sizes" role="group" aria-labelledby="teamLabel">
+        <button type="button" data-n="1" id="homeChoice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11l10-8 10 8M5 10v11h14V10M9 21v-7h6v7"/></svg><span>Tại nhà</span><small>1 người</small></button>
         <button type="button" data-n="30">30</button>
         <button type="button" data-n="50">50</button>
         <button type="button" data-n="100">100</button>
@@ -49,6 +51,11 @@
     <small id="budgetNote"></small>
   </section>
 </div>
+<div id="linkedItems" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg>
+  <div role="status"><span id="linkedPlan"></span><a id="linkedExtras" href="#sum"></a></div>
+  <a id="resetLink" href="plan.html">Về dự toán mẫu</a>
+</div>
 <section class="plannerBoard" aria-label="Mặt bằng">
   <div class="planNav">
     <div class="zoneHeading">Khu vực</div>
@@ -59,7 +66,18 @@
     </label>
     <button class="playTour" type="button" id="tourPlan" aria-pressed="false">Mô phỏng</button>
   </div>
+  <section id="homeSetup" hidden>
+    <h2>Góc làm việc tại nhà</h2>
+    <p>Chọn bàn và ghế hoặc bỏ những món bạn đã có.</p>
+    <div id="homeFurniture"></div>
+    <h3>Thêm vào dự toán</h3>
+    <div id="homeExtras"></div>
+  </section>
   <div class="boardTools">
+    <div id="homePlacement" class="modeGroup" role="group" aria-label="Bố trí bàn" hidden>
+      <button type="button" data-position="0">Bên cửa sổ</button>
+      <button type="button" data-position="1">Sát tường</button>
+    </div>
     <div id="deskMode" class="modeGroup" role="group" aria-label="Bố trí bàn">
       <button id="clusters" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h7v7H2zM12 2h6v7h-6zM2 12h7v6H2zM12 12h6v6h-6z"/></svg>Theo nhóm</button>
       <button id="rowsMode" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 3h18v5H1zM1 12h18v5H1z"/></svg>Theo dãy</button>

@@ -9,7 +9,7 @@ test('Office layout uses catalog prices and existing images',()=>{
  const ctx={window:{}};vm.runInNewContext(fs.readFileSync('dist/planner-prices.js','utf8'),ctx);
  for(const [id,price] of Object.entries(ctx.window.tfwPlannerPrices))assert.equal(price,catalog[id].price,id);
  const ids=[...js.matchAll(/^  '?([\w-]+)'?: \{n: /gm)].map(m=>m[1]);
- assert.equal(ids.length,26);
+ assert.equal(ids.length,27);
  const art=vm.runInNewContext(js.slice(js.indexOf('const chairArt ='),js.indexOf('const SIZES ='))+';chairArt');
  assert.ok(ctx2().niro.colourSchemes.some(s=>'niro-'+s.code.toLowerCase()===art.niro.t));
  for(const [id,item] of Object.entries(art))assert.ok(fs.existsSync('dist/assets/layout/'+item.t+'.jpg'),id);
@@ -370,4 +370,28 @@ test('Layout fits all seated workstations, keeps tours and walkers clear and dra
      assert.deepEqual([l.W,l.H,budget],base,context);
    }
  }
+});
+
+test('The home desk and chair fit both positions and leave the entry clear',()=>{
+  const api=planningGeometry();
+  api.S.n=1;
+  api.S.pick.desk=['sls470'];
+  for(const variant of [0,1]) {
+    api.S.variant=variant;
+    const room=api.draw();
+    const items=renderedItems(api);
+    assert.deepEqual(items.map(it=>it.id),['sls470','niro']);
+    assert.ok(!overlaps(items[0],items[1]));
+    for(const item of items) {
+      assert.ok(item.x>=0 && item.y>=0 && item.x+item.w<=room.W && item.y+item.h<=room.H);
+      assert.ok(!overlaps(item,{x:240,y:room.H-850,w:850,h:850}));
+    }
+    const seat=items[1];
+    assert.ok(variant?seat.x>=1000:room.H-seat.y-seat.h>=1000);
+    assert.equal([...api.floorAreas(room).values()].reduce((a,b)=>a+b),8e6);
+    assert.equal(api.count(room).length,2);
+  }
+  api.S.pick.desk=[];
+  api.draw();
+  assert.deepEqual(renderedItems(api).map(it=>it.id),['niro']);
 });

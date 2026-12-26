@@ -1,6 +1,10 @@
 (() => {
 const $ = id => document.getElementById(id);
 const dictionary = {
+  "Tại nhà":"Home office", "Chọn bàn ghế cho góc làm việc của bạn. Thử hai cách đặt bàn và xem chi phí thay đổi theo từng món.":"Pick a desk and chair for your home office. Try two desk positions and see how each item changes your budget.",
+  "Góc làm việc tại nhà": "Home office", "1 người": "1 person",
+  "Chọn bàn và ghế hoặc bỏ những món bạn đã có.": "Choose a desk and chair, or remove what you already own.",
+  "Thêm vào dự toán": "Add to estimate", "Bên cửa sổ": "By the window", "Sát tường": "Against the wall",
   "Dự toán":"Estimate", "Trung bình mỗi người":"Average per person", "Tự chọn từ đầu":"Start from scratch",
   "Chọn số người, thử vài cách bố trí và xem dự toán thay đổi khi bạn chọn nội thất. Giá do đội ngũ thefirstworkshop cập nhật.": "Try different layouts for your team. See your budget change as you pick furniture, using our latest prices.",
   "Nhận tư vấn và báo giá chi tiết": "Get advice and a detailed quote",
@@ -24,6 +28,7 @@ const dictionary = {
   "Dịch các cụm phonebooth từ trên xuống dưới": "Move phone booths up or down",
   "Căn giữa": "Centre",
   "Mặt bằng": "Floor plan",
+  "Về dự toán mẫu": "Reset to sample estimate",
   "Chọn sản phẩm": "Choose products",
   "Chọn khu trên sơ đồ, sau đó chọn bộ sưu tập thảm. Khu làm việc gồm cả lối đi và phonebooth.": "Select a zone on the plan, then choose a carpet collection. The work area includes aisles and phone booths.",
   "Bộ sưu tập": "Collection",
@@ -179,7 +184,10 @@ document.querySelectorAll('[aria-label],[placeholder]').forEach(el=>{
 
 const P = window.tfwPlannerPrices || {}, NAMES = window.tfwPlannerNames || {};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const title = id => PROD[id] ? PROD[id].n : NAMES[id] || id;
+const title = id => {
+  const name = PROD[id] ? PROD[id].n : NAMES[id] || id;
+  return en ? name : name.replace(/ — With headrest$/, ' · Có tựa đầu');
+};
 const A = 'assets/layout/';
 // id: mã sản phẩm trên tfw.space. Không có giá trong catalog = liên hệ báo giá.
 const PROD = {
@@ -197,6 +205,7 @@ const PROD = {
   jac: {n: 'JAC Stool', d: 'Ghế quầy'},
   lux: {n: 'Lux', d: 'Bàn họp 3200 × 1200 mm', t: 't-lux-f-f-0102a-0', w: 3200, rx: 90, f: '#ecdcc0'},
   meeting: {n: 'Genese', d: 'Bàn họp, dài tới 2960 mm', t: 't-genese', w: 2960, rx: 60, f: '#eceae5'},
+  'graph-chair': {n: 'Graph Chair', d: 'Wilkhahn'},
   'graph-table': {n: 'Graph Table', d: 'Wilkhahn, kích thước theo cấu hình', t: 't-graph-table', w: 3200, rx: 560, f: '#c99a6b'},
   shirly: {n: 'Shirly', d: 'Bàn gập có bánh xe, 1200 × 600 mm', t: 't-shirly', f: '#ffffff'},
   'kissen-folding': {n: 'Kissen Folding Table', d: 'Zenith, bàn gập có bánh xe', t: 't-kissen-folding', f: '#dcb88a'},
@@ -220,11 +229,13 @@ const chairArt = {
   'dress01': {s: '#6f8a72', b: '#4d6650', t: 't-dress01'},
   'luno': {s: '#b9a48c', b: '#8c7760', t: 't-luno'},
   'jac': {s: '#a9b3ab', b: '#808b83', t: 't-jac'},
+  'graph-chair': {s: '#78625b', b: '#4e3d37', t: 't-graph-chair'},
   'wichair': {s: '#dcb994', b: '#8fa886', t: 't-wilkhahn-wichair-oak-cutout'}
 };
 const Z = {work: 'Khu làm việc', meet: 'Phòng họp', train: 'Đào tạo', focus: 'Góc tập trung', phone: 'Buồng gọi', lounge: 'Góc trao đổi', pantry: 'Pantry'};
 // Gợi ý cho từng quy mô: rooms = phòng họp 10 chỗ, focus = chỗ tập trung, phone = phonebooth, lounge = booth trao đổi, train = bàn training 2 chỗ, pantry = bàn 4 chỗ
 const SIZES = {
+  1: {meet: 0, train: 0, focus: 0, phone: 0, lounge: 0, pantry: 0},
   30: {meet: 1, train: 4, focus: 4, phone: 2, lounge: 1, pantry: 2},
   50: {meet: 2, train: 6, focus: 6, phone: 3, lounge: 2, pantry: 2},
   100: {meet: 3, train: 10, focus: 8, phone: 6, lounge: 3, pantry: 4},
@@ -235,6 +246,7 @@ const MAX = {meet: 8, train: 24, focus: 24, phone: 20, lounge: 8, pantry: 10};
 const S = {variant:0,clustered:true,leftSide:null, shift:100, n: 30, pick: Object.fromEntries(['desk', 'chair', 'mtab', 'mchair', 'ttab', 'tchair', 'pod', 'phone', 'booth', 'ptab', 'pchair'].map(k => [k, []])), show: {}, split: {}, on: {}, q: {}, own: {}, extra: {}, sel: 'work'};
 // Bộ sản phẩm dùng cho dự toán mẫu và gợi ý.
 const SUGGEST = {desk: ['sls470bench'], chair: ['niro'], pod: ['precinct-focus-workpod'], phone: ['spod3'], booth: ['precinct-meet-booth'], mtab: ['kissen'], mchair: ['niro'], ttab: ['shirly'], tchair: ['daeha-dm3-500'], ptab: ['teddy-tables'], pchair: ['dress01']};
+const HOME_SUGGEST = {desk:['sls470'],chair:['niro']};
 const PICKS = 3; // số mẫu tối đa được phối trong một nhóm
 const KEY = {meet: 'mtab', train: 'ttab', focus: 'pod', phone: 'phone', lounge: 'booth', pantry: 'ptab'};
 // Chia n vị trí cho các mẫu đã chọn, mỗi mẫu một cụm liền nhau. split = số lượng từng mẫu do người dùng tự sửa
@@ -243,7 +255,7 @@ function deal(key, n) {
   const ok = cut && ids.reduce((a, id) => a + (cut[id] || 0), 0) === n;
   return ids.flatMap((id, i) => Array(ok ? cut[id] || 0 : Math.floor(n / ids.length) + (i < n % ids.length ? 1 : 0)).fill(id));
 }
-const colour = id => chairArt[id];
+const colour = id => chairArt[id] || {s:'#939da3', b:'#455157'};
 const thumb = id => (chairArt[id] || PROD[id]).t;
 const price = id => P[id] > 0 ? P[id] : null;
 const vnd = v => v.toLocaleString(locale()) + ' ₫';
@@ -305,6 +317,7 @@ function clearLayoutHistory() {
 }
 // Select a different zoning strategy, then vary orientation and bench distribution.
 function variantMask(l) {
+  if(l.home) return 1;
   return (l.q.meet && l.q.train ? 1 : 0) |
     ([l.q.focus,l.q.pantry,l.q.lounge].filter(Boolean).length>1 ? 2 : 0) |
     (l.core%l.r && l.r>1 ? 4 : 0) |
@@ -325,7 +338,9 @@ function shuffleVariant(l,current) {
 const chairSize = id => ({
   worldone:[654,635], vox:[720,630], khyn:[730,700],
   'daeha-dm3-500':[500,580], dress01:[465,545], luno:[640,520],
-  jac:[500,500]
+  jac:[500,500],
+  // Wilkhahn Graph 302/7, 30 range product information p. 12.
+  'graph-chair':[620,640]
 })[id] || [700,700];
 const meetingWidth = id => id==='meeting' ? 2960 : 3200;
 const TRAIN_PITCH = 1500;
@@ -365,7 +380,24 @@ function stations(l) {
   for(const bay of l.bays) place(bay.n,bay.x+bay.w/2,bay.y+BAND/2);
   return result;
 }
+// A 3.2 × 2.5 m example room with an 850 mm door and one 1.4 × 0.7 m desk.
+// The two positions leave at least 1 m behind the chair for the approach.
+function homeLayout() {
+  const q={...SIZES[1]};
+  S.on=Object.fromEntries(Object.keys(q).map(k=>[k,false]));
+  const table=S.pick.desk[0], seat=S.pick.chair[0];
+  const side=S.variant===1, offset=DD/2+chairSize(seat)[1]/2;
+  const accessories={};
+  if(S.extra['us-pd']) accessories['us-pd']=side?[2750,270,90]:[2730,475,0];
+  if(table && S.extra.m2pro) accessories.m2pro=side?[2998,1250,90]:[1750,202,0];
+  if(table && S.extra['screen-fabric-1400']) accessories['screen-fabric-1400']=side?[3116,1250,90]:[1750,84,0];
+  return {home:true,W:3200,H:2500,zones:[],q,phones:0,top:0,boothDepth:0,accessories,
+    desk:side?[2750,1250,90]:[1750,450,0],
+    chair:side?[2750-offset,1250,90]:[1750,450+offset,0],
+    seq:{desk:table?[table]:[],chair:seat?[seat]:[]}};
+}
 function layout() {
+  if(S.n===1) return homeLayout();
   const standard = S.n / 2, extraDesks=[], extraChairs=[];
   for (const [id,delta] of Object.entries(S.own)) {
     if(delta<=0) continue;
@@ -611,6 +643,7 @@ collection.onchange = () => applyCarpet(collection.value);
 function floorPanel(l) {
   const k = zoneKey(), z = floorAreas(l).get(k), f = finishes[k];
   $('floorPicker').hidden = !z;
+  $('clearFloor').textContent=l.home?(en?'Remove carpet':'Bỏ thảm'):tr('Bỏ thảm khu này');
   if (!z) return;
   const previews = f ? [f] : [carpets.retrofit[0].colors[0],carpets.patina[0].colors[3],carpets['natural-supply'][0].colors[2]];
   $('floorLabel').innerHTML = '<span class="mini">' + previews.map(c=>'<img alt="" src="'+esc(c.image)+'">').join('')+'</span><span><b>'+tr('Thảm')+' · '+Z[k]+'</b><small>'+sqm(z/1e6)+(f?' · '+esc(title(f.id)):tr(' · Chọn bộ sưu tập'))+'</small></span>';
@@ -631,9 +664,41 @@ function glassRoom(x,w,h,island=false){
     <path d="M${gate-1500} ${h-108}h1000" stroke-width="55" stroke="#639990"/>
   </g>`;
 }
+function drawHome(l,win,wall,desk,chair) {
+  const {W,H}=l;
+  const timber=finishes.work?'':Array.from({length:12},(_,i)=>
+    `<path d="M0 ${200*(i+1)}h${W} M${500+i%3*530} ${200*i}v200" fill="none" stroke="#e6dbca" stroke-width="6"/>`
+  ).join('');
+  const shell=timber+win(930,-wall,1640,wall)+
+    `<rect x="240" y="${H}" width="850" height="${wall+1}" fill="#fff"/>
+    <path d="M240 ${H}v-850a850 850 0 0 1 850 850" stroke="${L}" stroke-width="11" fill="none"/>`+
+    plant(420,440,.88);
+  let items='';
+  if(l.seq.desk.length) {
+    items+=desk(...l.desk,l.seq.desk[0]);
+    const [x,y,rot]=l.desk;
+    items+=`<g transform="translate(${x} ${y}) rotate(${rot})" pointer-events="none">
+      <rect x="-190" y="100" width="380" height="130" fill="#fefdfa" rx="18" stroke="#938874" stroke-width="6"/>
+      <path d="M-171 140H170M-171 170H170M-72 202H72" stroke="#c9c4b7" stroke-width="14"/>
+      <rect x="240" y="116" width="68" height="111" fill="#fefdfa" rx="34" stroke="#938874" stroke-width="6"/>
+      <g transform="translate(-495 -15) rotate(-9)"><rect x="-108" y="-145" width="215" height="290" rx="7" fill="#799c9b"/><path d="M-86 -145V145" stroke="#527d7c" stroke-width="8"/></g>
+    </g>`;
+  }
+  // Show the first unit at the station. Additional units remain in the estimate.
+  for(const [id,[x,y,angle]] of Object.entries(l.accessories)){
+    const models={
+      'us-pd':'<rect x="-200" y="-225" width="400" height="450" rx="18" fill="#fcfdfb" stroke="#8e9c98" stroke-width="10"/><path d="M-194 181h388M-60 201H60" stroke="#83948b" stroke-width="12" stroke-linecap="round"/>',
+      'screen-fabric-1400':'<rect x="-700" y="-18" width="1400" height="36" rx="14" fill="#67818f" stroke="#344b5b" stroke-width="8"/>',
+      m2pro:'<rect x="146" y="-102" width="86" height="70" rx="10" fill="#354643"/><path d="M190 -72L98 41 0 0" fill="none" stroke="#1a332d" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><circle cx="98" cy="41" r="14" fill="#8da49a"/><rect x="-280" y="-22" width="560" height="44" rx="10" fill="#182620"/>'
+    };
+    items+=g(x,y,angle,models[id],id);
+  }
+  if(l.seq.chair.length) items+=chair(...l.chair,l.seq.chair[0]);
+  return shell+'<g data-offset="0" class="z" data-z="work"><rect class="hit" width="'+W+'" height="'+H+'"/><g class="body">'+items+'</g></g>';
+}
 function draw() {
   stopTour();
-  const l = layout(), {W, H} = l, wall = 130, pad = 0;
+  const l = layout(), {W, H} = l, wall = l.home?75:130, pad = 0;
   // Apply reductions to individual symbols, including both halves of each bench.
   const remaining = Object.fromEntries(count(l).filter(r=>r.own).map(r=>[r.id,r.q*(r.id==='sls470bench'?2:1)]));
   const limited = fn => (x,y,rot,id) => id && id in remaining && remaining[id]-- <= 0 ? '' : fn(x,y,rot,id);
@@ -651,16 +716,19 @@ function draw() {
   const label = (x, y, t) => `<text class="lab" x="${x}" y="${y}" font-size="${fs}" >${t}</text>`;
   const zone = (k, x, y, w, h, body, lab, offset=0) => `<g data-offset="${offset}" class="z${S.sel === k ? ' on' : ''}" data-z="${k}"><rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}"/><g class="body">${body}</g>${lab}</g>`;
   // Tường, cửa ra vào, cửa sổ
-  s += `<rect x="${-wall}" y="${-wall}" width="${W + 2 * wall}" height="${H + 2 * wall}" fill="${L}"/><rect class="floor" width="${W}" height="${H}" fill="#fbfbf8"/>`;
+  s += `<rect x="${-wall}" y="${-wall}" width="${W + 2 * wall}" height="${H + 2 * wall}" fill="${L}"/><rect class="floor" width="${W}" height="${H}" fill="${l.home?'#f9f4ea':'#fbfbf8'}"/>`;
   // Colour only uncarpeted zones.
   for (const a of areas(l)) {
-    if (finishes[a.k]) continue;
+    if (l.home || finishes[a.k]) continue;
     s += '<rect class="zoneTint" data-zone="'+a.k+'" x="'+(a.x+55)+'" y="'+(a.y+55)+'" width="'+(a.w-110)+'" height="'+(a.h-110)+'" rx="'+(a.k==='work'?0:320)+'"/>';
   }
   s += floorLayer(l);
   $('clusters').setAttribute('aria-pressed',S.clustered);
   $('rowsMode').setAttribute('aria-pressed',!S.clustered);
   const win = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${L}" stroke-width="18"/>` + (w > h ? `<path d="M${x} ${y + h / 2}h${w}" stroke="${L}" stroke-width="12"/>` : `<path d="M${x + w / 2} ${y}v${h}" stroke="${L}" stroke-width="12"/>`);
+  if (l.home) {
+    s+=drawHome(l,win,wall,desk,chair);
+  } else {
   const nw = Math.max(2, Math.round(W / 3200)), ws = W / nw;
   for (let i = 0; i < nw; i++) s += win(i * ws + 350, H, ws - 700, wall);
   const dy = l.top-(l.upper?MAIN:EDGE)/2-500;
@@ -749,7 +817,8 @@ function draw() {
     if (z.y) s = s.slice(0, mark) + `<g transform="translate(0 ${z.y})">${s.slice(mark)}</g>`;
   });
 
-  $('svg').innerHTML = `<svg viewBox="${-wall - 20} ${-wall - 20} ${vw + 20} ${vh + 20}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${tr('Mặt bằng')} ${m1(W)} × ${m1(H)} m ${en?'for':'cho'} ${S.n} ${tr('người')}" style="${small && box>available ? `width:${box}px` : ''}" font-family="Arial,Helvetica,sans-serif">${s}</svg>`;
+  }
+  $('svg').innerHTML = `<svg viewBox="${-wall - 20} ${-wall - 20} ${vw + 20} ${vh + 20}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${tr('Mặt bằng')} ${m1(W)} × ${m1(H)} m ${en?'for':'cho'} ${l.home?tr('1 người'):S.n+' '+tr('người')}" style="${small && box>available ? `width:${box}px` : ''}" font-family="Arial,Helvetica,sans-serif">${s}</svg>`;
   // Leave a clear gutter even for narrow adjacent rooms with long labels.
   $('svg').querySelectorAll('.lab').forEach(text=>{
     const key = text.closest('[data-z]').dataset.z;
@@ -772,8 +841,8 @@ function count(l) {
   const r = [], add = (id, q, note) => { const old = r.find(x => x.id === id); if (old) old.q += q; else r.push({id, q, note, p: price(id)}); };
   const tally = a => a.reduce((o, id) => { o[id] = (o[id] || 0) + 1; return o; }, {});
   const d = tally(l.seq.desk), c = tally(l.seq.chair);
-  S.pick.desk.forEach(id => add(id, (d[id] || 0) * (id === 'sls470bench' ? 1 : 2), en?'1,400 × 700 mm top':'Mặt bàn 1400 × 700 mm'));
-  S.pick.chair.forEach(id => add(id, (c[id] || 0) * 2, PROD[id].d));
+  S.pick.desk.forEach(id => add(id, (d[id] || 0) * (l.home || id === 'sls470bench' ? 1 : 2), en?'1,400 × 700 mm top':'Mặt bàn 1400 × 700 mm'));
+  S.pick.chair.forEach(id => add(id, (c[id] || 0) * (l.home ? 1 : 2), PROD[id]?.d || ''));
   const chairs = (key, seq, per) => { const n = tally(seq); S.pick[key].forEach(id => add(id, (n[id] || 0) * per, PROD[id].d)); };
   Object.keys(KEY).filter(z => S.on[z]).forEach(z => {
     const n = tally(l.seq[KEY[z]]); S.pick[KEY[z]].forEach(id => add(id, n[id] || 0));
@@ -783,7 +852,14 @@ function count(l) {
   });
   // Số lượng sale sửa tay cho bàn, ghế; món thêm ngoài mặt bằng
   r.forEach(x => { if (S.own[x.id] != null) { x.base=x.q; x.q = Math.max(0,x.q+S.own[x.id]); x.own = true; } });
-  Object.keys(S.extra).forEach(id => r.push({id, q: S.extra[id], note: tr('Thêm ngoài mặt bằng'), p: price(id), extra: true}));
+  for (const id of Object.keys(S.extra)) {
+    const spare = l.home && S.pick.desk.includes('sls470') && ['cabletray','cableriser'].includes(id);
+    const note = spare ? (en?'Extra unit. The desk includes one.':'Mua thêm ngoài bộ bàn đã có sẵn một chiếc.') : tr('Thêm ngoài mặt bằng');
+    const shown = !!l.accessories?.[id];
+    const description = !shown ? note : S.extra[id]===1 ? (en?'Home office':'Góc làm việc tại nhà')
+      : (en?'One shown on plan. All units included in total.':'Sơ đồ minh họa một chiếc. Tổng tiền tính theo toàn bộ số lượng.');
+    r.push({id, q:S.extra[id], note:description, p:price(id), extra:true, shown});
+  }
   return r;
 }
 // Mỗi nhóm bắt đầu trống: hiện các mẫu đã chọn và một ô "Chọn" mở bảng mẫu
@@ -794,9 +870,10 @@ function choice(title, key, ids) {
 }
 let OPEN = null;
 function picker() {
-  const {title, ids} = GROUP[OPEN], on = S.pick[OPEN], full = on.length >= PICKS;
-  $('ptitle').textContent = tr('Chọn ') + title.toLowerCase(); $('pinfo').textContent = MSG[OPEN] || (en ? `${on.length} selected · Up to ${Math.min(PICKS, ids.length)}` : `Tối đa ${Math.min(PICKS, ids.length)} mẫu, đã chọn ${on.length}`);
-  $('pgrid').innerHTML = ids.map(id => { const sel = on.includes(id), lock = !sel && full; return `<div class="card${lock ? ' lock' : ''}"><button type="button" class="pk" data-k="${OPEN}" data-id="${id}" aria-pressed="${sel}"${lock ? ' aria-disabled="true"' : ''}><span class="im"><img src="${A + thumb(id)}.jpg" alt=""></span><b>${PROD[id].n}</b><span>${money(id)}</span></button></div>`; }).join('');
+  const {title:groupTitle, ids} = GROUP[OPEN], on = S.pick[OPEN], full = S.n!==1 && on.length >= PICKS;
+  $('ptitle').textContent = tr('Chọn ') + groupTitle.toLowerCase(); $('pinfo').textContent = MSG[OPEN] || (en ? `${on.length} selected · Up to ${Math.min(PICKS, ids.length)}` : `Tối đa ${Math.min(PICKS, ids.length)} mẫu, đã chọn ${on.length}`);
+  if(S.n===1) $('pinfo').textContent=en?'Choose one model.':'Chọn một mẫu.';
+  $('pgrid').innerHTML = ids.map(id => { const sel = on.includes(id), lock = !sel && full; return `<div class="card${lock ? ' lock' : ''}"><button type="button" class="pk" data-k="${OPEN}" data-id="${id}" aria-pressed="${sel}"${lock ? ' aria-disabled="true"' : ''}><span class="im"><img src="${esc(productImage(id))}" alt="" loading="lazy"></span><b>${esc(title(id))}</b><span>${money(id)}</span></button></div>`; }).join('');
 }
 function openPicker(key) { OPEN = key; MSG[key] = ''; S.show[S.sel] = key; picker(); $('pdlg').showModal(); }
 const MSG = {};
@@ -804,12 +881,152 @@ const MSG = {};
 function toggle(key, id) {
   const on = S.pick[key]; MSG[key] = '';
   S.show[S.sel] = key; if (on.includes(id)) { S.pick[key] = on.filter(x => x !== id); }
+  else if(S.n===1) { S.pick[key]=[id]; delete S.extra[id]; }
   else { if (on.length >= PICKS) { MSG[key] = en ? `Limit of ${PICKS} models reached. Remove one to choose another.` : `Đã đủ ${PICKS} mẫu. Bỏ bớt một mẫu để chọn mẫu khác.`; return false; } S.pick[key] = [...on, id]; }
   delete S.split[key]; delete S.own[id]; S.show[S.sel] = key;
   const z = Object.keys(KEY).find(k => KEY[k] === key);
   if (z) forgetZoneCounts(z);
   if (z && LAY.q[z] && LAY.q[z] < S.pick[key].length) S.q[z] = S.pick[key].length;
   return true;
+}
+// Product links use the same models and limits as the picker. The first matching
+// zone is the default when a model can serve more than one purpose.
+const SEATS = ['niro', 'worldone', 'wichair', 'vox', 'khyn'];
+const zoneChoices = {
+  work: [
+    ['desk', 'Bàn làm việc', ['sls470bench', 'sls470', 'sls-470-pro']],
+    ['chair', 'Ghế làm việc', SEATS]
+  ],
+  meet: [
+    ['mtab', 'Bàn họp', ['kissen', 'lux', 'meeting', 'graph-table']],
+    ['mchair', 'Ghế phòng họp', [...SEATS, 'graph-chair']]
+  ],
+  train: [
+    ['ttab', 'Bàn đào tạo', ['shirly', 'kissen-folding']],
+    ['tchair', 'Ghế đào tạo', ['daeha-dm3-500', 'dress01', 'luno']]
+  ],
+  focus: [['pod', 'Kiểu chỗ ngồi', ['precinct-focus-workpod', 'precinct-focus-lounge']]],
+  phone: [['phone', 'Mẫu buồng gọi', ['spod3', 'framery-one-compact', 'framery-one-premium']]],
+  lounge: [['booth', 'Mẫu booth', ['precinct-meet-booth']]],
+  pantry: [
+    ['ptab', 'Bàn pantry', ['teddy-tables', 'kissen', 'noah800']],
+    ['pchair', 'Ghế pantry', ['dress01', 'jac', 'luno']]
+  ]
+};
+// Single desks in the Home collection share the 1,400 × 700 mm retail top.
+// Lesser-used seating models use a generic 700 mm planning allowance.
+const HOME_MODELS = {
+  desk:['sls470','sls-470-pro','sls770','sls1050','fa5c-d-rectangle'],
+  chair:[...SEATS,'anchor','anchor-headrest','worldone-headrest','hag-capisco-puls','hag-capisco',
+    'daeha-dm3-500','k10m','tori','at-chair','freedom','liberty','smart-chair','world-chair']
+};
+const HOME_EXTRAS = {
+  m2pro: ['Tay màn hình M2 Pro', 'M2 Pro monitor arm'],
+  'us-pd': ['Tủ di động US-PD', 'US-PD pedestal'],
+  'screen-fabric-1400': ['Vách ngăn bọc vải', 'Fabric desk screen']
+};
+// Preserve both drafts while comparing one workstation with an office.
+const drafts = new Map();
+function switchWorkspace(n) {
+  const home = n===1;
+  drafts.set(S.n===1, {state:{...S}, floors:{...finishes}});
+  for(const zone of Object.keys(finishes)) delete finishes[zone];
+  const prior=drafts.get(home);
+  if(prior) {
+    Object.assign(S,prior.state);
+    Object.assign(finishes,prior.floors);
+    if(S.n===n) return;
+  } else {
+    Object.assign(S,{pick:Object.fromEntries(Object.keys(SUGGEST).map(k=>[k,[]])),sel:'work',show:{},clustered:true,leftSide:null,shift:100,extra:{}});
+    for(const [key,ids] of Object.entries(home?HOME_SUGGEST:SUGGEST)) S.pick[key]=[...ids];
+  }
+  Object.assign(S,{n,variant:0,q:{},own:{},split:{}});
+}
+function homeSlot(id) {
+  return Object.keys(HOME_MODELS).find(key=>HOME_MODELS[key].includes(id));
+}
+function homeSetup() {
+  $('homeFurniture').innerHTML=Object.entries(HOME_MODELS).map(([key, ids])=>{
+    const label=key==='desk'?(en?'Desk':'Bàn'):(en?'Chair':'Ghế');
+    GROUP[key]={title:label,ids};
+    const id=S.pick[key][0], name=id?title(id):'';
+    const action=(id?(en?'Change ':'Đổi '):tr('Chọn '))+label.toLowerCase();
+    return `<div class="homeItem">
+      <button type="button" data-add="${key}" aria-label="${esc(action+' '+name)}">
+        ${id ? budgetThumbnail(id) : '<i aria-hidden="true">+</i>'}
+        <span>${id?'<b>'+esc(name)+'</b><small>'+money(id)+'</small>':''}<span>${action}</span></span>
+      </button>
+      ${id?`<button type="button" data-key="${key}" data-rm="${id}" aria-label="${en?'Remove':'Bỏ'} ${esc(name)}">×</button>`:''}
+    </div>`;
+  }).join('');
+  $('homeExtras').innerHTML=Object.entries(HOME_EXTRAS).map(([id,label])=>
+    `<button type="button" data-extra="${id}" aria-pressed="${!!S.extra[id]}">
+      <span>${label[en?1:0]}<small>${S.extra[id]>1?S.extra[id]+' × ':''}${money(id)}</small></span>
+      <span aria-hidden="true">${S.extra[id]?'✓':'+'}</span>
+    </button>`
+  ).join('');
+  each('#homePlacement button',button=>button.setAttribute('aria-pressed', Number(button.dataset.position)===S.variant));
+}
+function loadProductLink(params) {
+  const zone = params.get('zone');
+  const zones = Object.keys(zoneChoices);
+  const preferred = S.n===1 ? 'work' : zones.includes(zone) ? zone : null;
+  if (preferred) zones.unshift(...zones.splice(zones.indexOf(preferred), 1));
+  const ids = new Set((params.get('items') || '').split(',').map(id => id.trim())
+    .filter(id => Object.hasOwn(NAMES, id)));
+  const assigned = new Set(), linked = [];
+  for (const id of ids) {
+    if (Object.hasOwn(carpets, id)) {
+      const area = preferred && preferred !== 'phone' ? preferred : 'work';
+      const image = carpets[id][0]?.colors[0]?.image;
+      if (!image || finishes[area]) continue;
+      finishes[area] = {id, image};
+      linked.push(id);
+      continue;
+    }
+    if(S.n===1) {
+      const key=homeSlot(id);
+      if(key) {
+        if(assigned.has(key)) continue;
+        S.pick[key]=[id];
+        assigned.add(key);
+      } else S.extra[id]=1;
+      linked.push(id);
+      continue;
+    }
+    const area = zones.find(z => zoneChoices[z].some(([, , models]) => models.includes(id)));
+    if (area) {
+      const [key] = zoneChoices[area].find(([, , models]) => models.includes(id));
+      if (!assigned.size) S.sel = area;
+      if (!assigned.has(key)) S.pick[key] = [];
+      if (S.pick[key].length >= PICKS) continue;
+      S.pick[key].push(id);
+      assigned.add(key);
+      S.show[area] ??= key;
+      if (area !== 'work' && S.pick[key].length > (S.q[area] ?? SIZES[S.n][area])) {
+        S.q[area] = S.pick[key].length;
+      }
+    } else {
+      // Never assign an unmodelled item the dimensions of another product.
+      S.extra[id] = 1;
+    }
+    linked.push(id);
+  }
+  if (preferred) S.sel = preferred;
+  return linked;
+}
+function showLinkedItems() {
+  if (!linkedItems.length) return;
+  const selected = (teamSize===1)===(S.n===1) ? linkedItems.map(id => rows.find(r => r.id === id && r.q > 0)).filter(Boolean) : [];
+  const panel = $('linkedItems');
+  panel.hidden = selected.length === 0;
+  if (panel.hidden) return;
+  const onPlan = selected.filter(r => !r.extra || r.shown).map(r => title(r.id));
+  const extras = selected.filter(r => r.extra && !r.shown);
+  if (extras.length) $('linkedExtras').href = '#budget-' + extras[0].id;
+  $('linkedPlan').textContent = onPlan.length ? (en ? 'On the plan · ' : 'Trên sơ đồ · ') + onPlan.join(', ') : '';
+  $('linkedExtras').textContent = extras.length ? (en ? 'Estimate only · ' : 'Chỉ trong dự toán · ') + extras.map(r => title(r.id)).join(', ') : '';
+  $('resetLink').href = '?team=' + S.n;
 }
 const zoneIcons = {
   work: 'M3 14h18M5 14v6m14-6v6M6 4h12v7H6zM12 11v3',
@@ -824,6 +1041,12 @@ const zoneIcons = {
 // Keep the controls mounted so a zone change preserves keyboard focus.
 $('tabs').innerHTML = Object.keys(Z).map(k => `<button type="button" data-z="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${zoneIcons[k]}"/></svg><span class="zoneName"></span><span class="zoneTotal" aria-hidden="true"></span></button>`).join('');
 function panel() {
+  $('homeSetup').hidden=$('homePlacement').hidden=S.n!==1;
+  if(S.n===1) {
+    $('deskMode').hidden=$('zoneCount').hidden=true;
+    homeSetup();
+    return;
+  }
   $('zoneSelect').value=S.sel;
   $('zoneSelect').parentElement.dataset.zone=S.sel;
   $('zoneIcon').setAttribute('d',zoneIcons[S.sel]);
@@ -842,17 +1065,7 @@ function panel() {
     button.classList.toggle('off', k !== 'work' && !S.on[k]);
   });
   callout();
-  const SEATS = ['niro', 'worldone', 'wichair', 'vox', 'khyn'];
-  const Q = {
-    work: () => choice(tr('Bàn làm việc'), 'desk', ['sls470bench', 'sls470', 'sls-470-pro']) + choice(tr('Ghế làm việc'), 'chair', SEATS),
-    meet: () => choice(tr('Bàn họp'), 'mtab', ['kissen', 'lux', 'meeting', 'graph-table']) + choice(tr('Ghế phòng họp'), 'mchair', SEATS),
-    train: () => choice(tr('Bàn đào tạo'), 'ttab', ['shirly', 'kissen-folding']) + choice(tr('Ghế đào tạo'), 'tchair', ['daeha-dm3-500', 'dress01', 'luno']),
-    focus: () => choice(tr('Kiểu chỗ ngồi'), 'pod', ['precinct-focus-workpod', 'precinct-focus-lounge']),
-    phone: () => choice(tr('Mẫu buồng gọi'), 'phone', ['spod3', 'framery-one-compact', 'framery-one-premium']),
-    lounge: () => choice(tr('Mẫu booth'), 'booth', ['precinct-meet-booth']),
-    pantry: () => choice(tr('Bàn pantry'), 'ptab', ['teddy-tables', 'kissen', 'noah800']) + choice(tr('Ghế pantry'), 'pchair', ['dress01', 'jac', 'luno'])
-  };
-  $('opts').innerHTML = Q[S.sel]();
+  $('opts').innerHTML = zoneChoices[S.sel].map(([key, label, ids]) => choice(tr(label), key, ids)).join('');
 }
 const stepper = title => { const q = LAY.q[S.sel]; return `<div class="og"><h3>${title}</h3><div class="qty"><button type="button" data-q="-1" aria-label="${en?'Decrease':'Bớt'}"${q < 1 ? ' disabled' : ''}>−</button><output>${q}</output><button type="button" data-q="1" aria-label="${en?'Increase':'Thêm'}"${q >= MAX[S.sel] ? ' disabled' : ''}>+</button></div></div>`; };
 let LAY = null;
@@ -973,7 +1186,7 @@ function stopTour() {
   svg.querySelectorAll('.tourFocus').forEach(el=>el.classList.remove('tourFocus'));
   tour = null;
   syncPeople();
-  if(button.id==='tourPlan')requestAnimationFrame(()=>{if(!tour)callout();});
+  if(button.id==='tourPlan')requestAnimationFrame(()=>{if(!tour && S.n!==1)callout();});
   animations.forEach(a=>a.cancel());
   button.textContent = tr('Mô phỏng');
   button.setAttribute('aria-pressed','false');
@@ -1155,7 +1368,7 @@ function animatePeople(now) {
   peopleFrame=requestAnimationFrame(animatePeople);
 }
 function syncPeople() {
-  const run=peoplePlaying && peopleVisible && !tour && !document.hidden && !document.querySelector('dialog[open]');
+  const run=S.n!==1 && peoplePlaying && peopleVisible && !tour && !document.hidden && !document.querySelector('dialog[open]');
   if(run && !peopleFrame)peopleFrame=requestAnimationFrame(animatePeople);
   if(!run && peopleFrame) {
     cancelAnimationFrame(peopleFrame);
@@ -1170,6 +1383,11 @@ function updatePeopleControl() {
   syncPeople();
 }
 function placePeople(l) {
+  if(l.home) {
+    people=[];
+    syncPeople();
+    return;
+  }
   const svg=$('svg').querySelector('svg');
   const layer=svg.cloneNode(false);
   layer.setAttribute('class','peopleLayer');
@@ -1374,8 +1592,8 @@ $('overview').addEventListener('close',stopTour);
 
 function quantityControl(r) {
   const label=esc(title(r.id)), id=esc(r.id);
-  const zones=Object.keys(KEY).filter(z=>S.pick[KEY[z]].includes(r.id));
-  const max=r.extra?9999:zones.length?r.q+zones.reduce((total,z)=>total+MAX[z]-LAY.q[z],0):(r.base??r.q)+300;
+  const zones=S.n===1?[]:Object.keys(KEY).filter(z=>S.pick[KEY[z]].includes(r.id));
+  const max=r.extra?9999:S.n===1?1:zones.length?r.q+zones.reduce((total,z)=>total+MAX[z]-LAY.q[z],0):(r.base??r.q)+300;
   return `<div class="qtyControl">
     <button type="button" data-step="-1" aria-label="${en?'Decrease':'Giảm'} ${label}" ${r.q<=0?'disabled':''}>−</button>
     <input class="q" type="number" min="0" max="${max}" inputmode="numeric" value="${r.q}" data-id="${id}" aria-label="${tr('Số lượng')} ${label}"/>
@@ -1384,10 +1602,12 @@ function quantityControl(r) {
 }
 let reference=null;
 function budgetView(t,none) {
-  const demo=Object.keys(SUGGEST).every(k=>S.pick[k].length===1 && S.pick[k][0]===SUGGEST[k][0])
+  const suggestions=S.n===1?HOME_SUGGEST:SUGGEST;
+  const demo=Object.keys(suggestions).every(k=>S.pick[k].length===1 && S.pick[k][0]===suggestions[k][0])
     && ![S.own,S.extra,S.q,finishes].some(o=>Object.keys(o).length);
   $('startBlank').hidden=!demo;
   $('budgetLabel').textContent=demo?(en?'Sample estimate':'Dự toán mẫu'):(en?'Estimated total':'Tổng tạm tính');
+  if(S.n===1) $('budgetLabel').textContent=tr('Góc làm việc tại nhà');
   $('barLabel').textContent=none?'':$('budgetLabel').textContent;
   $('budgetNote').textContent=none?(en?'Choose products or try our suggestions.':'Chọn sản phẩm hoặc dùng bộ gợi ý.') : NOTE;
   const total=$('liveBudget');
@@ -1405,7 +1625,7 @@ function budgetView(t,none) {
   delta.textContent='';
   if(reference){
     const diff=t-reference.total;
-    const origin=vnd(reference.total)+' · '+reference.n+(en?' people':' người');
+    const origin=vnd(reference.total)+' · '+(reference.n===1?tr('1 người'):reference.n+(en?' people':' người'));
     delta.textContent=origin+(t?'\n'+(diff===0?(en?'No change':'Không đổi'):(diff>0?(en?'Up ':'Tăng '):(en?'Down ':'Giảm '))+vnd(Math.abs(diff))):'');
     $('barLabel').textContent=t?delta.textContent.split('\n').pop():'';
   }
@@ -1419,8 +1639,8 @@ function showMeasurements(l) {
   const sizes=values=>[...new Set(values)].join(' / ');
   let room='',items='';
   if(S.sel==='work'){
-    room=(en?'Office ':'Văn phòng ')+dim(l.W,l.H);
-    items=(en?'Desk ':'Bàn ')+dim(DW,DD);
+    room=(l.home?(en?'Room ':'Phòng '):(en?'Office ':'Văn phòng '))+dim(l.W,l.H);
+    if(!l.home || l.seq.desk.length) items=(en?'Desk ':'Bàn ')+dim(DW,DD);
   }else if(S.sel==='phone'){
     room=l.phones+(en?' phone booths':' buồng gọi');
     items=sizes(l.seq.phone.map(id=>dim(PROD[id]?.w||1000,1000)));
@@ -1438,25 +1658,40 @@ function showMeasurements(l) {
       items=(en?'Table ≈ ':'Bàn ≈ ')+sizes(l.seq.ptab.map(id=>dim(PROD[id]?.w||1000,PROD[id]?.h||1000)));
     }
   }else room=Z[S.sel]+(en?' · Not included':' · Chưa bố trí');
-  $('scheme').textContent=names[l.style];
+  $('scheme').textContent=l.home?'':names[l.style];
   $('footprint').textContent=room;
   $('furnishing').textContent=items;
 }
+function productImage(id) {
+  if(id==='m2pro') return 'assets/arm-card-m2pro-black.png';
+  if(id==='m2pro') return 'assets/arm-card-m2pro-black.png';
+  return PROD[id]?A + thumb(id) + '.jpg':window.tfwPlannerImages[id];
+}
+function budgetThumbnail(id) {
+  const src=productImage(id);
+  return src && (src.startsWith('assets/') || (S.n===1 && homeSlot(id))) ? '<img src="' + esc(src) + '" alt="">' : '<i></i>';
+}
 const subtotal=items=>items.reduce((sum,r)=>sum+(r.p||0)*r.q,0);
+function budgetDescription(row) {
+  return esc(row.note || PROD[row.id]?.d || '');
+}
 function render(compareCost=false) {
   const before=compareCost===true?subtotal(rows):null;
+  document.body.classList.toggle('homeOffice', S.n===1);
+  document.querySelector('.homeIntro').hidden = S.n!==1;
+  document.querySelector('.officeIntro').hidden = S.n===1;
   const sizes = $('sizes');
   for (const [index, button] of [...sizes.children].entries()) {
     const selected = +button.dataset.n === S.n;
     button.setAttribute('aria-pressed', selected);
-    if (selected) sizes.style.setProperty('--stop', 100 * index / (sizes.childElementCount - 1) + '%');
+    if (selected) sizes.style.setProperty('--stop', 100 * Math.max(index-1,0) / (sizes.childElementCount - 2) + '%');
   }
   const l = LAY = draw();
   showMeasurements(l);
   $('shufflePlan').disabled=!variantMask(l);
   $('undoPlan').disabled=!previousLayouts.length;
   panel(); placePeople(l); floorPanel(l); rows = count(l).concat(floorRows(l));
-  $('list').innerHTML = rows.map(r => r.floor ? `<li><img src="${esc(r.floor)}" alt=""><b>${amount(r)}</b><div><b>${esc(title(r.id))}</b><span>${esc(r.note)}</span></div><span class="p">${tr('Liên hệ báo giá')}</span></li>` : `<li data-p="${r.id}">${PROD[r.id] ? `<img src="${A + thumb(r.id)}.jpg" alt="">` : '<i></i>'}${quantityControl(r)}<div><b>${esc(title(r.id))}</b><span>${r.note || PROD[r.id].d}${r.own ? tr('. Số lượng sửa tay') : ''}</span></div><span class="p">${r.p ? vnd(r.p * r.q) : tr('Liên hệ báo giá')}</span></li>`).join('');
+  $('list').innerHTML = rows.map(r => r.floor ? `<li><img src="${esc(r.floor)}" alt=""><b>${amount(r)}</b><div><b>${esc(title(r.id))}</b><span>${esc(r.note)}</span></div><span class="p">${tr('Liên hệ báo giá')}</span></li>` : `<li id="budget-${r.id}" data-p="${r.id}">${budgetThumbnail(r.id)}${quantityControl(r)}<div><b>${esc(title(r.id))}</b><span>${budgetDescription(r)}${r.own ? tr('. Số lượng sửa tay') : ''}</span></div><span class="p">${r.p ? vnd(r.p * r.q) : tr('Liên hệ báo giá')}</span></li>`).join('');
   const t = subtotal(rows), c = rows.filter(r => !r.p && r.q).length;
   const feedback=$('costChange');
   feedback.textContent='';
@@ -1464,18 +1699,23 @@ function render(compareCost=false) {
     feedback.textContent=(en?'Estimate ':'Dự toán ')+(t>before?'+':'−')+vnd(Math.abs(t-before));
     play(feedback,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],240);
   }
-  const none = !Object.values(S.pick).some(a => a.length) && !rows.length, left = Object.keys(LEFT).filter(k => !S.pick[k].length && (LEFT[k][1] === 'work' || S.on[LEFT[k][1]])).map(k => LEFT[k][0]);
+  const none = !rows.some(r=>r.q>0), left = Object.keys(LEFT).filter(k => !S.pick[k].length && (LEFT[k][1] === 'work' || S.on[LEFT[k][1]])).map(k => LEFT[k][0]);
   document.body.classList.toggle('none', none); each('.go', b => { b.disabled = !rows.some(r => r.q > 0); });
   $('left').textContent = none ? tr('Chưa chọn sản phẩm nào. Bấm các ô dấu cộng để chọn.') : left.length ? tr('Chưa chọn: ') + left.join(', ') + '.' : '';
-  $('suggest').hidden = !left.length; $('suggest').textContent = none ? tr('Dùng bộ gợi ý của thefirstworkshop') : tr('Điền phần còn lại theo gợi ý');
+  $('suggest').hidden = !left.length; $('suggest').textContent = S.n===1?(en?'Use suggested furniture':'Dùng bàn ghế gợi ý'):none ? tr('Dùng bộ gợi ý của thefirstworkshop') : tr('Điền phần còn lại theo gợi ý');
   TOT = none ? tr('Chưa chọn sản phẩm') : !t && c ? tr('Liên hệ báo giá') : vnd(t); NOTE = none ? '' : !t && c ? tr('Giá sẽ được xác nhận theo lựa chọn.') : tr('Đã gồm 10% VAT, chưa gồm vận chuyển') + (c && !none ? (en ? ` and ${c} separately quoted item${c===1?'':'s'}` : ` và ${c} mẫu báo giá riêng`) : '');
   each('.tot', e => { e.textContent = TOT; }); each('.note', e => { e.textContent = NOTE; });
   budgetView(t,none);
+  showLinkedItems();
 }
 let TOT = '', NOTE = '';
 const LEFT = {desk: ['bàn làm việc', 'work'], chair: ['ghế làm việc', 'work'], mtab: ['bàn họp', 'meet'], mchair: ['ghế phòng họp', 'meet'], ttab: ['bàn training', 'train'], tchair: ['ghế training', 'train'], pod: ['chỗ tập trung', 'focus'], phone: ['phonebooth', 'phone'], booth: ['booth trao đổi', 'lounge'], ptab: ['bàn pantry', 'pantry'], pchair: ['ghế pantry', 'pantry']};
 $('sizes').onclick = e => { const b = e.target.closest('[data-n]'); if (b && S.n !== +b.dataset.n) {
-    clearLayoutHistory(); S.variant=0; S.n = +b.dataset.n; S.q = {}; S.own = {}; S.split = {}; render();
+    clearLayoutHistory();
+    const n=+b.dataset.n;
+    if(n===1 || S.n===1) switchWorkspace(n);
+    else { S.variant=0; S.n=n; S.q={}; S.own={}; S.split={}; }
+    render();
     if (!calm) {
       buildScene($('svg').querySelector('svg'));
       $('svg').querySelector('svg').animate([{opacity:.45,transform:'scale(.97)'}, {opacity:1,transform:'scale(1)'}], {duration:320,easing:'ease-out'});
@@ -1484,6 +1724,12 @@ $('sizes').onclick = e => { const b = e.target.closest('[data-n]'); if (b && S.n
   } };
 const pick = e => {
   const key = e.target===$('zoneSelect') ? e.target.value : e.target.closest('[data-z]')?.dataset.z;
+  if(S.n===1) {
+    const id=e.target.closest('.item')?.dataset.p;
+    if (id && homeSlot(id)) openPicker(homeSlot(id));
+    else if (id && Object.hasOwn(HOME_EXTRAS,id)) $('homeExtras').querySelector('[data-extra="'+id+'"]')?.focus();
+    return;
+  }
   if (!key || !Z[key]) return;
   S.sel = key;
   render();
@@ -1520,15 +1766,35 @@ $('zoneCount').onclick = e => {
   const next = controls.querySelector(`[data-q="${q.dataset.q}"]:not(:disabled)`) || controls.querySelector('[data-q]:not(:disabled)');
   next?.focus({preventScroll:true});
 };
-$('opts').onclick = e => {
-  const add = e.target.closest('[data-add]'); if (add) { openPicker(add.dataset.add); return; }
-  const rm = e.target.closest('[data-rm]'); if (rm) { toggle(rm.dataset.key, rm.dataset.rm); render(); const back = $('opts').querySelector(`[data-add="${rm.dataset.key}"]`); if (back) back.focus(); return; }
+$('homePlacement').onclick=e=>{
+  const btn=e.target.closest('[data-position]');
+  if(!btn || Number(btn.dataset.position)===S.variant) return;
+  rememberLayout();
+  showLayout({variant:Number(btn.dataset.position)});
 };
-$('pgrid').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; toggle(OPEN, b.dataset.id); render(); picker(); $('pgrid').querySelector(`[data-id="${b.dataset.id}"]`).focus(); };
+$('homeExtras').onclick=e=>{
+  const id=e.target.closest('[data-extra]')?.dataset.extra;
+  if(!id || !Object.hasOwn(HOME_EXTRAS,id)) return;
+  if(S.extra[id]) delete S.extra[id]; else S.extra[id]=1;
+  render(true);
+  $('homeExtras').querySelector('[data-extra="'+id+'"]').focus({preventScroll:true});
+};
+const activeOptions=()=>$(S.n===1?'homeFurniture':'opts');
+$('homeFurniture').onclick=$('opts').onclick = e => {
+  const add = e.target.closest('[data-add]'); if (add) { openPicker(add.dataset.add); return; }
+  const rm = e.target.closest('[data-rm]'); if (rm) { toggle(rm.dataset.key, rm.dataset.rm); render(); const back = activeOptions().querySelector(`[data-add="${rm.dataset.key}"]`); if (back) back.focus(); return; }
+};
+$('pgrid').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return;
+  if(S.n===1) {
+    if(!S.pick[OPEN].includes(b.dataset.id)) {toggle(OPEN,b.dataset.id); render(true);}
+    $('pdlg').close();
+    return;
+  }
+  toggle(OPEN, b.dataset.id); render(); picker(); $('pgrid').querySelector(`[data-id="${b.dataset.id}"]`).focus(); };
 $('pdone').onclick = () => $('pdlg').close();
 $('pdlg').onclick = e => { if (e.target === $('pdlg')) $('pdlg').close(); };
-$('pdlg').onclose = () => { const key = OPEN; OPEN = null; const back = $('opts').querySelector(`[data-add="${key}"]`) || $('opts').querySelector('button'); if (back) back.focus(); };
-$('suggest').onclick = () => { Object.keys(SUGGEST).forEach(k => { if (!S.pick[k].length) S.pick[k] = [...SUGGEST[k]]; }); render(); buildScene($('svg').querySelector('svg')); };
+$('pdlg').onclose = () => { const key = OPEN; OPEN = null; const back = activeOptions().querySelector(`[data-add="${key}"]`) || activeOptions().querySelector('button'); if (back) back.focus(); };
+$('suggest').onclick = () => { for(const [key,ids] of Object.entries(S.n===1?HOME_SUGGEST:SUGGEST)) if(!S.pick[key].length) S.pick[key]=[...ids]; render(); buildScene($('svg').querySelector('svg')); };
 $('startBlank').onclick=()=>{
   clearLayoutHistory();
   for(const key of Object.keys(S.pick)) S.pick[key]=[];
@@ -1576,6 +1842,7 @@ $('list').onchange = e => {
   const base=row.base??row.q;
   const v=Math.max(0,Math.min(row.extra?9999:base+300,Math.round(+e.target.value)||0));
   if(row.extra){ if(v) S.extra[id]=v; else delete S.extra[id]; }
+  else if(S.n===1){ if(v===0) toggle(homeSlot(id),id); }
   else if(!changeZoneCount(id,v-row.q)){
     if(v===base) delete S.own[id]; else S.own[id]=v-base;
   }
@@ -1589,13 +1856,21 @@ $('add').onsubmit = e => {
   if (carpets[hit]) { $('floorPicker').open = true; applyCarpet(hit); collection.focus(); return; }
   const row = rows.find(r => r.id === hit && !r.extra);
   if (row) { $('addMsg').textContent = en ? `${title(hit)} is already listed. Change the quantity above.` : `${title(hit)} đã có trong danh sách, hãy sửa số lượng ở trên.`; return; }
+  if(S.n===1 && homeSlot(hit)) {
+    toggle(homeSlot(hit),hit);
+    $('more').value='';
+    $('addMsg').textContent=en?'Updated your workstation.':'Đã cập nhật góc làm việc.';
+    render(true);
+    return;
+  }
   S.extra[hit] = (S.extra[hit] || 0) + 1; $('more').value = ''; $('addMsg').textContent = en ? `Added ${title(hit)}.` : `Đã thêm ${title(hit)}.`; render();
 };
-const quoteText = () => { const c = $('qcus').value.trim(), by = $('qby').value.trim(), tel = $('qtel').value.trim(); return [en ? `COST ESTIMATE · Office for ${S.n} people` : `BÁO GIÁ TẠM TÍNH · Văn phòng ${S.n} người`, $('qdate').textContent, ...(c ? [tr('Khách hàng: ') + c] : []), ...(tel ? [tr('Liên hệ: ') + tel] : []), ...(by ? [tr('Người tư vấn: ') + by] : []), '', ...rows.filter(r => r.q).map(r => `- ${amount(r)} × ${title(r.id)}${r.note && !r.extra ? ' (' + r.note + ')' : ''}: ${r.p ? vnd(r.p * r.q) : tr('liên hệ')}`), '', `${en?'Estimated total':'Tổng tạm tính'}: ${TOT} (${NOTE.toLowerCase().replace('vat', 'VAT')})`].join('\n'); };
-const setMail = () => { $('mail').href = `mailto:hi@tfw.space?subject=${encodeURIComponent(en ? `Office estimate for ${S.n} people` : `Báo giá tạm tính văn phòng ${S.n} người`)}&body=${encodeURIComponent(quoteText())}`; };
+const planName=()=>S.n===1?tr('Góc làm việc tại nhà'):(en?`Office for ${S.n} people`:`Văn phòng ${S.n} người`);
+const quoteText = () => { const c = $('qcus').value.trim(), by = $('qby').value.trim(), tel = $('qtel').value.trim(); return [(en?'COST ESTIMATE · ':'BÁO GIÁ TẠM TÍNH · ')+planName(), $('qdate').textContent, ...(c ? [tr('Khách hàng: ') + c] : []), ...(tel ? [tr('Liên hệ: ') + tel] : []), ...(by ? [tr('Người tư vấn: ') + by] : []), '', ...rows.filter(r => r.q).map(r => `- ${amount(r)} × ${title(r.id)}${r.note && !r.extra ? ' (' + r.note + ')' : ''}: ${r.p ? vnd(r.p * r.q) : tr('liên hệ')}`), '', `${en?'Estimated total':'Tổng tạm tính'}: ${TOT} (${NOTE.toLowerCase().replace('vat', 'VAT')})`].join('\n'); };
+const setMail = () => { $('mail').href = `mailto:hi@tfw.space?subject=${encodeURIComponent(tr('Báo giá tạm tính')+' · '+planName())}&body=${encodeURIComponent(quoteText())}`; };
 const openQuote = () => {
   stopTour();
-  $('qdate').textContent = en ? `Office for ${S.n} people · ${new Date().toLocaleDateString(locale(),{dateStyle:'medium'})}` : `Văn phòng ${S.n} người, ngày ${new Date().toLocaleDateString('vi-VN')}`;
+  $('qdate').textContent = planName()+' · '+new Date().toLocaleDateString(locale(),{dateStyle:'medium'});
   const svg = photoMap('quote'); $('qplan').replaceChildren(svg);
   const total = rows.reduce((a, r) => a + (r.p || 0) * r.q, 0), net = Math.round(total / 1.1);
   $('qrows').innerHTML = rows.filter(r => r.q).map(r => `<tr><td><b>${esc(title(r.id))}</b>${r.note && !r.extra ? `<span>${esc(r.note)}</span>` : PROD[r.id] ? `<span>${PROD[r.id].d}</span>` : ''}</td><td>${amount(r)}</td><td>${r.p ? vnd(r.p) : tr('Liên hệ')}</td><td>${r.p ? vnd(r.p * r.q) : tr('Liên hệ')}</td></tr>`).join('');
@@ -1616,7 +1891,7 @@ function photoMap(prefix) {
   const {W,H,zones} = LAY, groups = new Map();
   for (const node of map.querySelectorAll('.item[data-p]')) {
     const id = node.dataset.p, k = node.closest('[data-z]').dataset.z;
-    const row = rows.find(r=>r.id===id && !r.extra && !r.floor && r.q);
+    const row = rows.find(r=>r.id===id && (!r.extra || r.shown) && !r.floor && r.q);
     if (!row) continue;
     const key = k + ':' + id, z = zones.find(a=>a.k===k && a.y===Number(node.closest('[data-z]').dataset.offset));
     const [x,y] = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
@@ -1639,7 +1914,7 @@ function photoMap(prefix) {
         ${connector('M'+cx+' '+(cy+(upper?r:-r))+' C'+cx+' '+(upper?m:-m+H)+' '+p.x+' '+(upper?m:H-m)+' '+p.x+' '+p.y,p.x,p.y,m*.57)}
         <g transform="translate(${cx-r} ${cy-r}) scale(${size/100})">
         <g class="badge"><rect width="100" height="100" rx="5" fill="white" stroke="#dce2da"/>
-        <image href="${A+thumb(p.id)}.jpg" x="4" y="4" width="92" height="92"/>
+        <image href="${esc(productImage(p.id))}" x="4" y="4" width="92" height="92"/>
         ${p.own?'':`<rect x="52" y="76" width="48" height="24" rx="4" fill="#f2f4ef"/><text x="76" y="94" font-size="17" font-weight="600" fill="#173e27" text-anchor="middle">×${p.n}</text>`}
         </g></g></g>`);
     });
@@ -1656,11 +1931,11 @@ function openOverview() {
   zoom.textContent = tr('Phóng to sơ đồ');
   zoom.onclick = () => { zoom.textContent = $('overviewMap').classList.toggle('zoom') ? tr('Thu nhỏ') : tr('Phóng to sơ đồ'); };
   $('overviewMap').append(zoom);
-  $('overviewInfo').textContent = S.n + tr(' người · ') + $('size').textContent;
+  $('overviewInfo').textContent = (S.n===1?tr('Góc làm việc tại nhà')+' · ':S.n + tr(' người · ')) + $('size').textContent;
   $('overviewCount').textContent = tr('Sản phẩm đã chọn (') + selected.length + ')';
   $('overviewItems').replaceChildren(...selected.map(r => {
     const li = document.createElement('li');
-    const src = r.floor || (PROD[r.id] ? A + thumb(r.id) + '.jpg' : window.tfwPlannerImages[r.id]);
+    const src = r.floor || productImage(r.id);
     const info = r.note || PROD[r.id]?.d || '';
     li.innerHTML = '<img alt=""><div><b>' + esc(title(r.id)) + '</b><small>' + esc(info) +
       (r.own ? tr(' · Số lượng sửa tay') : '') + '</small><span>' +
@@ -1801,16 +2076,24 @@ function applyPlanLanguage(){
 }
 for(const p of Object.values(PROD)) bindText(p,'d');
 for(const id of Object.keys(Z)) bindText(Z,id);
-for(const id of Object.keys(NAMES)) bindText(NAMES,id);
+for(const id of Object.keys(NAMES)) {
+  bindText(NAMES,id);
+  if(NAMES[id].endsWith(' — With headrest')){
+    const original=NAMES[id];
+    bindings.push(()=>{NAMES[id]=en?original:original.replace(' — With headrest',' · Có tựa đầu');});
+  }
+}
 for(const item of Object.values(LEFT)) bindText(item,0);
 $('planLang').onclick=()=>{
   en=!en;
   try {localStorage.setItem('tfw-language',en?'en':'vi');} catch {}
   applyPlanLanguage();
 };
-const teamSize=Number(new URLSearchParams(location.search).get('team'));
+const params=new URLSearchParams(location.search);
+const teamSize=Number(params.get('team'));
 if(Object.hasOwn(SIZES,teamSize)) S.n=teamSize;
-for(const [key,ids] of Object.entries(SUGGEST)) S.pick[key]=[...ids];
+for(const [key,ids] of Object.entries(S.n===1?HOME_SUGGEST:SUGGEST)) S.pick[key]=[...ids];
+const linkedItems=loadProductLink(params);
 applyPlanLanguage();
 buildScene($('svg').querySelector('svg'));
 })();

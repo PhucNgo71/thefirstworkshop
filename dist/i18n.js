@@ -197,6 +197,15 @@ const english = {
   ,'Ánh sáng điều chỉnh':'Adjustable lighting','Cường độ chiếu sáng có thể tăng giảm để phù hợp với từng tác vụ.':'Adjust the light intensity to suit each task.'
 };
 
+Object.assign(english,{
+  'Khác':'Other', 'AFRDI, BIFMA và GREENGUARD Gold':'AFRDI, BIFMA and GREENGUARD Gold',
+  'HEPA, USB-C 65 W và CAT6':'HEPA, 65 W USB-C and CAT6',
+  'Dự toán góc làm việc tại nhà':'Plan your home office',
+  'Giải pháp theo không gian':'Explore spaces',
+  'Cấu hình bàn':'Configure a desk', 'Chọn tay đỡ màn hình':'Find a monitor arm',
+  'Xem mẫu bàn':'View desk', 'Thử trong Let’s plan ↗':'Try in Let’s plan ↗',
+  'Thêm vào Let’s plan':'Add to Let’s plan', '← Trở lại giải pháp':'← Back to solutions'
+});
 const originalText = new WeakMap();
 english['Màu tiêu chuẩn']='Standard colour';
 english['Lưng: lưới Waffle, khung nhựa linh hoạt\nMặt ngồi: vải Friday\nĐiều chỉnh: chiều cao và độ nghiêng\nĐộ nghiêng: sau 12° / trước 5°\nTrụ nâng: KGS Class 4\nChân: nylon 350 mm; bánh xe 60 mm\nCao mặt ngồi: 445–540 mm (ghế) / 635–820 mm (ghế cao)\nMàu: 8 phối màu tiêu chuẩn; xác nhận mẫu khi tư vấn']='Back: Waffle mesh with a flexible plastic frame\nSeat: Friday fabric\nAdjustment: seat height and tilt\nTilt: 12° backward / 5° forward\nGas lift: KGS Class 4\nBase: 350 mm nylon; 60 mm castors\nSeat height: 445–540 mm (chair) / 635–820 mm (stool)\nColours: 8 standard schemes; confirm with a material sample';
@@ -230,19 +239,19 @@ function applyLanguage(){
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let node;
   while((node=walker.nextNode())){
-    if(node.parentElement?.closest('#langToggle,#monitor-arm-configurator,script,style,noscript'))continue;
+    if(node.parentElement?.closest('#langToggle,#monitor-arm-configurator,[data-localized],script,style,noscript'))continue;
     if(!originalText.has(node))originalText.set(node,node.nodeValue);
     const source=originalText.get(node);
     node.nodeValue=currentLanguage==='en'?translatedText(source):source;
   }
   document.querySelectorAll('[placeholder],[aria-label]').forEach(element=>{
-    if(element.id==='langToggle')return;
+    if(element.id==='langToggle'||element.closest?.('[data-localized]'))return;
     if(!originalAttributes.has(element))originalAttributes.set(element,{placeholder:element.getAttribute('placeholder'),ariaLabel:element.getAttribute('aria-label')});
     const source=originalAttributes.get(element);
     if(source.placeholder!==null)element.setAttribute('placeholder',currentLanguage==='en'?({
       'Bàn, ghế, phụ kiện...':'Desks, chairs, accessories...','Nguyễn Minh Anh':'Alex Nguyen','0909 000 000':'0909 000 000','ban@email.com':'you@email.com','Số nhà, đường, phường, quận':'Street, ward, district'
     }[source.placeholder]||source.placeholder):source.placeholder);
-    if(source.ariaLabel!==null){let translated=({'Điều hướng chính':'Main navigation','Danh mục sản phẩm':'Product categories','Lọc sản phẩm':'Filter products','Màu hoàn thiện':'Available finishes','Đóng giỏ hàng':'Close cart','Đóng đặt hàng':'Close order request','Đóng tìm kiếm':'Close search','Liên hệ tư vấn':'Request a consultation'}[source.ariaLabel]||source.ariaLabel);translated=translated.replace(/^Thêm (.+) vào giỏ$/,'Add $1 to cart').replace(/^Xem chi tiết (.+)$/,'View $1 details').replace(/^Xem (.+)$/,'View $1').replace(/^Giảm (.+)$/,'Decrease $1').replace(/^Tăng (.+)$/,'Increase $1');element.setAttribute('aria-label',currentLanguage==='en'?translated:source.ariaLabel)}
+    if(source.ariaLabel!==null){let translated=({'Điều hướng chính':'Main navigation','Công cụ chọn cấu hình':'Configuration tools','Chọn không gian':'Choose a space','Danh mục sản phẩm':'Product categories','Lọc sản phẩm':'Filter products','Màu hoàn thiện':'Available finishes','Đóng giỏ hàng':'Close cart','Đóng đặt hàng':'Close order request','Đóng tìm kiếm':'Close search','Liên hệ tư vấn':'Request a consultation'}[source.ariaLabel]||source.ariaLabel);translated=translated.replace(/^Thêm (.+) vào giỏ$/,'Add $1 to cart').replace(/^Xem chi tiết (.+)$/,'View $1 details').replace(/^Xem (.+)$/,'View $1').replace(/^Giảm (.+)$/,'Decrease $1').replace(/^Tăng (.+)$/,'Increase $1');element.setAttribute('aria-label',currentLanguage==='en'?translated:source.ariaLabel)}
   });
   const toggle=document.getElementById('langToggle');
   if(toggle){toggle.textContent=currentLanguage==='vi'?'EN':'VI';toggle.setAttribute('aria-label',currentLanguage==='vi'?'Switch to English':'Chuyển sang tiếng Việt')}
