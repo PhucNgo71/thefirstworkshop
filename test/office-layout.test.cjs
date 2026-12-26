@@ -10,7 +10,9 @@ test('Office layout uses catalog prices and existing images',()=>{
  for(const [id,price] of Object.entries(ctx.window.tfwPlannerPrices))assert.equal(price,catalog[id].price,id);
  const ids=[...js.matchAll(/^  '?([\w-]+)'?: \{n: /gm)].map(m=>m[1]);
  assert.equal(ids.length,26);
- const niro=ctx2().niro;for(const [,k] of js.matchAll(/niro\('(d\d\d)'/g)){assert.ok(fs.existsSync(`dist/assets/layout/niro-${k}.jpg`),k);assert.ok(niro.colourSchemes.some(s=>s.code===k.toUpperCase()),k);}
+ const art=vm.runInNewContext(js.slice(js.indexOf('const chairArt ='),js.indexOf('const SIZES ='))+';chairArt');
+ assert.ok(ctx2().niro.colourSchemes.some(s=>'niro-'+s.code.toLowerCase()===art.niro.t));
+ for(const [id,item] of Object.entries(art))assert.ok(fs.existsSync('dist/assets/layout/'+item.t+'.jpg'),id);
  for(const id of ids)assert.ok(catalog[id],id);
  for(const [,name] of js.matchAll(/(?:t: |ph: \[|[?:,] \[)'([\w-]+)'(?! \+)/g))if(name.includes('-')&&!catalog[name])assert.ok(fs.existsSync(`dist/assets/layout/${name}.jpg`),name);
 });
@@ -75,6 +77,198 @@ test('Shuffle preserves capacity and area with extra desks and individual chairs
      assert.equal(l.W*l.H,base.W*base.H);
      assert.deepEqual(l.seq,base.seq);
      assert.equal(l.zones.filter(z=>z.k==='meet').reduce((sum,z)=>sum+z.count,0),l.q.meet);
+   }
+ }
+});
+
+test('Plan selects products and carpet collections without finish controls',()=>{
+ const html=fs.readFileSync('dist/plan.html','utf8');
+ assert.doesNotMatch(js+html,/data-chair=|data-top|colourClick|floorDesign|id="samples"/);
+ const ctx={window:{}};
+ vm.runInNewContext(fs.readFileSync('dist/carpet-colours.js','utf8'),ctx);
+ for(const [id,designs] of Object.entries(ctx.window.carpetColours))assert.ok(fs.existsSync('dist/'+designs[0].colors[0].image),id);
+});
+
+test('Planner header covers every layout size and zone and loads the desk illustration',()=>{
+ const html=fs.readFileSync('dist/plan.html','utf8');
+ const data=js.slice(js.indexOf('const Z ='),js.indexOf('const MAX ='))+
+   js.slice(js.indexOf('const zoneIcons ='),js.indexOf("$('tabs').innerHTML"));
+ const {Z,SIZES,zoneIcons}=vm.runInNewContext(data+';({Z,SIZES,zoneIcons})');
+ assert.deepEqual([...html.matchAll(/data-n="(\d+)"/g)].map(m=>m[1]),Object.keys(SIZES));
+ assert.deepEqual(Object.keys(zoneIcons),Object.keys(Z));
+ const sketch=html.match(/class="deskSketch" src="([^"]+)"/)[1];
+ assert.ok(fs.existsSync('dist/'+sketch));
+});
+
+test('Pinned estimate keeps its original team and compares against the current budget',()=>{
+ const elements={};
+ const $=id=>elements[id]??={setAttribute(k,v){this[k]=String(v);}};
+ const ctx={$,S:{n:50,q:{},own:{},extra:{}},SUGGEST:{},finishes:{},calm:true,
+   en:true,vnd:n=>n.toLocaleString('en-GB')+' ₫',NOTE:'',TOT:'2,319,240,000 ₫'};
+ const refresh=vm.runInNewContext(js.slice(js.indexOf('let reference=null;'),js.indexOf('function render()'))+';budgetView',ctx);
+ refresh(2319240000,false);
+ assert.equal($('perSeat').textContent,'46,384,800 ₫');
+ $('pinBudget').onclick();
+ assert.equal($('pinBudget')['aria-pressed'],'true');
+ ctx.S.n=300;
+ ctx.TOT='11,914,320,000 ₫';
+ refresh(11914320000,false);
+ assert.equal($('perSeat').textContent,'39,714,400 ₫');
+ assert.equal($('budgetDelta').textContent,'2,319,240,000 ₫ · 50 people\nUp 9,595,080,000 ₫');
+ ctx.en=false;
+ refresh(11914320000,false);
+ assert.equal($('pinLabel').textContent,'Bỏ ghim');
+ $('pinBudget').onclick();
+ assert.equal($('budgetDelta').textContent,'');
+ ctx.TOT='Chưa chọn sản phẩm';
+ refresh(0,true);
+ assert.equal($('pinBudget').disabled,true);
+ assert.equal($('perSeat').textContent,'—');
+});
+
+function planningGeometry() {
+ const code=[
+   ['const PROD =','const vnd ='],
+   ['const DW =','const sqm ='],
+   ['function floorLayer(','const zoneKey ='],
+   ['function glassRoom(','// Mỗi nhóm bắt đầu trống']
+ ].map(([start,end])=>js.slice(js.indexOf(start),js.indexOf(end))).join('\n');
+ const controls={};
+ const $=id=>controls[id]??={style:{},clientWidth:1200,clientHeight:680,setAttribute(){},querySelectorAll(){return [];}};
+ const P=Object.fromEntries(Object.entries(catalog).map(([id,p])=>[id,p.price]));
+ const api=vm.runInNewContext(code+';({S,SUGGEST,MAX,draw,stations,circulation,peopleRoutes,boothPoints,count,floorAreas,doorX,chairSize,AISLE,DW,DD,GAP,SIDE})',
+   {P,$,window:{},en:true,innerWidth:1440,locale:()=>'en-GB',tr:t=>t,m1:n=>n/1000,stopTour(){}});
+ api.S.pick={...api.SUGGEST};
+ return {...api,svg:()=>$('svg').innerHTML};
+}
+
+// Strict intersections allow two objects to share an edge, but no interior area.
+const overlaps=(a,b)=>a.x<b.x+b.w-.01 && b.x<a.x+a.w-.01 && a.y<b.y+b.h-.01 && b.y<a.y+a.h-.01;
+function verifySpace(l,api,context){
+ const {DW,DD,GAP,SIDE,AISLE}=api;
+ const desks=api.stations(l).map(({x,y})=>({x:x-DW/2,y:y-DD-SIDE,w:DW,h:2*(DD+SIDE)+GAP}));
+ const booths=api.boothPoints(l,l.side,l.shift).map(({x,y})=>({x:x-500,y:y-610,w:1000,h:1220}));
+ assert.equal(desks.length,l.pairs,context);
+ assert.equal(booths.length,l.q.phone,context);
+ const boxes=[...l.zones,...booths,...desks];
+ for(const [i,a] of boxes.entries()){
+   assert.ok(a.x>=0 && a.y>=0 && a.x+a.w<=l.W+.01 && a.y+a.h<=l.H+.01,context);
+   for(let j=0;j<i;j++)if(overlaps(a,boxes[j]))assert.fail(context+' overlap '+JSON.stringify([a,boxes[j]]));
+ }
+ for(const [i,a] of desks.entries())for(let j=0;j<i;j++){
+   const b=desks[j];
+   if(Math.abs(a.x-b.x)<DW) assert.ok(Math.abs(a.y-b.y)>=a.h+AISLE-.01,context);
+ }
+ const areas=api.floorAreas(l);
+ assert.ok(Math.abs([...areas.values()].reduce((a,b)=>a+b)-l.W*l.H)<.01,context);
+ assert.ok(areas.get('work')>=desks.length*DW*(2*(DD+SIDE)+GAP),context);
+}
+
+// Read the symbols actually drawn, including the translation of perimeter rooms.
+function renderedItems(api) {
+ const items=[];
+ const sizes={'precinct-focus-workpod':[920,840],'precinct-meet-booth':[2170,1435]};
+ for(const chunk of api.svg().split('<g data-offset="').slice(1)){
+   const offset=parseFloat(chunk);
+   for(const [,id,x,y,angle,rw,rh] of chunk.matchAll(/<g class="item" data-p="([^"]+)" transform="translate\(([\d.]+) ([\d.]+)\) rotate\((-?\d+)\)"><g class="model">(?:<rect [^>]*?width="([\d.]+)" height="([\d.]+)")?/g)){
+     let [w,h]=rw?[+rw,+rh]:sizes[id]||api.chairSize(id);
+     if(+angle%180)[w,h]=[h,w];
+     items.push({id,x:+x-w/2,y:offset+(+y)-h/2,w,h});
+   }
+ }
+ return items;
+}
+// Sweep a 540 mm wide visitor along each segment, including both endpoints.
+const visitorRadius=270;
+function tooClose(a,b,clearance){
+ const dx=Math.max(0,a.x-b.x-b.w,b.x-a.x-a.w);
+ const dy=Math.max(0,a.y-b.y-b.h,b.y-a.y-a.h);
+ return dx*dx+dy*dy<clearance*clearance;
+}
+function verifyPath(points,l,api,items,context){
+ const segments=[];
+ for(let i=1;i<points.length;i++){
+   const [x,y]=points[i-1], [xx,yy]=points[i];
+   assert.ok(x===xx||y===yy,context+' diagonal');
+   const segment={x:Math.min(x,xx),y:Math.min(y,yy),w:Math.abs(xx-x),h:Math.abs(yy-y)};
+   const hit=items.find(it=>tooClose(segment,it,visitorRadius));
+   if(hit)assert.fail(context+' blocked '+JSON.stringify([segment,hit]));
+   for(const room of l.zones.filter(z=>z.k==='meet'||z.k==='train')){
+     if(!overlaps(room,segment))continue;
+     assert.ok(!room.island && x===xx && segment.y+segment.h>room.y+room.h,context);
+     assert.equal(x,api.doorX(room.x,room.w/(room.count||1)),context+' missed door');
+   }
+   segments.push(segment);
+ }
+ return segments;
+}
+function verifyPeople(l,api,items,count,context){
+ const paths=api.peopleRoutes(l,count), occupied=[];
+ assert.ok(paths.length,context+' missing walkers');
+ for(const [index,{points}] of paths.entries()){
+   const label=context+' walker '+index;
+   assert.ok(points.length>=2 && points.some(([x,y])=>x!==points[0][0]||y!==points[0][1]),label+' stationary');
+   for(const [x,y] of points)assert.ok(x>=visitorRadius && x<=l.W-visitorRadius && y>=visitorRadius && y<=l.H-visitorRadius,label+' outside plan');
+   // Each person reverses on the same path. Check every pair regardless of timing.
+   const segments=verifyPath(points,l,api,items,label);
+   for(const s of segments){
+     const other=occupied.find(t=>tooClose(s,t,2*visitorRadius));
+     if(other)assert.fail(label+' crossing paths '+JSON.stringify([s,other]));
+   }
+   occupied.push(...segments);
+ }
+}
+function verifyTour(l,api,context){
+ const items=renderedItems(api).sort((a,b)=>a.x-b.x);
+ for(const [i,it] of items.entries()){
+   assert.ok(it.x>=0 && it.y>=0 && it.x+it.w<=l.W && it.y+it.h<=l.H,context+' '+it.id);
+   for(let j=i+1;j<items.length && items[j].x<it.x+it.w;j++){
+     if(overlaps(it,items[j]))assert.fail(context+' furniture collision '+JSON.stringify([it,items[j]]));
+   }
+ }
+ for(const row of api.count(l)){
+   const units=items.filter(it=>it.id===row.id).length;
+   assert.equal(units,row.q*(row.id==='sls470bench'?2:1),context+' '+row.id);
+   assert.equal(row.p,catalog[row.id].price||null,context+' '+row.id);
+ }
+ const {stops,route,north}=api.circulation(l);
+ const expected=['work',...Object.keys(l.q).filter(k=>l.q[k])];
+ assert.deepEqual(Array.from(stops,s=>s.key).sort(),expected.sort(),context);
+ let previous;
+ for(const stop of stops){
+   const points=route(previous,stop);
+   if(!previous)assert.deepEqual([...points[0]],[0,north],context);
+   else assert.deepEqual(route(stop,previous),points.slice().reverse(),context);
+   verifyPath(points,l,api,items,context+' route '+stop.key);
+   previous=stop;
+ }
+ for(const count of [3,4,5,6])verifyPeople(l,api,items,count,context+' walkers='+count);
+}
+test('A standard 50-person layout has three to six ambient walkers',()=>{
+ const api=planningGeometry();
+ api.S.n=50;
+ const paths=api.peopleRoutes(api.draw(),4);
+ assert.ok(paths.length>=3 && paths.length<=6,'walker count '+paths.length);
+});
+test('Layout fits all seated workstations, keeps tours and walkers clear and draws quoted items across sizes and shuffles',()=>{
+ const api=planningGeometry(), {S,MAX}=api;
+ const none=Object.fromEntries(Object.keys(MAX).map(k=>[k,0]));
+ const cases=[30,50,100,200,300].map(n=>({n,q:{},own:{}}));
+ cases.push({n:30,q:none,own:{}},{n:30,q:{...none,phone:7},own:{}},
+   {n:50,q:MAX,own:{sls470bench:2,niro:3}},{n:300,q:MAX,own:{}});
+ for(const config of cases)for(const clustered of [true,false])for(const [leftSide,shift] of [[null,100],[true,0],[false,50]]){
+   Object.assign(S,config,{clustered,leftSide,shift});
+   S.pick.phone=leftSide===null?['spod3']:['framery-one-premium'];
+   let base;
+   for(const variant of [0,7,9,14,16,23]){
+     S.variant=variant;
+     const l=api.draw();
+     const context=JSON.stringify({n:S.n,q:S.q,clustered,leftSide,variant});
+     verifySpace(l,api,context);
+     verifyTour(l,api,context);
+     const budget=api.count(l).reduce((total,row)=>total+row.p*row.q,0);
+     base??=[l.W,l.H,budget];
+     assert.deepEqual([l.W,l.H,budget],base,context);
    }
  }
 });

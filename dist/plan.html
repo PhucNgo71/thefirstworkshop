@@ -11,18 +11,46 @@
 <body>
 <header class="top"><a class="back" href="./">← <span>Về cửa hàng</span></a><a class="home" href="./"><img src="assets/TFW%20logo%20BLACK.png" alt="thefirstworkshop"></a><button id="planLang" type="button">EN</button></header>
 <main>
-<div class="ask">
-<div><h1 lang="en">Let’s <span>plan</span></h1><p class="plan-size">Văn phòng cho <output id="nOut">30</output> người</p>
-<p class="planIntro">Dự toán chi phí văn phòng dựa trên thông tin sản phẩm và mức giá được đội ngũ thefirstworkshop kiểm tra, cập nhật thường xuyên. <a href="mailto:hi@tfw.space">Liên hệ với chúng tôi</a> để được tư vấn và nhận dự toán chi tiết cho dự án của bạn.</p></div>
-
-<div class="pickn">
-  <div class="scaleHeader">
-    <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 5a3.5 3.5 0 0 1 0 6.5m2 2.5q4 1 4 6"/></svg>Số người</span>
-    <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 16l8-8m-5 0h5v5"/></svg><span id="size" role="status"></span></span>
+<div class="planHead">
+  <div class="planSetup">
+    <div class="planIntro">
+      <h1 lang="en">Let’s <span>plan</span></h1>
+      <p>Chọn số người để xem bố trí văn phòng và dự toán theo giá do đội ngũ thefirstworkshop cập nhật.</p>
+      <a href="mailto:hi@tfw.space">Nhận tư vấn và báo giá chi tiết<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+      <img class="deskSketch" src="assets/layout/plan-desk.svg" width="320" height="212" alt="">
+    </div>
+    <div class="teamScale">
+      <div class="scaleHeader">
+        <span id="teamLabel">Số người</span>
+        <span class="floorArea"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 16l8-8m-5 0h5v5"/></svg><span id="size" role="status"></span></span>
+      </div>
+      <div id="sizes" role="group" aria-labelledby="teamLabel">
+        <button type="button" data-n="30">30</button>
+        <button type="button" data-n="50">50</button>
+        <button type="button" data-n="100">100</button>
+        <button type="button" data-n="200">200</button>
+        <button type="button" data-n="300">300</button>
+      </div>
+    </div>
   </div>
-  <div id="sizes" role="group" aria-label="Quy mô văn phòng"><button type="button" data-n="30">30</button><button type="button" data-n="50">50</button><button type="button" data-n="100">100</button><button type="button" data-n="200">200</button><button type="button" data-n="300">300</button></div></div>
+  <section class="budgetStrip" aria-label="Dự toán">
+    <div class="budgetHead">
+      <span id="budgetLabel"></span>
+      <button type="button" id="pinBudget" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4.5L6 21Z"/></svg>
+        <span id="pinLabel"></span>
+      </button>
+    </div>
+    <strong id="liveBudget" aria-live="polite" aria-atomic="true"></strong>
+    <div class="seatCost"><span>Trung bình mỗi người</span><strong id="perSeat"></strong></div>
+    <div role="status" id="budgetDelta"></div>
+    <small id="budgetNote"></small>
+  </section>
 </div>
-<div class="planNav"><div class="tabs" id="tabs" role="group" aria-label="Khu vực"></div><button class="playTour" type="button" id="tourPlan" aria-pressed="false">▷ Chạy mô phỏng</button></div>
+<div class="planNav">
+  <div id="tabs" role="group" aria-label="Khu vực"></div>
+  <button class="playTour" type="button" id="tourPlan" aria-pressed="false">Mô phỏng</button>
+</div>
 <div id="boothControls" hidden>
   <b>Bố trí phonebooth</b>
   <div role="group" aria-label="Phía đặt phonebooth"><button type="button" id="sideAuto">Phân tán</button><button type="button" id="sideLeft">Bên trái</button><button type="button" id="sideRight">Bên phải</button></div>
@@ -32,32 +60,45 @@
 <div class="layoutSwitch" role="group" aria-label="Bố trí bàn"><button id="clusters" type="button">Theo nhóm</button><button id="rowsMode" type="button">Theo dãy</button>
   <button type="button" id="shufflePlan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h3c5 0 7 14 12 14h3m-3-3 3 3-3 3M3 19h3c2 0 3-2 4-4m4-6c1-2 2-4 4-4h3m-3-3 3 3-3 3"/></svg>Đổi bố trí</button>
   <button type="button" id="undoPlan" disabled>Hoàn tác</button></div>
+<div class="planMeasure">
+  <span class="planActivity">
+    <span id="scheme"></span>
+    <button type="button" id="peopleToggle" aria-pressed="false" aria-controls="svg">
+      <svg width="17" height="18" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="3" r="2.2" fill="currentColor" stroke="none"/>
+        <path d="M4 11l2-3 5-2-2 7-2 4-4 3m6-7 4 2 2 5m-4-14 3 4 3 1"/>
+      </svg>
+      <span></span>
+      <svg width="11" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path class="startPeople" d="M2 1l9 5-9 5Z"/><path class="pausePeople" d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
+    </button>
+  </span>
+  <span id="footprint"></span>
+  <span id="furnishing"></span>
+</div>
 <div class="stage">
 <section class="plan" aria-label="Mặt bằng"><div id="svg"></div></section>
 <svg class="lead" id="lead" aria-hidden="true"></svg>
 <div id="calls"></div>
 </div>
-<div class="sug"><button type="button" id="suggest"></button></div>
+<div class="sug"><button id="startBlank" type="button">Tự chọn từ đầu</button><button type="button" id="suggest"></button></div>
 <section class="opts" id="opts" aria-label="Chọn sản phẩm"></section>
 <details id="floorPicker">
 <summary id="floorLabel"></summary>
-<p>Chọn khu trên sơ đồ, sau đó chọn màu thảm. Khu làm việc gồm cả lối đi và phonebooth.</p>
+<p>Chọn khu trên sơ đồ, sau đó chọn bộ sưu tập thảm. Khu làm việc gồm cả lối đi và phonebooth.</p>
 <label>Bộ sưu tập<select id="floorCollection"></select></label>
-<label>Thiết kế<select id="floorDesign"></select></label>
-<div id="samples"></div>
 <button id="allFloor" type="button">Áp dụng cho toàn sàn</button>
 <button id="clearFloor" type="button">Bỏ thảm khu này</button>
 <p>Màu và họa tiết minh họa. Diện tích ước tính chưa gồm hao hụt. Thảm được báo giá riêng.</p>
 </details>
 <section class="sum" id="sum">
-<div class="sumh"><h2>Sản phẩm đã chọn</h2><p>Bố trí gợi ý, lối đi giữa các dãy tối thiểu 1,1 m. thefirstworkshop sẽ điều chỉnh theo mặt bằng thật.</p></div>
+<div class="sumh"><h2>Sản phẩm đã chọn</h2><p>Kích thước phòng, bàn ghế và lối đi trên sơ đồ là ước tính. thefirstworkshop sẽ kiểm tra lại theo cấu hình và mặt bằng thực tế.</p></div>
 <div><p class="left" id="left"></p><ul id="list"></ul><form class="add" id="add"><label for="more">Thêm sản phẩm khác</label><input id="more" list="cat" placeholder="Gõ tên, ví dụ M2 Pro" autocomplete="off"><datalist id="cat"></datalist><button type="submit">Thêm</button><span id="addMsg" role="status"></span></form></div>
 <div class="total"><span>Tạm tính</span><strong class="tot"></strong><span class="note"></span><button type="button" class="go">Xem tổng thể</button></div>
 </section>
 </main>
-<div class="bar" id="bar"><div><strong class="tot"></strong></div><button type="button" class="go">Xem tổng thể</button></div>
+<div class="bar" id="bar"><div><small id="barLabel"></small><strong class="tot"></strong></div><button type="button" class="go">Xem tổng thể</button></div>
 <dialog id="overview" aria-labelledby="overviewTitle">
-  <header><div><h2 id="overviewTitle">Mặt bằng tổng thể</h2><p id="overviewInfo"></p></div><div class="overviewTools"><button class="playTour" type="button" id="tourOverview" aria-pressed="false">▷ Chạy mô phỏng</button><button type="button" id="editPlan">Chỉnh sửa</button></div></header>
+  <header><div><h2 id="overviewTitle">Mặt bằng tổng thể</h2><p id="overviewInfo"></p></div><div class="overviewTools"><button class="playTour" type="button" id="tourOverview" aria-pressed="false">Mô phỏng</button><button type="button" id="editPlan">Chỉnh sửa</button></div></header>
   <div class="overview-body">
     <div id="overviewMap"></div>
     <section><h3 id="overviewCount"></h3><ul id="overviewItems"></ul></section>
@@ -78,6 +119,7 @@
 </dialog>
 <script src="planner-prices.js"></script>
 <script src="carpet-colours.js"></script>
+<script src="motion.js"></script>
 <script src="office-layout.js"></script>
 <script src="visitor-analytics.js"></script>
 </body>

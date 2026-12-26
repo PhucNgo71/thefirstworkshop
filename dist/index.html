@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="collection.css">
   <link rel="stylesheet" href="monitor-configurator.css">
+  <link rel="stylesheet" href="workspace.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Đi tới nội dung</a>
@@ -36,11 +37,20 @@
       <div class="hero-copy">
         <p class="eyebrow">Collection · Workspace Solutions</p>
         <h1 id="heroTitle">Không gian làm việc.</h1>
-      </div>
-      <div class="hero-structure collection-intro">
+        <div class="collection-intro">
         <p>Từ bàn ghế, smart pod đến acoustic và vật liệu hoàn thiện — một hệ sản phẩm cho toàn bộ không gian làm việc.</p>
-        <button class="read-more" type="button" id="readMoreButton">Đọc thêm</button>
+        <div class="intro-actions">
+          <button class="read-more" type="button" id="readMoreButton" aria-expanded="false" aria-controls="expandedIntro"><span>Đọc thêm</span><span>Thu gọn</span></button>
+          <button class="motion-switch" id="motionToggle" type="button" role="switch" aria-checked="false">Hiệu ứng</button>
+        </div>
         <div class="expanded-intro" id="expandedIntro" hidden>thefirstworkshop tuyển chọn và phát triển giải pháp nội thất linh hoạt, dễ bảo trì, phù hợp với nhu cầu thực tế của doanh nghiệp Việt Nam.</div>
+        </div>
+      </div>
+      <div class="planFeature">
+        <a href="plan.html?team=50" class="planLaunch">
+          <img width="1025" height="655" src="assets/layout/office-50-preview.svg" alt="">
+          <span class="planInvite"><strong>Let’s plan</strong><span>Thử dự toán văn phòng 50 người</span></span><span class="launchArrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </section>
 
@@ -252,12 +262,13 @@
   </section>
 
   <div class="search-panel" id="searchPanel" hidden><div class="search-inner"><label for="searchInput">Tìm sản phẩm</label><input id="searchInput" type="search" placeholder="Bàn, ghế, phụ kiện..." autocomplete="off"><button class="icon-button" id="closeSearch" type="button" aria-label="Đóng tìm kiếm">×</button></div><div class="search-results" id="searchResults"></div></div>
-  <section class="product-detail" id="productDetail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true">
+  <section class="product-detail" id="productDetail" inert role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true">
     <div class="detail-topbar">
       <button class="detail-back" id="closeProductDetail" type="button">← Trở lại cửa hàng</button>
       <a class="brand detail-brand" href="#shop" aria-label="thefirstworkshop home">
         <span class="brand-lockup"><img class="brand-logo" src="assets/TFW%20logo%20BLACK.png" alt="thefirstworkshop"><span class="brand-endorsement">A brand of Ergovn</span></span>
       </a>
+      <button type="button" id="jumpOptions">Giá và tùy chọn ↓</button>
       <button class="language-button" id="detailLangToggle" type="button" aria-label="Switch to English">EN</button>
     </div>
     <div class="detail-layout">
@@ -270,7 +281,7 @@
           <details><summary>Giao hàng & bảo hành</summary><p>Thời gian giao phụ thuộc cấu hình và tồn kho. Chính sách bảo hành và lắp đặt sẽ được xác nhận trong báo giá.</p></details>
         </div>
       </div>
-      <aside class="detail-buy">
+      <aside class="detail-buy" tabindex="-1">
         <div class="detail-summary">
           <div class="detail-labels"><span id="detailBadge">Bán chạy</span><span id="detailOrigin" hidden></span></div>
           <h2 id="detailTitle"></h2>
@@ -317,6 +328,8 @@
   <script src="order-checkout.js?v=20261130"></script>
   <a class="zalo-contact whatsapp-contact" href="https://wa.me/84903017957" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp · +84 903 017 957"><span class="zalo-bubble" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.8A8.5 8.5 0 1 1 20.5 11.6Z"/><path d="m8 7 1.6 2.8-1 1.2a9 9 0 0 0 4.4 4.2l1.2-1 2.8 1.5c-.4 1.6-1.5 2-3 1.5-3.8-1.2-6.8-4.1-8-7.9C5.5 7.8 6.2 7 8 7Z" stroke-width="1.3"/></svg></span><span>WhatsApp</span></a>
   <a class="zalo-contact" href="https://zalo.me/84977849131" target="_blank" rel="noopener noreferrer" aria-label="Zalo · +84 977 849 131"><span class="zalo-bubble" aria-hidden="true">Zalo</span><span>Chat Zalo</span></a>
+  <script src="motion.js"></script>
+  <script src="workspace.js"></script>
   <script src="visitor-analytics.js"></script>
 </body>
 </html>
