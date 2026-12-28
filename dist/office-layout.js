@@ -6,6 +6,7 @@ const dictionary = {
   "Chọn bàn và ghế hoặc bỏ những món bạn đã có.": "Choose a desk and chair, or remove what you already own.",
   "Thêm vào dự toán": "Add to estimate", "Bên cửa sổ": "By the window", "Sát tường": "Against the wall",
   "Dự toán":"Estimate", "Trung bình mỗi người":"Average per person", "Tự chọn từ đầu":"Start from scratch",
+  "Trung bình mỗi m²":"Average per m²",
   "Chọn số người, thử vài cách bố trí và xem dự toán thay đổi khi bạn chọn nội thất. Giá do đội ngũ thefirstworkshop cập nhật.": "Try different layouts for your team. See your budget change as you pick furniture, using our latest prices.",
   "Nhận tư vấn và báo giá chi tiết": "Get advice and a detailed quote",
   "Số người":"Team size",
@@ -1733,7 +1734,7 @@ function quantityControl(r) {
   </div>`;
 }
 let reference=null;
-function budgetView(t,none) {
+function budgetView(t,none,areaM2) {
   const suggestions=S.n===1?HOME_SUGGEST:SUGGEST;
   const demo=Object.keys(suggestions).every(k=>S.pick[k].length===1 && S.pick[k][0]===suggestions[k][0])
     && ![S.own,S.extra,S.q,finishes].some(o=>Object.keys(o).length);
@@ -1744,12 +1745,13 @@ function budgetView(t,none) {
   $('budgetNote').textContent=none?(en?'Choose products or try our suggestions.':'Chọn sản phẩm hoặc dùng bộ gợi ý.') : NOTE;
   const total=$('liveBudget');
   if(!calm && total.textContent && total.textContent!==TOT){
-    for(const el of [total,$('perSeat'),$('bar').querySelector('.tot')]){
+    for(const el of [total,$('perSeat'),$('perSqm'),$('bar').querySelector('.tot')]){
       play(el,[{opacity:.45,translate:'0 6px'},{opacity:1,translate:'0 0'}],340);
     }
   }
   total.textContent=TOT;
   $('perSeat').textContent=t?vnd(Math.round(t/S.n)):'—';
+  $('perSqm').textContent=t && areaM2>0?vnd(Math.round(t/areaM2)):'—';
   const pin=$('pinBudget'), delta=$('budgetDelta');
   pin.disabled=!reference&&!t;
   pin.setAttribute('aria-pressed', Boolean(reference));
@@ -1761,7 +1763,7 @@ function budgetView(t,none) {
     delta.textContent=origin+(t?'\n'+(diff===0?(en?'No change':'Không đổi'):(diff>0?(en?'Up ':'Tăng '):(en?'Down ':'Giảm '))+vnd(Math.abs(diff))):'');
     $('barLabel').textContent=t?delta.textContent.split('\n').pop():'';
   }
-  pin.onclick=()=>{reference=reference?null:{total:t,n:S.n};budgetView(t,none);};
+  pin.onclick=()=>{reference=reference?null:{total:t,n:S.n};budgetView(t,none,areaM2);};
 }
 // Report the same dimensions used by the illustration, including mixed selections.
 function showMeasurements(l) {
@@ -1855,7 +1857,8 @@ function render(compareCost=false) {
   $('suggest').hidden = !left.length; $('suggest').textContent = S.n===1?(en?'Use suggested furniture':'Dùng bàn ghế gợi ý'):none ? tr('Dùng bộ gợi ý của thefirstworkshop') : tr('Điền phần còn lại theo gợi ý');
   TOT = none ? tr('Chưa chọn sản phẩm') : !t && c ? tr('Liên hệ báo giá') : vnd(t); NOTE = none ? '' : !t && c ? tr('Giá sẽ được xác nhận theo lựa chọn.') : tr('Đã gồm 10% VAT, chưa gồm vận chuyển') + (c && !none ? (en ? ` and ${c} separately quoted item${c===1?'':'s'}` : ` và ${c} mẫu báo giá riêng`) : '');
   each('.tot', e => { e.textContent = TOT; }); each('.note', e => { e.textContent = NOTE; });
-  budgetView(t,none);
+  // Use the full footprint in mm, before rounding the area for display.
+  budgetView(t,none,l.W*l.H/1e6);
   displayLevels();
   showLinkedItems();
 }

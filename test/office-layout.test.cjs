@@ -197,24 +197,33 @@ test('Pinned estimate keeps its original team and compares against the current b
  const ctx={$,S:{n:50,q:{},own:{},extra:{}},SUGGEST:{},finishes:{},calm:true,
    en:true,vnd:n=>n.toLocaleString('en-GB')+' ₫',NOTE:'',TOT:'2,319,240,000 ₫'};
  const refresh=vm.runInNewContext(js.slice(js.indexOf('let reference=null;'),js.indexOf('function render('))+';budgetView',ctx);
- refresh(2319240000,false);
+ refresh(2319240000,false,728.64);
  assert.equal($('perSeat').textContent,'46,384,800 ₫');
+ assert.equal($('perSqm').textContent,ctx.vnd(Math.round(2319240000/728.64)));
  $('pinBudget').onclick();
+ assert.equal($('perSqm').textContent,ctx.vnd(Math.round(2319240000/728.64)));
  assert.equal($('pinBudget')['aria-pressed'],'true');
  ctx.S.n=300;
  ctx.TOT='11,914,320,000 ₫';
- refresh(11914320000,false);
+ refresh(11914320000,false,3030.5);
  assert.equal($('perSeat').textContent,'39,714,400 ₫');
+ assert.equal($('perSqm').textContent,ctx.vnd(Math.round(11914320000/3030.5)));
  assert.equal($('budgetDelta').textContent,'2,319,240,000 ₫ · 50 people\nUp 9,595,080,000 ₫');
  ctx.en=false;
- refresh(11914320000,false);
+ refresh(11914320000,false,3030.5);
  assert.equal($('pinLabel').textContent,'Bỏ ghim');
  $('pinBudget').onclick();
  assert.equal($('budgetDelta').textContent,'');
  ctx.TOT='Chưa chọn sản phẩm';
- refresh(0,true);
+ refresh(0,true,3030.5);
  assert.equal($('pinBudget').disabled,true);
  assert.equal($('perSeat').textContent,'—');
+ assert.equal($('perSqm').textContent,'—');
+ ctx.S.n=1;
+ ctx.HOME_SUGGEST={};
+ ctx.tr=t=>t;
+ refresh(26400000,false,8);
+ assert.equal($('perSqm').textContent,'3,300,000 ₫');
 });
 
 function planningGeometry() {

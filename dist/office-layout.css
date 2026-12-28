@@ -429,8 +429,8 @@ h1,h2,h3{line-height:1.22}
   background:#123f34;color:#f7fffb;border-radius:20px;
   font-variant-numeric:tabular-nums;container-type:inline-size;
 }
-.budgetHead,.seatCost{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#budgetLabel,.seatCost span{font-weight:400;font-size:.9375rem;color:#dceddf}
+.budgetHead,.budgetRates>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#budgetLabel,.budgetRates span{font-weight:400;font-size:.9375rem;color:#dceddf}
 #pinBudget{
   display:inline-flex;justify-content:center;align-items:center;gap:7px;
   padding:8px 14px;min-height:38px;flex:none;border:1px solid #ffffff4d;
@@ -446,8 +446,8 @@ h1,h2,h3{line-height:1.22}
   font-size:clamp(1.5rem,9.35cqi,3.5rem);color:#ddffab;
   overflow-wrap:anywhere;
 }
-.seatCost{padding-top:16px;border-top:1px solid #ffffff38}
-#perSeat{font-size:clamp(1rem,4.7cqi,1.375rem);letter-spacing:-.02em;text-align:right;overflow-wrap:anywhere}
+.budgetRates{display:grid;gap:8px;padding-top:16px;border-top:1px solid #ffffff38}
+.budgetRates strong{font-size:clamp(1rem,4.7cqi,1.375rem);letter-spacing:-.02em;text-align:right;white-space:nowrap;flex:none}
 #budgetDelta{
   border-left:2px solid #d9ffae;padding-left:12px;margin-top:14px;
   color:#ddffab;font-size:.91rem;line-height:1.55;white-space:pre-line;
@@ -466,15 +466,15 @@ h1,h2,h3{line-height:1.22}
   .budgetStrip{padding:20px 24px;border-radius:16px}
   #liveBudget{font-size:clamp(26px,5.2vw,38px);margin:6px 0 12px}
   #budgetNote{margin-top:10px}
-  .seatCost{padding-top:12px}
+  .budgetRates{padding-top:12px}
 }
 @media(min-width:620px) and (max-width:939px){
-  .budgetStrip{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:baseline}
-  .budgetHead,.seatCost{display:contents}
+  .budgetStrip{display:grid;grid-template-columns:1fr 1.16fr;column-gap:20px;align-items:baseline}
+  .budgetHead{display:contents}
   #budgetLabel{grid-area:1/1}
-  .seatCost span{grid-area:1/2;text-align:right}
-  #liveBudget{grid-area:2/1;margin:6px 0 0}
-  #perSeat{grid-area:2/2;font-size:clamp(22px,3.7vw,30px)}
+  .budgetRates{grid-area:1/2/3/3;align-self:center;border:0;padding:0}
+  .budgetRates span{font-size:.875rem}
+  #liveBudget{grid-area:2/1;margin:6px 0 0;font-size:clamp(24px,4.15vw,37px)}
   .budgetStrip::after{content:"";grid-area:3/1/4/-1;margin:16px 0 12px;border-top:1px solid #ffffff38}
   #budgetNote{grid-area:4/1;margin:0;align-self:center}
   #pinBudget{grid-area:4/2;justify-self:end}
@@ -498,7 +498,7 @@ h1,h2,h3{line-height:1.22}
   #sizes{--diameter:44px}
   #sizes button{font-size:.94rem}
   .budgetStrip{padding:16px 18px}
-  #budgetLabel,.seatCost span{font-size:.86rem}
+  #budgetLabel,.budgetRates span{font-size:.86rem}
   #pinBudget{font-size:.78rem;padding:7px 11px;min-height:36px;gap:4px}
   #liveBudget{font-size:clamp(24px,9.5cqi,34px)}
   #budgetNote{font-size:.78rem}
@@ -507,8 +507,8 @@ h1,h2,h3{line-height:1.22}
   .planArt{grid-row:1/3;width:100%}
   .planIntro p{grid-column:1}
   .deskSketch{max-height:64px}
-  .seatCost{flex-wrap:wrap}
-  #perSeat{margin-left:auto}
+  .budgetRates>div{flex-wrap:wrap;row-gap:0}
+  .budgetRates strong{margin-left:auto}
   #pinBudget{padding-inline:8px}
 }
 @media screen{
