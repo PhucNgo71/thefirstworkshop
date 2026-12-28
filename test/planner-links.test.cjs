@@ -13,6 +13,7 @@ const code=[
   ['const DW =','function floorLayer('],
   ['let rows = [];','// Mỗi nhóm bắt đầu trống'],
   ['const MSG =','const zoneIcons ='],
+  ['const homeThumbnails=','function budgetThumbnail('],
   ['const subtotal=','function render('],
   ['const params=new URLSearchParams','applyPlanLanguage();\nbuildScene(']
 ].map(([a,b])=>{
@@ -25,6 +26,8 @@ const script=new vm.Script(code+`
   rows=count(plan).concat(floorRows(plan));
   showLinkedItems();
   ({S, linkedItems, rows, finishes, plan, total:subtotal(rows), showLinkedItems, HOME_MODELS, budgetDescription,
+    workstationLevels, selectLevel, restoreWorkstation, previousLayouts, subtotal, zoneChoices,
+    productImage, photoTag, recoverPhoto, HOME_EXTRAS,
     switchWorkspace, toggle, update:()=>count(layout()).concat(floorRows(layout()))});
 
 `);
@@ -180,4 +183,105 @@ test('Home accessories use real catalogue prices, clear the door and stay synchr
   assert.ok(!rows.find(row=>row.id==='m2pro').shown);
   assert.ok(!rows.find(row=>row.id==='screen-fabric-1400').shown);
   assert.equal(rows.reduce((sum,r)=>sum+r.q*r.p,0),21040000);
+});
+
+test('All picker models and home accessories use local photos, with same-model backups for SLS desks',()=>{
+  const {productImage,photoTag,recoverPhoto,zoneChoices,HOME_MODELS,HOME_EXTRAS}=open('?team=30',false);
+  const ids=new Set([...Object.values(zoneChoices).flatMap(groups=>groups.flatMap(group=>group[2])),
+    ...Object.values(HOME_MODELS).flat(),...Object.keys(HOME_EXTRAS)]);
+  for(const id of ids) {
+    const src=productImage(id);
+    assert.ok(src.startsWith('assets/') && fs.statSync('dist/'+src).size>0, id);
+    assert.ok(photoTag(id).includes('data-model="'+id+'"'), id);
+  }
+  const backups={sls470bench:'sls-670-bench-cutout.png',sls470:'sls-670-desk-actiforce.jpg','sls-470-pro':'sls-470-pro-cutout.png'};
+  for(const [id,name] of Object.entries(backups)) {
+    const frame={dataset:{}};
+    const img={dataset:{model:id},style:{},src:productImage(id),getAttribute(){return this.src},closest(){return frame}};
+    recoverPhoto({target:img});
+    assert.equal(img.src,'assets/products/'+name);
+    assert.ok(fs.statSync('dist/'+img.src).size>0);
+    assert.equal(img.style.visibility,undefined);
+    recoverPhoto({target:img});
+    assert.equal(img.style.visibility,'hidden');
+    assert.equal(frame.dataset.unavailable,'Chưa tải được ảnh');
+  }
+});
+
+test('Workstation levels increase the estimate at every team size and price a shared bench only once',()=>{
+  for(const n of [1,30,50,100,200,300]){
+    const link=open('?team='+n);
+    const levels=link.workstationLevels();
+    assert.deepEqual(Array.from(levels,l=>l.key),['budget','mid','high','outstanding']);
+    const mid=levels[1];
+    assert.equal(mid.selected,true);
+    assert.equal(mid.desk,n===1?'sls470':'sls470bench');
+    assert.equal(link.selectLevel('mid'),false);
+    assert.equal(link.selectLevel('unknown'),false);
+    assert.equal(link.previousLayouts.length,0);
+    const models=n===1?link.HOME_MODELS:Object.fromEntries(link.zoneChoices.work.map(([key,,ids])=>[key,ids]));
+    const meetingSeats=link.plan.q.meet*10;
+    let previous=0;
+    for(const {key,desk,chair,cost} of levels){
+      assert.ok(models.desk.includes(desk) && models.chair.includes(chair));
+      const seats=desk==='sls470bench'?2:1;
+      assert.equal(cost,catalog[desk].price/seats+catalog[chair].price);
+      assert.equal(link.selectLevel(key),true);
+      assert.deepEqual(Array.from(link.workstationLevels().filter(l=>l.selected),l=>l.key),[key]);
+      const rows=link.update();
+      const qty=id=>rows.find(r=>r.id===id)?.q??0;
+      assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
+      assert.equal(qty(desk),n/seats);
+      assert.equal(qty(chair),n+(chair==='niro'?meetingSeats:0));
+      assert.equal(qty('niro'),meetingSeats+(chair==='niro'?n:0));
+      const total=link.subtotal(rows);
+      assert.equal(total,link.total+n*(cost-mid.cost));
+      assert.ok(total>previous,n+' people, '+key);
+      previous=total;
+    }
+    for(const key of ['high','mid','budget','mid']){
+      link.restoreWorkstation(link.previousLayouts.pop().workstation);
+      assert.equal(link.workstationLevels().find(l=>l.selected).key,key);
+    }
+    assert.deepEqual(link.update(),link.rows);
+  }
+});
+
+test('Changing a workstation preserves other zones and extras, and undo restores custom quantities and splits',()=>{
+  const link=open('?team=50&zone=meet&items=graph-table,patina,m2pro');
+  const {S}=link;
+  S.pick.desk=['sls470bench','sls-470-pro'];
+  S.split.desk={sls470bench:15,'sls-470-pro':10};
+  S.q.meet=3;
+  S.own={sls470bench:2,niro:3};
+  S.extra.anchor=2;
+  S.extra.m2pro=4;
+  const before=link.update();
+  const otherRows=rows=>rows.filter(r=>!['sls470bench','sls-470-pro','niro','fa5c-d-rectangle','anchor'].includes(r.id));
+  assert.ok(!link.workstationLevels().some(l=>l.selected));
+  assert.equal(link.selectLevel('budget'),true);
+  const budget=link.update();
+  assert.deepEqual(otherRows(budget),otherRows(before));
+  assert.equal(link.finishes.meet.id,'patina');
+  assert.equal(S.sel,'meet');
+  assert.equal(S.q.meet,3);
+  assert.equal(budget.find(r=>r.id==='niro').q,33);
+  assert.deepEqual(Array.from(budget.filter(r=>r.id==='anchor'),r=>r.q),[50]);
+  assert.equal(S.split.desk,undefined);
+  assert.equal(S.own.sls470bench,undefined);
+  link.restoreWorkstation(link.previousLayouts.pop().workstation);
+  assert.deepEqual(link.update(),before);
+  assert.equal(S.extra.anchor,2);
+  assert.equal(S.split.desk.sls470bench,15);
+  assert.equal(S.own.sls470bench,2);
+});
+
+test('Manual changes to a home workstation supersede its level undo history',()=>{
+  const link=open('?team=1&items=m2pro');
+  link.selectLevel('outstanding');
+  assert.equal(link.previousLayouts.length,1);
+  link.toggle('chair','vox');
+  assert.equal(link.previousLayouts.length,0);
+  assert.ok(!link.workstationLevels().some(l=>l.selected));
+  assert.equal(link.update().find(r=>r.id==='m2pro').shown,true);
 });

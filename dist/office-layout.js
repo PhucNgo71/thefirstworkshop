@@ -9,6 +9,8 @@ const dictionary = {
   "Chọn số người, thử vài cách bố trí và xem dự toán thay đổi khi bạn chọn nội thất. Giá do đội ngũ thefirstworkshop cập nhật.": "Try different layouts for your team. See your budget change as you pick furniture, using our latest prices.",
   "Nhận tư vấn và báo giá chi tiết": "Get advice and a detailed quote",
   "Số người":"Team size",
+  "Mức đầu tư":"Budget level",
+  "Bàn ghế cho mỗi người · Đã gồm VAT":"Desk and chair per person · VAT included",
   "Đổi bố trí":"Shuffle", "Hoàn tác":"Undo",
   "Bố trí bàn":"Desk layout", "Theo nhóm":"Team clusters", "Theo dãy":"Rows",
   "Thảm":"Carpet",
@@ -92,6 +94,9 @@ const dictionary = {
   "Xám xanh": "Blue-grey",
   "Gỗ sồi, khung xanh mint": "Oak, mint green frame",
   "Sồi": "Oak",
+  "Vân gỗ": "Wood grain",
+  "Màu mặt bàn": "Desk finish",
+  "Xem thử màu mặt bàn": "Preview desk finishes",
   "Trắng": "White",
   "Xám nhạt": "Light grey",
   "Khu làm việc": "Work area",
@@ -194,6 +199,9 @@ const PROD = {
   sls470bench: {n: 'SLS 670 BENCH PRO', d: 'Bàn đôi nâng hạ, 2 mặt 1400 × 700 mm', t: 't-sls-670-bench-cutout'},
   sls470: {n: 'SLS 670 PRO', d: 'Bàn nâng hạ, mặt 1400 × 700 mm', t: 't-sls-670-desk-actiforce'},
   'sls-470-pro': {n: 'SLS 470 PRO', d: 'Bàn nâng hạ, mặt 1400 × 700 mm', t: 't-sls-470-pro-cutout'},
+  'fa5c-d-rectangle': {n: 'FA5C-D Rectangle', d: 'thefirstworkshop'},
+  anchor: {n: 'Anchor', d: 'thefirstworkshop', art: {s:'#494d50', b:'#25292b'}},
+  'hag-capisco-puls': {n: 'HÅG Capisco Puls 8020', d: 'Flokk', art: {s:'#353538', b:'#171719'}},
   niro: {n: 'Niro', d: 'Zenith'},
   worldone: {n: 'WORLD LM', d: 'Humanscale'},
   wichair: {n: 'WiChair', d: 'Wilkhahn'},
@@ -243,7 +251,7 @@ const SIZES = {
   300: {meet: 6, train: 16, focus: 20, phone: 14, lounge: 6, pantry: 6}
 };
 const MAX = {meet: 8, train: 24, focus: 24, phone: 20, lounge: 8, pantry: 10};
-const S = {variant:0,clustered:true,leftSide:null, shift:100, n: 30, pick: Object.fromEntries(['desk', 'chair', 'mtab', 'mchair', 'ttab', 'tchair', 'pod', 'phone', 'booth', 'ptab', 'pchair'].map(k => [k, []])), show: {}, split: {}, on: {}, q: {}, own: {}, extra: {}, sel: 'work'};
+const S = {variant:0,clustered:true,leftSide:null, shift:100, n: 30, deskFinish:'oak', pick: Object.fromEntries(['desk', 'chair', 'mtab', 'mchair', 'ttab', 'tchair', 'pod', 'phone', 'booth', 'ptab', 'pchair'].map(k => [k, []])), show: {}, split: {}, on: {}, q: {}, own: {}, extra: {}, sel: 'work'};
 // Bộ sản phẩm dùng cho dự toán mẫu và gợi ý.
 const SUGGEST = {desk: ['sls470bench'], chair: ['niro'], pod: ['precinct-focus-workpod'], phone: ['spod3'], booth: ['precinct-meet-booth'], mtab: ['kissen'], mchair: ['niro'], ttab: ['shirly'], tchair: ['daeha-dm3-500'], ptab: ['teddy-tables'], pchair: ['dress01']};
 const HOME_SUGGEST = {desk:['sls470'],chair:['niro']};
@@ -255,8 +263,7 @@ function deal(key, n) {
   const ok = cut && ids.reduce((a, id) => a + (cut[id] || 0), 0) === n;
   return ids.flatMap((id, i) => Array(ok ? cut[id] || 0 : Math.floor(n / ids.length) + (i < n % ids.length ? 1 : 0)).fill(id));
 }
-const colour = id => chairArt[id] || {s:'#939da3', b:'#455157'};
-const thumb = id => (chairArt[id] || PROD[id]).t;
+const colour = id => chairArt[id] || PROD[id]?.art || {s:'#939da3', b:'#455157'};
 const price = id => P[id] > 0 ? P[id] : null;
 const vnd = v => v.toLocaleString(locale()) + ' ₫';
 const reduceMotion = () => document.documentElement.dataset.motion !== 'on';
@@ -579,7 +586,21 @@ const drawChair = (x,y,rot,id) => {
   const [w,d] = chairSize(id);
   return g(x,y,rot,`<g transform="scale(${w/600} ${d/600})"><rect x="-248" y="-300" width="496" height="518" rx="125" fill="${c.s}"/><path d="M-270 -90V130Q-270 270 0 270T270 130V-90" stroke="${c.b}" stroke-width="60" fill="none" stroke-linecap="round"/></g>`,id);
 };
-const drawDesk = (x, y, rot, id) => g(x, y, rot, `<rect x="-700" y="-350" width="1400" height="700" rx="22" fill="${id ? OAK : BLANK}" stroke="${id ? '#8d7a58' : EDGEC}" stroke-width="12"/><rect x="-280" y="-270" width="560" height="44" rx="12" fill="${id ? '#23302a' : EDGEC}" opacity=".55"/>`, id);
+// This finish only affects the plan illustration. It does not add a sales option.
+const deskFinishes = {
+  oak:   {name:'Sồi', fill:OAK, edge:'#8d7a58'},
+  white: {name:'Trắng', fill:'#ffffff', edge:'#909fa4'},
+  grey:  {name:'Xám nhạt', fill:'#cbd0d2', edge:'#748187'}
+};
+function deskTone(id) {
+  const key = id==='fa5c-d-rectangle' && S.deskFinish==='grey' ? 'oak' : S.deskFinish;
+  return deskFinishes[key] || deskFinishes.oak;
+}
+const drawDesk = (x, y, rot, id) => {
+  const tone = deskTone(id);
+  const grain = S.n===1 && id ? `<path class="deskGrain" fill="none" stroke="#bc9357" stroke-width="5" opacity="${tone===deskFinishes.oak ? .28 : 0}" d="M-681 -296 Q-350 -312 -110 -302 T681 -296 M-681 -184 Q-510 -204 -401 -180 T-52 -177 T681 -189 M-680 -80 Q-379 -107 -172 -85 T255 -89 T680 -80 M-680 22 Q-416 2 -169 23 T222 20 T680 25 M-680 157 Q-405 133 -184 153 T260 153 T680 164 M-680 283 Q-350 295 -100 276 T680 273"/>` : '';
+  return g(x, y, rot, `<rect ${id?'class="deskSurface" ':''}x="-700" y="-350" width="1400" height="700" rx="22" fill="${id ? tone.fill : BLANK}" stroke="${id ? tone.edge : EDGEC}" stroke-width="12"/>${grain}<rect x="-280" y="-270" width="560" height="44" rx="12" fill="${id ? '#23302a' : EDGEC}" opacity=".55"/>`, id);
+};
 const table = (x, y, id, h, blank, footprint) => { const p = PROD[id] || {...blank, f: BLANK}, w = footprint?.w || p.w || 1200; h = footprint?.h || p.h || h; return g(x, y, 0, `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${p.rx || 20}" fill="${p.f}" stroke="${id ? L : EDGEC}" stroke-width="14"/>`, id); };
 const plant = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#7d9a76" stroke="#466343" stroke-width="12">${[0, 51, 103, 154, 206, 257, 309].map(a => `<path transform="rotate(${a})" d="M0 0C-120 -120 -90 -300 0 -370C90 -300 120 -120 0 0Z"/>`).join('')}<circle r="55" fill="#466343"/></g>`;
 const ghost = (x, y, rot, w, h, rx) => g(x, y, rot, `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${rx}" fill="${BLANK}" stroke="${EDGEC}" stroke-width="16"/>`, '');
@@ -866,14 +887,14 @@ function count(l) {
 const GROUP = {}, money = id => price(id) ? vnd(price(id)) : tr('Liên hệ');
 function choice(title, key, ids) {
   GROUP[key] = {title, ids}; const on = S.pick[key], more = on.length < Math.min(PICKS, ids.length), name = title.toLowerCase();
-  return `<div class="og"><h3>${title}${on.length ? `<small>${on.length}/${Math.min(PICKS, ids.length)} ${en?'selected':'mẫu'}</small>` : ''}</h3><div class="ch">${on.map(id => `<div class="card on"><span class="im"><img src="${A + thumb(id)}.jpg" alt=""><button type="button" class="rm" data-rm="${id}" data-key="${key}" aria-label="${en?'Remove':'Bỏ'} ${PROD[id].n}">×</button></span><b>${PROD[id].n}</b><span class="pr">${money(id)}</span></div>`).join('')}${more ? `<button type="button" class="addt" data-add="${key}"><i>+</i>${on.length ? tr('Thêm mẫu') : tr('Chọn ') + name}</button>` : ''}</div></div>`;
+  return `<div class="og"><h3>${title}${on.length ? `<small>${on.length}/${Math.min(PICKS, ids.length)} ${en?'selected':'mẫu'}</small>` : ''}</h3><div class="ch">${on.map(id => `<div class="card on"><span class="im">${photoTag(id)}<button type="button" class="rm" data-rm="${id}" data-key="${key}" aria-label="${en?'Remove':'Bỏ'} ${PROD[id].n}">×</button></span><b>${PROD[id].n}</b><span class="pr">${money(id)}</span></div>`).join('')}${more ? `<button type="button" class="addt" data-add="${key}"><i>+</i>${on.length ? tr('Thêm mẫu') : tr('Chọn ') + name}</button>` : ''}</div></div>`;
 }
 let OPEN = null;
 function picker() {
   const {title:groupTitle, ids} = GROUP[OPEN], on = S.pick[OPEN], full = S.n!==1 && on.length >= PICKS;
   $('ptitle').textContent = tr('Chọn ') + groupTitle.toLowerCase(); $('pinfo').textContent = MSG[OPEN] || (en ? `${on.length} selected · Up to ${Math.min(PICKS, ids.length)}` : `Tối đa ${Math.min(PICKS, ids.length)} mẫu, đã chọn ${on.length}`);
   if(S.n===1) $('pinfo').textContent=en?'Choose one model.':'Chọn một mẫu.';
-  $('pgrid').innerHTML = ids.map(id => { const sel = on.includes(id), lock = !sel && full; return `<div class="card${lock ? ' lock' : ''}"><button type="button" class="pk" data-k="${OPEN}" data-id="${id}" aria-pressed="${sel}"${lock ? ' aria-disabled="true"' : ''}><span class="im"><img src="${esc(productImage(id))}" alt="" loading="lazy"></span><b>${esc(title(id))}</b><span>${money(id)}</span></button></div>`; }).join('');
+  $('pgrid').innerHTML = ids.map(id => { const sel = on.includes(id), lock = !sel && full; return `<div class="card${lock ? ' lock' : ''}"><button type="button" class="pk" data-k="${OPEN}" data-id="${id}" aria-pressed="${sel}"${lock ? ' aria-disabled="true"' : ''}><span class="im">${photoTag(id)}</span><b>${esc(title(id))}</b><span>${money(id)}</span></button></div>`; }).join('');
 }
 function openPicker(key) { OPEN = key; MSG[key] = ''; S.show[S.sel] = key; picker(); $('pdlg').showModal(); }
 const MSG = {};
@@ -883,6 +904,7 @@ function toggle(key, id) {
   S.show[S.sel] = key; if (on.includes(id)) { S.pick[key] = on.filter(x => x !== id); }
   else if(S.n===1) { S.pick[key]=[id]; delete S.extra[id]; }
   else { if (on.length >= PICKS) { MSG[key] = en ? `Limit of ${PICKS} models reached. Remove one to choose another.` : `Đã đủ ${PICKS} mẫu. Bỏ bớt một mẫu để chọn mẫu khác.`; return false; } S.pick[key] = [...on, id]; }
+  if(key==='desk' || key==='chair') forgetWorkstations();
   delete S.split[key]; delete S.own[id]; S.show[S.sel] = key;
   const z = Object.keys(KEY).find(k => KEY[k] === key);
   if (z) forgetZoneCounts(z);
@@ -894,8 +916,8 @@ function toggle(key, id) {
 const SEATS = ['niro', 'worldone', 'wichair', 'vox', 'khyn'];
 const zoneChoices = {
   work: [
-    ['desk', 'Bàn làm việc', ['sls470bench', 'sls470', 'sls-470-pro']],
-    ['chair', 'Ghế làm việc', SEATS]
+    ['desk', 'Bàn làm việc', ['sls470bench', 'sls470', 'sls-470-pro','fa5c-d-rectangle']],
+    ['chair', 'Ghế làm việc', [...SEATS,'anchor','hag-capisco-puls']]
   ],
   meet: [
     ['mtab', 'Bàn họp', ['kissen', 'lux', 'meeting', 'graph-table']],
@@ -925,6 +947,74 @@ const HOME_EXTRAS = {
   'us-pd': ['Tủ di động US-PD', 'US-PD pedestal'],
   'screen-fabric-1400': ['Vách ngăn bọc vải', 'Fabric desk screen']
 };
+// The middle option keeps the existing sample. An office bench serves two people.
+function workstationLevels() {
+  const sample=S.n===1?HOME_SUGGEST:SUGGEST;
+  const sets={
+    budget:['fa5c-d-rectangle','anchor'],
+    mid:[sample.desk[0],sample.chair[0]],
+    high:['sls470','worldone'],
+    outstanding:['sls470','hag-capisco-puls']
+  };
+  return Object.entries(sets).map(([key,[desk,chair]])=>{
+    const table=price(desk), seat=price(chair);
+    const cost=table && seat ? table/(desk==='sls470bench'?2:1)+seat : null;
+    const selected=S.pick.desk.length===1 && S.pick.desk[0]===desk &&
+      S.pick.chair.length===1 && S.pick.chair[0]===chair;
+    return {key,desk,chair,cost,selected};
+  });
+}
+function selectLevel(key) {
+  const level=workstationLevels().find(item=>item.key===key);
+  if(!level || level.selected) return false;
+  const {desk,chair}=level;
+  const affected=new Set([...S.pick.desk,...S.pick.chair,desk,chair]);
+  const prior={desk:S.pick.desk,chair:S.pick.chair,changes:[]};
+  // A chair shared with another room may have its own quantity adjustment.
+  for(const id of affected) {
+    const shared=['mchair','tchair','pchair'].some(k=>S.pick[k].includes(id));
+    if(!shared && Object.hasOwn(S.own,id)) {
+      prior.changes.push(['own',id,S.own[id]]);
+      delete S.own[id];
+    }
+    if((id===desk || id===chair) && Object.hasOwn(S.extra,id)) {
+      prior.changes.push(['extra',id,S.extra[id]]);
+      delete S.extra[id];
+    }
+  }
+  for(const slot of ['desk','chair']) {
+    if(S.split[slot]) prior.changes.push(['split',slot,S.split[slot]]);
+    delete S.split[slot];
+  }
+  rememberLayout({...layoutSettings(),workstation:prior});
+  S.pick.desk=[desk];
+  S.pick.chair=[chair];
+  return true;
+}
+function restoreWorkstation({desk,chair,changes}) {
+  Object.assign(S.pick,{desk,chair});
+  for(const [group,id,value] of changes) S[group][id]=value;
+}
+function forgetWorkstations() {
+  for(let i=previousLayouts.length-1;i>=0;i--) {
+    if(previousLayouts[i].workstation) previousLayouts.splice(i,1);
+  }
+}
+function displayLevels() {
+  const levels=workstationLevels();
+  const pair=level=>title(level.desk)+' + '+title(level.chair);
+  for(const level of levels) {
+    const button=$('levels').querySelector('[data-level="'+level.key+'"]');
+    button.setAttribute('aria-pressed',level.selected);
+    button.title=pair(level);
+    button.querySelector('span').textContent=level.cost?vnd(level.cost):tr('Liên hệ');
+  }
+  const current=levels.find(level=>level.selected);
+  const custom=S.pick.desk.length || S.pick.chair.length;
+  const text=current?pair(current):custom?(en?'Custom selection':'Bàn ghế tự chọn'):(en?'Choose a set or pick individual products.':'Chọn một bộ hoặc tự chọn từng sản phẩm.');
+  if($('levelModels').textContent!==text) $('levelModels').textContent=text;
+  $('undoLevel').hidden=!previousLayouts.at(-1)?.workstation;
+}
 // Preserve both drafts while comparing one workstation with an office.
 const drafts = new Map();
 function switchWorkspace(n) {
@@ -937,7 +1027,7 @@ function switchWorkspace(n) {
     Object.assign(finishes,prior.floors);
     if(S.n===n) return;
   } else {
-    Object.assign(S,{pick:Object.fromEntries(Object.keys(SUGGEST).map(k=>[k,[]])),sel:'work',show:{},clustered:true,leftSide:null,shift:100,extra:{}});
+    Object.assign(S,{pick:Object.fromEntries(Object.keys(SUGGEST).map(k=>[k,[]])),sel:'work',deskFinish:'oak',show:{},clustered:true,leftSide:null,shift:100,extra:{}});
     for(const [key,ids] of Object.entries(home?HOME_SUGGEST:SUGGEST)) S.pick[key]=[...ids];
   }
   Object.assign(S,{n,variant:0,q:{},own:{},split:{}});
@@ -1040,7 +1130,49 @@ const zoneIcons = {
 
 // Keep the controls mounted so a zone change preserves keyboard focus.
 $('tabs').innerHTML = Object.keys(Z).map(k => `<button type="button" data-z="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${zoneIcons[k]}"/></svg><span class="zoneName"></span><span class="zoneTotal" aria-hidden="true"></span></button>`).join('');
+const deskSketch=document.querySelector('.deskSketch');
+const sketchPath=deskSketch.getAttribute('src');
+function deskPalette() {
+  const group=$('deskPalette');
+  const visible=$('svg').querySelector('.deskSurface');
+  const isFa5c=S.pick.desk.includes('fa5c-d-rectangle');
+  const selected=visible ? deskTone(S.pick.desk[0]) : deskFinishes.oak;
+  const src=selected===deskFinishes.oak ? sketchPath : sketchPath+'#'+S.deskFinish;
+  if(deskSketch.getAttribute('src')!==src) deskSketch.setAttribute('src',src);
+  group.hidden=S.sel!=='work' || !visible;
+  if(group.hidden) return;
+  each('#deskPalette button', button=>{
+    const key=button.dataset.finish, tone=deskFinishes[key];
+    const name=tr(isFa5c && key==='oak'?'Vân gỗ':tone.name);
+    button.hidden=isFa5c && key==='grey';
+    button.style.setProperty('--surface',tone.fill);
+    button.title=name;
+    button.setAttribute('aria-label',name);
+    button.setAttribute('aria-pressed',tone===selected);
+    if(tone===selected) $('deskToneName').textContent=name;
+  });
+}
+function applyDeskFinish(key) {
+  S.deskFinish=key;
+  // Keep the map, the animated people and the budget in place while sampling.
+  each('#svg .deskSurface',rect=>{
+    const tone=deskTone(rect.closest('[data-p]').dataset.p);
+    rect.setAttribute('fill',tone.fill);
+    rect.setAttribute('stroke',tone.edge);
+    rect.parentElement.querySelector('.deskGrain')?.setAttribute('opacity',tone===deskFinishes.oak ? .28 : 0);
+  });
+  deskPalette();
+  $('undoPlan').disabled=!previousLayouts.length;
+  $('undoLevel').hidden=!previousLayouts.at(-1)?.workstation;
+}
+$('deskPalette').onclick=e=>{
+  const button=e.target.closest('button[data-finish]');
+  if(!button || button.hidden || button.getAttribute('aria-pressed')==='true') return;
+  rememberLayout({...layoutSettings(),deskFinish:S.deskFinish});
+  applyDeskFinish(button.dataset.finish);
+};
 function panel() {
+  deskPalette();
   $('homeSetup').hidden=$('homePlacement').hidden=S.n!==1;
   if(S.n===1) {
     $('deskMode').hidden=$('zoneCount').hidden=true;
@@ -1089,10 +1221,10 @@ function callout() {
   }).filter(Boolean);
   if (!small) list = list.sort((a, b) => elbow ? b.p[0] - a.p[0] : a.p[1] - b.p[1]);
   document.body.classList.toggle('nocall', !list.length);
-  const key = list.map(c => thumb(c.id)).join();
+  const key = list.map(c => c.id).join();
   if ($('calls').dataset.key !== key) {
     $('calls').dataset.key = key;
-    $('calls').innerHTML = list.map(c => { const name = PROD[c.id].n; return `<div class="call"><img src="${A + thumb(c.id)}.jpg" alt=""><span>${name}</span></div>`; }).join('');
+    $('calls').innerHTML = list.map(c => { const name = PROD[c.id].n; return `<div class="call">${photoTag(c.id)}<span>${name}</span></div>`; }).join('');
     if (!calm) [...$('calls').children].forEach(n => n.animate([{opacity: 0}, {opacity: 1}], {duration: 260}));
   }
   const m = list.length;
@@ -1245,7 +1377,7 @@ function showZoneProducts(state,key) {
   entries.forEach(([id,{qty}])=>{
     const fig=document.createElement('figure');
     const count=' × '+qty;
-    fig.innerHTML='<img src="'+A+thumb(id)+'.jpg" alt=""><figcaption>'+esc(title(id))+count+'</figcaption>';
+    fig.innerHTML=photoTag(id)+'<figcaption>'+esc(title(id))+count+'</figcaption>';
     group.append(fig);
   });
   if(calm) return;
@@ -1662,14 +1794,32 @@ function showMeasurements(l) {
   $('footprint').textContent=room;
   $('furnishing').textContent=items;
 }
+// Keep every model in the picker available locally, including older home products.
+const homeThumbnails=new Set(['sls770','sls1050','k10m','tori','at-chair','freedom','liberty','smart-chair','world-chair']);
 function productImage(id) {
   if(id==='m2pro') return 'assets/arm-card-m2pro-black.png';
-  if(id==='m2pro') return 'assets/arm-card-m2pro-black.png';
-  return PROD[id]?A + thumb(id) + '.jpg':window.tfwPlannerImages[id];
+  const thumb=chairArt[id]?.t || PROD[id]?.t || (homeThumbnails.has(id)?'t-'+id:null);
+  return thumb ? A+thumb+'.jpg' : window.tfwPlannerImages[id];
+}
+function photoTag(id) {
+  return '<img data-model="'+esc(id)+'" src="'+esc(productImage(id))+'" alt="">';
+}
+function recoverPhoto(event) {
+  const img=event.target, id=img.dataset?.model;
+  if(!id) return;
+  const backup=id==='sls470'?'assets/products/sls-670-desk-actiforce.jpg':window.tfwPlannerImages[id];
+  if(backup && backup!==img.getAttribute('src') && !img.dataset.retried) {
+    img.dataset.retried='1';
+    img.src=backup;
+    return;
+  }
+  img.style.visibility='hidden';
+  const frame=img.closest('.im');
+  if(frame) frame.dataset.unavailable=en?'Image unavailable':'Chưa tải được ảnh';
 }
 function budgetThumbnail(id) {
   const src=productImage(id);
-  return src && (src.startsWith('assets/') || (S.n===1 && homeSlot(id))) ? '<img src="' + esc(src) + '" alt="">' : '<i></i>';
+  return src && (src.startsWith('assets/') || (S.n===1 && homeSlot(id))) ? photoTag(id) : '<i></i>';
 }
 const subtotal=items=>items.reduce((sum,r)=>sum+(r.p||0)*r.q,0);
 function budgetDescription(row) {
@@ -1706,10 +1856,27 @@ function render(compareCost=false) {
   TOT = none ? tr('Chưa chọn sản phẩm') : !t && c ? tr('Liên hệ báo giá') : vnd(t); NOTE = none ? '' : !t && c ? tr('Giá sẽ được xác nhận theo lựa chọn.') : tr('Đã gồm 10% VAT, chưa gồm vận chuyển') + (c && !none ? (en ? ` and ${c} separately quoted item${c===1?'':'s'}` : ` và ${c} mẫu báo giá riêng`) : '');
   each('.tot', e => { e.textContent = TOT; }); each('.note', e => { e.textContent = NOTE; });
   budgetView(t,none);
+  displayLevels();
   showLinkedItems();
 }
 let TOT = '', NOTE = '';
+document.addEventListener('error',recoverPhoto,true);
+// Fetch the small desk images while the connection used to load the plan is available.
+for(const id of new Set([...zoneChoices.work[0][2],...HOME_MODELS.desk])) {
+  const preview=new Image();
+  preview.fetchPriority='low';
+  preview.src=productImage(id);
+}
 const LEFT = {desk: ['bàn làm việc', 'work'], chair: ['ghế làm việc', 'work'], mtab: ['bàn họp', 'meet'], mchair: ['ghế phòng họp', 'meet'], ttab: ['bàn training', 'train'], tchair: ['ghế training', 'train'], pod: ['chỗ tập trung', 'focus'], phone: ['phonebooth', 'phone'], booth: ['booth trao đổi', 'lounge'], ptab: ['bàn pantry', 'pantry'], pchair: ['ghế pantry', 'pantry']};
+$('levels').onclick=e=>{
+  const button=e.target.closest('[data-level]');
+  if(!button || !selectLevel(button.dataset.level)) return;
+  render(true);
+  if(!calm) lightZone($('svg').querySelector('svg'),'work',0,620);
+};
+$('undoLevel').onclick=()=>{
+  if(previousLayouts.at(-1)?.workstation) $('undoPlan').click();
+};
 $('sizes').onclick = e => { const b = e.target.closest('[data-n]'); if (b && S.n !== +b.dataset.n) {
     clearLayoutHistory();
     const n=+b.dataset.n;
@@ -1752,6 +1919,7 @@ boothShift.onchange=boothShift.onpointerup=boothShift.onpointercancel=boothShift
   if(boothDragStart && boothDragStart.shift!==S.shift)rememberLayout(boothDragStart);
   boothDragStart=null;
   $('undoPlan').disabled=!previousLayouts.length;
+  $('undoLevel').hidden=!previousLayouts.at(-1)?.workstation;
 };
 $('svg').onclick = pick; $('tabs').onclick = pick; $('zoneSelect').onchange=pick;
 $('zoneCount').onclick = e => {
@@ -1841,6 +2009,7 @@ $('list').onchange = e => {
   if(!row) return;
   const base=row.base??row.q;
   const v=Math.max(0,Math.min(row.extra?9999:base+300,Math.round(+e.target.value)||0));
+  if(homeSlot(id)) forgetWorkstations();
   if(row.extra){ if(v) S.extra[id]=v; else delete S.extra[id]; }
   else if(S.n===1){ if(v===0) toggle(homeSlot(id),id); }
   else if(!changeZoneCount(id,v-row.q)){
@@ -1863,6 +2032,7 @@ $('add').onsubmit = e => {
     render(true);
     return;
   }
+  if(homeSlot(hit)) forgetWorkstations();
   S.extra[hit] = (S.extra[hit] || 0) + 1; $('more').value = ''; $('addMsg').textContent = en ? `Added ${title(hit)}.` : `Đã thêm ${title(hit)}.`; render();
 };
 const planName=()=>S.n===1?tr('Góc làm việc tại nhà'):(en?`Office for ${S.n} people`:`Văn phòng ${S.n} người`);
@@ -1941,7 +2111,8 @@ function openOverview() {
       (r.own ? tr(' · Số lượng sửa tay') : '') + '</small><span>' +
       (r.p ? vnd(r.p * r.q) : tr('Liên hệ báo giá')) + '</span></div><strong>' + (r.floor ? amount(r) : '× ' + r.q) + '</strong>';
     const img = li.querySelector('img');
-    img.onerror = () => { img.style.visibility = 'hidden'; };
+    if(r.floor) img.onerror = () => { img.style.visibility = 'hidden'; };
+    else img.dataset.model=r.id;
     if (src) img.src = src;
     return li;
   }));
@@ -2054,7 +2225,17 @@ $('shufflePlan').onclick=()=>{
   rememberLayout();
   showLayout({variant:next});
 };
-$('undoPlan').onclick=()=>{ if(previousLayouts.length)showLayout(previousLayouts.pop()); };
+$('undoPlan').onclick=()=>{
+  const prior=previousLayouts.pop();
+  if(!prior) return;
+  if(prior.workstation) {
+    restoreWorkstation(prior.workstation);
+    render(true);
+    return;
+  }
+  if(prior.deskFinish) applyDeskFinish(prior.deskFinish);
+  else showLayout(prior);
+};
 function applyPlanLanguage(){
   document.documentElement.lang=en?'en':'vi';
   $('planLang').textContent=en?'VI':'EN';

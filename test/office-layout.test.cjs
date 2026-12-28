@@ -9,7 +9,7 @@ test('Office layout uses catalog prices and existing images',()=>{
  const ctx={window:{}};vm.runInNewContext(fs.readFileSync('dist/planner-prices.js','utf8'),ctx);
  for(const [id,price] of Object.entries(ctx.window.tfwPlannerPrices))assert.equal(price,catalog[id].price,id);
  const ids=[...js.matchAll(/^  '?([\w-]+)'?: \{n: /gm)].map(m=>m[1]);
- assert.equal(ids.length,27);
+ assert.equal(ids.length,30);
  const art=vm.runInNewContext(js.slice(js.indexOf('const chairArt ='),js.indexOf('const SIZES ='))+';chairArt');
  assert.ok(ctx2().niro.colourSchemes.some(s=>'niro-'+s.code.toLowerCase()===art.niro.t));
  for(const [id,item] of Object.entries(art))assert.ok(fs.existsSync('dist/assets/layout/'+item.t+'.jpg'),id);
@@ -171,9 +171,10 @@ test('Layout undo history is bounded and cleared on team changes or starting bla
  assert.equal(history.length,0);
 });
 
-test('Plan selects products and carpet collections without finish controls',()=>{
+test('Only desk tops offer a finish preview. Chairs and carpets still use product choices',()=>{
  const html=fs.readFileSync('dist/plan.html','utf8');
- assert.doesNotMatch(js+html,/data-chair=|data-top|colourClick|floorDesign|id="samples"/);
+ assert.doesNotMatch(js+html,/data-chair=|floorDesign|id="samples"/);
+ assert.deepEqual([...html.matchAll(/data-finish="(\w+)"/g)].map(m=>m[1]),['oak','white','grey']);
  const ctx={window:{}};
  vm.runInNewContext(fs.readFileSync('dist/carpet-colours.js','utf8'),ctx);
  for(const [id,designs] of Object.entries(ctx.window.carpetColours))assert.ok(fs.existsSync('dist/'+designs[0].colors[0].image),id);
@@ -370,6 +371,39 @@ test('Layout fits all seated workstations, keeps tours and walkers clear and dra
      assert.deepEqual([l.W,l.H,budget],base,context);
    }
  }
+});
+
+test('All worktops change together without recolouring other furniture or changing the estimate',()=>{
+  for(const n of [1,30,50,100,200,300]){
+    const api=planningGeometry();
+    api.S.n=n;
+    if(n===1)api.S.pick.desk=['sls470'];
+    const rows=api.count(api.draw());
+    const outlines=()=>api.svg().replace(/<rect class="deskSurface"[^>]+>|<path class="deskGrain"[^>]+>/g,'');
+    const initial=outlines();
+    for(const [key,fill] of Object.entries({white:'#ffffff',grey:'#cbd0d2',oak:'#ecdcc0'})){
+      api.S.deskFinish=key;
+      assert.deepEqual(api.count(api.draw()),rows);
+      const surfaces=[...api.svg().matchAll(/<rect class="deskSurface"[^>]*fill="([^"]+)"/g)];
+      assert.equal(surfaces.length,n);
+      assert.ok(surfaces.every(m=>m[1]===fill));
+      assert.equal(outlines(),initial);
+    }
+  }
+});
+test('FA5C-D previews wood grain or white only, and an empty layout has no surfaces',()=>{
+  const api=planningGeometry();
+  api.S.n=1;
+  api.S.pick.desk=['fa5c-d-rectangle'];
+  api.S.deskFinish='grey';
+  api.draw();
+  assert.match(api.svg(),/class="deskSurface"[^>]*fill="#ecdcc0"/);
+  api.S.deskFinish='white';
+  api.draw();
+  assert.match(api.svg(),/class="deskSurface"[^>]*fill="#ffffff"/);
+  api.S.pick.desk=[];
+  api.draw();
+  assert.doesNotMatch(api.svg(),/deskSurface|deskGrain/);
 });
 
 test('The home desk and chair fit both positions and leave the entry clear',()=>{

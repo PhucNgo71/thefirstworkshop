@@ -10,8 +10,16 @@
   <!-- Bench frame -->
   <path d="M76 76v49l5 2 4-2V80m35-20v44l5 2 4-2V60m108 48v50l5 2 4-2v-50m-58 20v52l5 2 4-2v-52" fill="#f8fcf7"/>
   <path d="M81 81v46m44-66v45m117 6v48m-49-26v48M84 91l104 50m8 2 40-20"/>
-  <path d="m67 74 58-28 127 61v5l-58 28-127-61Z" fill="#ecce9c"/>
-  <path d="m67 74 58-28 127 61-58 28Z" fill="#fff0d5"/>
+  <style>
+    #white:target .edge {fill:#dde3e4}
+    #white:target .surface {fill:#fff}
+    #grey:target .edge {fill:#a5aeb1}
+    #grey:target .surface {fill:#cbd0d2}
+  </style>
+  <g id="white"><g id="grey">
+    <path class="edge" d="m67 74 58-28 127 61v5l-58 28-127-61Z" fill="#ecce9c"/>
+    <path class="surface" d="m67 74 58-28 127 61-58 28Z" fill="#fff0d5"/>
+  </g></g>
   <path d="M194 135v5"/>
   <path d="M125 46V24q0-6 6-3l115 55q6 3 6 9v22Z" fill="#a6cdb5"/>
   <path d="m131 28 114 54" stroke="#f4fff0" stroke-dasharray="2 5" stroke-width="1.2"/>

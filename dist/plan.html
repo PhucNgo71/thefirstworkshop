@@ -36,6 +36,22 @@
         <button type="button" data-n="300">300</button>
       </div>
     </div>
+    <div class="workBudget">
+      <div class="levelHead">
+        <span id="levelLabel">Mức đầu tư</span>
+        <span id="levelUnit">Bàn ghế cho mỗi người · Đã gồm VAT</span>
+      </div>
+      <div id="levels" role="group" aria-labelledby="levelLabel" aria-describedby="levelUnit">
+        <button type="button" data-level="budget"><b lang="en">Budget</b><span></span></button>
+        <button type="button" data-level="mid"><b lang="en">Mid End</b><span></span></button>
+        <button type="button" data-level="high"><b lang="en">High End</b><span></span></button>
+        <button type="button" data-level="outstanding"><b lang="en">Outstanding</b><span></span></button>
+      </div>
+      <div class="levelDetail">
+        <span id="levelModels" role="status"></span>
+        <button type="button" id="undoLevel" hidden>Hoàn tác</button>
+      </div>
+    </div>
   </div>
   <section class="budgetStrip" aria-label="Dự toán">
     <div class="budgetHead">
@@ -81,6 +97,12 @@
     <div id="deskMode" class="modeGroup" role="group" aria-label="Bố trí bàn">
       <button id="clusters" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h7v7H2zM12 2h6v7h-6zM2 12h7v6H2zM12 12h6v6h-6z"/></svg>Theo nhóm</button>
       <button id="rowsMode" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 3h18v5H1zM1 12h18v5H1z"/></svg>Theo dãy</button>
+    </div>
+    <div id="deskPalette" role="group" aria-label="Xem thử màu mặt bàn" hidden>
+      <div><span>Màu mặt bàn</span><strong id="deskToneName" aria-live="polite"></strong></div>
+      <button type="button" data-finish="oak" aria-controls="svg"></button>
+      <button type="button" data-finish="white" aria-controls="svg"></button>
+      <button type="button" data-finish="grey" aria-controls="svg"></button>
     </div>
     <div id="zoneCount" hidden></div>
     <div id="boothControls" class="modeGroup" role="group" aria-label="Phía đặt phonebooth" hidden>
