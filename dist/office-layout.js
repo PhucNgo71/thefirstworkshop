@@ -33,8 +33,16 @@ const dictionary = {
   "Mặt bằng": "Floor plan",
   "Về dự toán mẫu": "Reset to sample estimate",
   "Chọn sản phẩm": "Choose products",
-  "Chọn khu trên sơ đồ, sau đó chọn bộ sưu tập thảm. Khu làm việc gồm cả lối đi và phonebooth.": "Select a zone on the plan, then choose a carpet collection. The work area includes aisles and phone booths.",
-  "Bộ sưu tập": "Collection",
+  "Khu làm việc gồm cả lối đi và buồng gọi.": "The work area includes aisles and phone booths.",
+  "Bộ sưu tập": "Collections",
+  "Bộ sưu tập trước": "Previous collections",
+  "Bộ sưu tập tiếp theo": "Next collections",
+  "Họa tiết": "Pattern",
+  "Màu thảm": "Carpet colours",
+  "Tìm theo tên hoặc mã màu": "Search by colour name or code",
+  "Tìm tên hoặc mã màu": "Colour name or code",
+  "Không tìm thấy màu phù hợp. Hãy thử tên hoặc mã khác.": "No matching colours. Try a different name or code.",
+  "Xem trên sơ đồ": "View on plan",
   "Thiết kế": "Design",
   "Áp dụng cho toàn sàn": "Apply to all zones",
   "Bỏ thảm khu này": "Remove carpet from this zone",
@@ -640,16 +648,23 @@ function floorAreas(l) {
 }
 const sqm = q => q.toLocaleString(locale(),{maximumFractionDigits:2}) + ' m²';
 const amount = r => r.floor ? sqm(r.q) : r.q;
+function carpetFinish(id,designIndex=0,colourIndex=0) {
+  const pattern=carpets[id]?.[designIndex];
+  const swatch=pattern?.colors?.[colourIndex];
+  if(!swatch?.image) return null;
+  return {id,designIndex,colourIndex,design:pattern.design.split(' - ').at(-1),name:swatch.name,image:swatch.image};
+}
 function floorRows(l) {
   const groups = new Map();
   for (const [k,size] of floorAreas(l)) {
     const f = finishes[k];
     if (!f) continue;
-    if (!groups.has(f.id)) groups.set(f.id,{id:f.id, floor:f.image, q:0, places:[]});
-    const row = groups.get(f.id), m = size/1e6;
+    // One line per finish. Some swatches in the same collection share a product code.
+    if (!groups.has(f.image)) groups.set(f.image,{id:f.id, floor:f.image, q:0, places:[]});
+    const row = groups.get(f.image), m = size/1e6;
     row.q += m;
     row.places.push(Z[k] + ' ' + sqm(m));
-    row.note = row.places.join(', ');
+    row.note = [f.design,f.name,row.places.join(', ')].join(' · ');
   }
   return [...groups.values()];
 }
@@ -664,29 +679,215 @@ function floorLayer(l) {
   }).join('');
 }
 const zoneKey = () => S.sel === 'phone' ? 'work' : S.sel;
-const collection = $('floorCollection');
-function applyCarpet(id) {
-  const preview = carpets[id]?.[0]?.colors[0];
-  if (!preview) return;
-  finishes[zoneKey()] = {id, image:preview.image};
+const floorPicker=$('floorPicker'), rail=$('floorCollections'), colours=$('floorColours');
+const floorSearch=$('floorSearch'), patterns=$('floorPatterns');
+const coverPhotos={
+  retrofit:'retrofit-catalogue.jpg','building-blocks':'building-blocks-room-5.webp',
+  'natural-supply':'natural-supply-brochure-1.jpg',airborn:'airborn-room-0.webp',
+  'heavy-meta':'heavy-meta-brochure-1.jpg','living-facades':'living-facades-catalogue.jpg',
+  patina:'patina-room-0.webp','moments-in-time':'moments-in-time-catalogue.jpg',
+  'pattern-play':'pattern-play-catalogue.jpg',coastline:'coastline-2.jpg',passage:'passage-1.png',
+  'topography-2':'topography-2-1.webp','warp-weft':'warp-weft-7.webp',revelation:'revelation-3.webp',
+  'salt-lake':'salt-lake-8.webp','divided-glass':'divided-glass-34.webp'
+};
+const floorIds=[...new Set([...Object.keys(coverPhotos),...Object.keys(carpets)])].filter(id=>carpetFinish(id));
+const carpetName=id=>title(id).replace(/ Collection$/i,'');
+const splitColour=name=>[name.slice(0,name.indexOf(' ')),name.slice(name.indexOf(' ')+1)];
+function applyCarpet(id,designIndex,colourIndex) {
+  const finish=carpetFinish(id,designIndex,colourIndex);
+  if(!finish) return;
+  finishes[zoneKey()]=finish;
   render();
   unfoldFloor();
+  $('floorFeedback').textContent=Z[zoneKey()]+' · '+carpetName(id)+' · '+finish.design+' · '+finish.name;
 }
-collection.onchange = () => applyCarpet(collection.value);
+function railControls() {
+  const expanded=rail.classList.contains('expanded'), canScroll=rail.scrollWidth>rail.clientWidth+2;
+  $('floorExpand').textContent=expanded?(en?'Show less':'Thu gọn'):(en?'View all':'Xem tất cả')+' ('+floorIds.length+')';
+  $('floorExpand').setAttribute('aria-expanded',expanded);
+  $('floorExpand').hidden=!expanded&&!canScroll;
+  $('floorPrev').hidden=$('floorNext').hidden=expanded||!canScroll;
+  $('floorPrev').disabled=rail.scrollLeft<=2;
+  $('floorNext').disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2;
+}
+function revealCollection() {
+  const active=rail.querySelector('[aria-pressed=true]');
+  if(active&&!rail.classList.contains('expanded')) {
+    const card=active.getBoundingClientRect(), bounds=rail.getBoundingClientRect();
+    if(card.left<bounds.left-1 || card.right>bounds.right+1)
+      rail.scrollLeft+=card.left-bounds.left-(bounds.width-card.width)/2;
+  }
+  railControls();
+}
+function fillCollections() {
+  if(rail.childElementCount) return;
+  rail.innerHTML=floorIds.map(id=>{
+    const image=coverPhotos[id]?'assets/products/milliken-'+coverPhotos[id]:carpetFinish(id).image;
+    return `<button type="button" data-collection="${esc(id)}" aria-pressed="false"><img src="${esc(image)}" loading="lazy" alt=""><span>${esc(carpetName(id))}</span></button>`;
+  }).join('');
+}
+// Show whole rows without a second vertical scroll area inside the page.
+function limitColours() {
+  if(colours.hidden||!colours.clientWidth) return;
+  const more=$('floorMore'), count=colours.childElementCount;
+  const limit=2*getComputedStyle(colours).gridTemplateColumns.split(' ').length;
+  const expanded=more.getAttribute('aria-expanded')==='true';
+  for(let i=0;i<count;i++) colours.children[i].hidden=!expanded && i>=limit;
+  more.hidden=count<=limit;
+  more.textContent=expanded?(en?'Show fewer colours':'Thu gọn bảng màu'):
+    (en?'View all '+count+' colours':'Xem tất cả '+count+' màu');
+}
+$('floorMore').onclick=()=>{
+  const more=$('floorMore'), expanding=more.getAttribute('aria-expanded')!=='true';
+  const firstHidden=colours.querySelector('[hidden]');
+  more.setAttribute('aria-expanded',expanding);
+  limitColours();
+  if(expanding) firstHidden?.focus({preventScroll:true});
+  else if(colours.getBoundingClientRect().top<0) $('floorPalette').scrollIntoView({block:'start'});
+};
+function renderColours(f) {
+  const query=floorSearch.value.toLowerCase().trim();
+  const key=[f.id,query?'all':f.designIndex,query].join(':');
+  if(colours.dataset.key!==key) {
+    const tiles=[];
+    carpets[f.id].forEach((group,d)=>{
+      if(!query && d!==f.designIndex) return;
+      group.colors.forEach((colour,c)=>{
+        const swatch=carpetFinish(f.id,d,c);
+        if(query && !(swatch.name+' '+swatch.design).toLowerCase().includes(query)) return;
+        const [code,name]=splitColour(swatch.name);
+        const desc=esc(swatch.design+' · '+swatch.name);
+        tiles.push(`<button type="button" data-pattern="${d}" data-colour="${c}" aria-label="${desc}" title="${desc}">
+          <img src="${esc(swatch.image)}" loading="lazy" alt=""><span>${esc(name)}</span><small>${esc(code)}</small></button>`);
+      });
+    });
+    colours.innerHTML=tiles.join('');
+    colours.dataset.key=key;
+    $('floorEmpty').hidden=tiles.length>0;
+    colours.hidden=!tiles.length;
+    colours.style.setProperty('--matches',tiles.length);
+    $('floorMore').setAttribute('aria-expanded',false);
+    limitColours();
+  }
+  for(const tile of colours.children) {
+    const chosen=+tile.dataset.pattern===f.designIndex && +tile.dataset.colour===f.colourIndex;
+    tile.setAttribute('aria-pressed',chosen);
+  }
+}
+function renderPalette(f) {
+  $('floorTexture').src=f.image;
+  const [code,name]=splitColour(f.name);
+  $('floorColourName').textContent=name;
+  $('floorColourCode').textContent=code;
+  $('floorName').textContent=carpetName(f.id);
+  if(patterns.dataset.collection!==f.id) {
+    patterns.innerHTML=carpets[f.id].map((group,i)=>
+      `<button type="button" data-pattern="${i}">${esc(group.design.split(' - ').at(-1))}</button>`).join('');
+    patterns.dataset.collection=f.id;
+  }
+  for(const button of patterns.children) button.setAttribute('aria-pressed',+button.dataset.pattern===f.designIndex);
+  patterns.hidden=patterns.childElementCount<2;
+  renderColours(f);
+}
 function floorPanel(l) {
-  const k = zoneKey(), z = floorAreas(l).get(k), f = finishes[k];
-  $('floorPicker').hidden = !z;
+  const k=zoneKey(), sizes=floorAreas(l), z=sizes.get(k), f=finishes[k];
+  floorPicker.hidden=!z;
+  if(!z) return;
+  const previews=f?[f]:[carpetFinish('retrofit'),carpetFinish('patina',0,3),carpetFinish('natural-supply',0,2)];
+  $('floorLabel').innerHTML='<span class="mini">'+previews.filter(Boolean).map(c=>'<img alt="" src="'+esc(c.image)+'">').join('')+
+    '</span><span><b>'+tr('Thảm')+' · '+Z[k]+'</b><small>'+sqm(z/1e6)+(f?' · '+esc(carpetName(f.id)+' · '+f.name):tr(' · Chọn bộ sưu tập'))+'</small></span>';
+  if(!floorPicker.open) return;
+  fillCollections();
+  const zones=$('floorZones');
+  zones.hidden=l.home;
+  if(!l.home) {
+    const keys=Object.keys(Z).filter(key=>sizes.has(key));
+    if(zones.dataset.keys!==keys.join()) {
+      zones.innerHTML=keys.map(key=>`<button type="button" data-area="${key}"><span></span></button>`).join('');
+      zones.dataset.keys=keys.join();
+    }
+    for(const button of zones.children) {
+      const area=button.dataset.area;
+      button.setAttribute('aria-pressed',area===k);
+      button.firstElementChild.textContent=Z[area];
+      button.title=Z[area]+' · '+sqm(sizes.get(area)/1e6)+(finishes[area]?' · '+finishes[area].name:'');
+      button.classList.toggle('hasFinish',!!finishes[area]);
+    }
+  }
+  $('floorWorkNote').hidden=l.home||k!=='work';
   $('clearFloor').textContent=l.home?(en?'Remove carpet':'Bỏ thảm'):tr('Bỏ thảm khu này');
-  if (!z) return;
-  const previews = f ? [f] : [carpets.retrofit[0].colors[0],carpets.patina[0].colors[3],carpets['natural-supply'][0].colors[2]];
-  $('floorLabel').innerHTML = '<span class="mini">' + previews.map(c=>'<img alt="" src="'+esc(c.image)+'">').join('')+'</span><span><b>'+tr('Thảm')+' · '+Z[k]+'</b><small>'+sqm(z/1e6)+(f?' · '+esc(title(f.id)):tr(' · Chọn bộ sưu tập'))+'</small></span>';
-  $('clearFloor').disabled = $('allFloor').disabled = !f;
-  collection.innerHTML = '<option value="" disabled>'+(en?'Choose a collection':'Chọn bộ sưu tập')+'</option>' +
-    Object.keys(carpets).map(id => '<option value="'+esc(id)+'">'+esc(title(id))+'</option>').join('');
-  collection.value = f?.id || '';
+  $('floorActions').hidden=$('floorPalette').hidden=!f;
+  $('allFloor').disabled=!!f&&[...sizes.keys()].every(area=>finishes[area]?.image===f.image);
+  const context=k+':'+(f?.id||'');
+  if(rail.dataset.context!==context) {
+    floorSearch.value='';
+    rail.dataset.context=context;
+    for(const button of rail.children) button.setAttribute('aria-pressed',button.dataset.collection===f?.id);
+    revealCollection();
+  }
+  if(f) renderPalette(f);
+  railControls();
 }
-$('clearFloor').onclick = () => { delete finishes[zoneKey()]; render(); };
-$('allFloor').onclick = () => { for (const z of areas(LAY)) finishes[z.k] = finishes[zoneKey()]; render(); unfoldFloor(true); };
+floorPicker.ontoggle=()=>{ if(floorPicker.open) floorPanel(LAY); };
+rail.onscroll=railControls;
+new ResizeObserver(()=>{if(floorPicker.open) {revealCollection();limitColours();}}).observe(rail);
+$('floorExpand').onclick=()=>{
+  rail.classList.toggle('expanded');
+  revealCollection();
+};
+for(const [id,dir] of [['floorPrev',-1],['floorNext',1]]) $(id).onclick=()=>{
+  const step=rail.children[1].offsetLeft-rail.children[0].offsetLeft;
+  rail.scrollBy({left:dir*step*Math.max(1,Math.round(rail.clientWidth/step)),behavior:calm?'instant':'smooth'});
+};
+rail.onclick=e=>{
+  const button=e.target.closest('button');
+  if(!button) return;
+  const id=button.dataset.collection;
+  const expanded=rail.classList.contains('expanded');
+  rail.classList.remove('expanded');
+  if(finishes[zoneKey()]?.id!==id) applyCarpet(id);
+  revealCollection();
+  if(expanded && rail.getBoundingClientRect().top<0) rail.scrollIntoView({block:'start',behavior:calm?'instant':'smooth'});
+};
+patterns.onclick=e=>{
+  const button=e.target.closest('button'),f=finishes[zoneKey()];
+  if(!button||!f) return;
+  floorSearch.value='';
+  if(+button.dataset.pattern!==f.designIndex) applyCarpet(f.id,+button.dataset.pattern);
+  else renderColours(f);
+};
+floorSearch.oninput=()=>renderColours(finishes[zoneKey()]);
+colours.onclick=e=>{
+  const button=e.target.closest('button'),f=finishes[zoneKey()];
+  if(!button||!f) return;
+  const {pattern,colour}=button.dataset;
+  if(+pattern===f.designIndex && +colour===f.colourIndex) return;
+  applyCarpet(f.id,+pattern,+colour);
+};
+$('floorZones').onclick=e=>{
+  const button=e.target.closest('button');
+  if(!button||button.dataset.area===zoneKey()) return;
+  const top=floorPicker.getBoundingClientRect().top;
+  S.sel=button.dataset.area;
+  render();
+  window.scrollBy({top:floorPicker.getBoundingClientRect().top-top,behavior:'instant'});
+};
+$('clearFloor').onclick=()=>{
+  delete finishes[zoneKey()];
+  render();
+  $('floorFeedback').textContent=en?'Carpet removed.':'Đã bỏ thảm.';
+  $('floorLabel').focus({preventScroll:true});
+};
+$('allFloor').onclick=()=>{
+  for(const z of areas(LAY)) finishes[z.k]=finishes[zoneKey()];
+  render();
+  unfoldFloor(true);
+  $('floorFeedback').textContent=en?'Carpet applied to all zones.':'Đã áp dụng cho toàn sàn.';
+};
+$('viewFloor').onclick=()=>{
+  $('svg').scrollIntoView({block:'center',behavior:calm?'instant':'smooth'});
+  unfoldFloor();
+};
 
 // Sliding glass doors leave a clear approach on both sides of the opening.
 function glassRoom(x,w,h,island=false){
@@ -1080,9 +1281,9 @@ function loadProductLink(params) {
   for (const id of ids) {
     if (Object.hasOwn(carpets, id)) {
       const area = preferred && preferred !== 'phone' ? preferred : 'work';
-      const image = carpets[id][0]?.colors[0]?.image;
-      if (!image || finishes[area]) continue;
-      finishes[area] = {id, image};
+      const finish = carpetFinish(id);
+      if (!finish || finishes[area]) continue;
+      finishes[area] = finish;
       linked.push(id);
       continue;
     }
@@ -2036,7 +2237,12 @@ $('add').onsubmit = e => {
   e.preventDefault(); const s = $('more').value.trim().toLowerCase(); if (!s) return;
   const ids = Object.keys(NAMES), hit = ids.find(id => NAMES[id].toLowerCase() === s) || ids.filter(id => NAMES[id].toLowerCase().includes(s))[0];
   if (!hit) { $('addMsg').textContent = tr('Không có sản phẩm này trong danh mục.'); return; }
-  if (carpets[hit]) { $('floorPicker').open = true; applyCarpet(hit); collection.focus(); return; }
+  if (carpets[hit]) {
+    $('floorPicker').open=true;
+    applyCarpet(hit);
+    $('floorCollections').querySelector('[aria-pressed=true]')?.focus();
+    return;
+  }
   const row = rows.find(r => r.id === hit && !r.extra);
   if (row) { $('addMsg').textContent = en ? `${title(hit)} is already listed. Change the quantity above.` : `${title(hit)} đã có trong danh sách, hãy sửa số lượng ở trên.`; return; }
   if(S.n===1 && homeSlot(hit)) {
@@ -2367,6 +2573,7 @@ const teamSize=Number(params.get('team'));
 if(Object.hasOwn(SIZES,teamSize)) S.n=teamSize;
 for(const [key,ids] of Object.entries(S.n===1?HOME_SUGGEST:SUGGEST)) S.pick[key]=[...ids];
 const linkedItems=loadProductLink(params);
+if(location.hash==='#floorPicker') floorPicker.open=true;
 applyPlanLanguage();
 buildScene($('svg').querySelector('svg'));
 })();

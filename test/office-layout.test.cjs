@@ -171,13 +171,64 @@ test('Layout undo history is bounded and cleared on team changes or starting bla
  assert.equal(history.length,0);
 });
 
-test('Only desk tops offer a finish preview. Chairs and carpets still use product choices',()=>{
+test('The visual carpet chooser is separate from desktop finishes and chair choices',()=>{
  const html=fs.readFileSync('dist/plan.html','utf8');
- assert.doesNotMatch(js+html,/data-chair=|floorDesign|id="samples"/);
+ assert.doesNotMatch(js+html,/data-chair=/);
  assert.deepEqual([...html.matchAll(/data-finish="(\w+)"/g)].map(m=>m[1]),['oak','white','grey']);
- const ctx={window:{}};
+ for(const id of ['floorCollections','floorPatterns','floorColours','floorSearch'])assert.ok(html.includes('id="'+id+'"'),id);
+});
+
+function carpetPicker(){
+ const ctx={window:{},locale:()=>'en-GB',Z:{work:'Work area',meet:'Meeting room'}};
  vm.runInNewContext(fs.readFileSync('dist/carpet-colours.js','utf8'),ctx);
- for(const [id,designs] of Object.entries(ctx.window.carpetColours))assert.ok(fs.existsSync('dist/'+designs[0].colors[0].image),id);
+ const code=js.slice(js.indexOf('const carpets ='),js.indexOf('function floorLayer('))+
+   js.slice(js.indexOf('const subtotal='),js.indexOf('\n',js.indexOf('const subtotal=')));
+ return vm.runInNewContext(code+';({carpets,carpetFinish,finishes,floorRows,subtotal})',ctx);
+}
+
+test('Every carpet design and colour resolves to its own named local swatch',()=>{
+ const {carpets,carpetFinish}=carpetPicker();
+ for(const [id,designs] of Object.entries(carpets)){
+   assert.equal(carpetFinish(id).image,designs[0].colors[0].image);
+   for(const [i,group] of designs.entries())for(const [j,colour] of group.colors.entries()){
+     const finish=carpetFinish(id,i,j);
+     assert.equal(finish.id,id);
+     assert.equal(finish.name,colour.name);
+     assert.equal(finish.image,colour.image);
+     assert.ok(fs.existsSync('dist/'+finish.image),finish.image);
+   }
+ }
+ assert.equal(carpetFinish('divided-glass',1,1).design,'Cascade');
+ for(const args of [['unknown'],['divided-glass',-1],['divided-glass',0,-1],['divided-glass',0,999]]){
+   assert.equal(carpetFinish(...args),null);
+ }
+});
+
+test('Estimates combine matching carpet swatches, split different colours and keep carpet quote-only',()=>{
+ const {carpetFinish,finishes,floorRows,subtotal}=carpetPicker();
+ const plan={W:6000,H:4000,zones:[{k:'meet',w:2000,h:2000},{k:'meet',w:2000,h:1000}]};
+ finishes.work=carpetFinish('divided-glass',0,0);
+ finishes.meet=carpetFinish('divided-glass',0,1);
+ const rows=floorRows(plan);
+ assert.equal(rows.length,2);
+ for(const [key,area,label] of [['work',18,'Work area'],['meet',6,'Meeting room']]){
+   const row=rows.find(r=>r.floor===finishes[key].image);
+   assert.equal(row.id,'divided-glass');
+   assert.equal(row.q,area);
+   assert.ok(row.note.includes(finishes[key].name));
+   assert.ok(row.note.includes(label));
+   assert.ok(row.note.includes(area+' m²'));
+   assert.ok(!row.p);
+ }
+ assert.equal(subtotal(rows),0);
+ finishes.meet=carpetFinish('divided-glass',0,0);
+ const combined=floorRows(plan);
+ assert.equal(combined.length,1);
+ assert.equal(combined[0].q,plan.W*plan.H/1e6);
+ assert.match(combined[0].note,/Work area/);
+ assert.match(combined[0].note,/Meeting room/);
+ delete finishes.meet;
+ assert.equal(floorRows(plan)[0].q,18);
 });
 
 test('Planner header covers every layout size and zone and loads the desk illustration',()=>{

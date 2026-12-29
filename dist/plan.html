@@ -148,11 +148,47 @@
 <section class="opts" id="opts" aria-label="Chọn sản phẩm"></section>
 <details id="floorPicker">
 <summary id="floorLabel"></summary>
-<p>Chọn khu trên sơ đồ, sau đó chọn bộ sưu tập thảm. Khu làm việc gồm cả lối đi và phonebooth.</p>
-<label>Bộ sưu tập<select id="floorCollection"></select></label>
-<button id="allFloor" type="button">Áp dụng cho toàn sàn</button>
-<button id="clearFloor" type="button">Bỏ thảm khu này</button>
-<p>Màu và họa tiết minh họa. Diện tích ước tính chưa gồm hao hụt. Thảm được báo giá riêng.</p>
+<div class="floorBody">
+  <div id="floorZones" role="group" aria-label="Khu vực"></div>
+  <div class="floorHeading">
+    <h3 id="floorCollectionsTitle">Bộ sưu tập</h3>
+    <button type="button" id="floorExpand" aria-expanded="false" aria-controls="floorCollections"></button>
+    <button type="button" id="floorPrev" aria-label="Bộ sưu tập trước" aria-controls="floorCollections"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" id="floorNext" aria-label="Bộ sưu tập tiếp theo" aria-controls="floorCollections"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div id="floorCollections" role="group" aria-labelledby="floorCollectionsTitle"></div>
+  <div id="floorPalette" hidden>
+    <figure>
+      <img id="floorTexture" alt="">
+      <figcaption><b id="floorColourName"></b><span id="floorColourCode"></span></figcaption>
+    </figure>
+    <div class="floorOptions">
+      <div class="floorHeader">
+        <h3 id="floorName"></h3>
+        <label class="floorFilter">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+          <input type="search" id="floorSearch" aria-label="Tìm theo tên hoặc mã màu" placeholder="Tìm tên hoặc mã màu" autocomplete="off">
+        </label>
+      </div>
+      <div id="floorPatterns" role="group" aria-label="Họa tiết"></div>
+      <div id="floorColours" role="group" aria-label="Màu thảm"></div>
+      <button type="button" id="floorMore" hidden aria-expanded="false" aria-controls="floorColours"></button>
+      <div id="floorEmpty" hidden>Không tìm thấy màu phù hợp. Hãy thử tên hoặc mã khác.</div>
+    </div>
+  </div>
+  <div class="floorFooter">
+    <div class="floorNote">
+      <span id="floorWorkNote">Khu làm việc gồm cả lối đi và buồng gọi.</span>
+      <span>Màu và họa tiết minh họa. Diện tích ước tính chưa gồm hao hụt. Thảm được báo giá riêng.</span>
+    </div>
+    <div id="floorActions" hidden>
+      <button id="clearFloor" type="button">Bỏ thảm khu này</button>
+      <button id="allFloor" type="button">Áp dụng cho toàn sàn</button>
+      <button id="viewFloor" type="button">Xem trên sơ đồ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+    </div>
+  </div>
+  <span id="floorFeedback" class="floorFeedback" role="status"></span>
+</div>
 </details>
 <section class="sum" id="sum">
 <div class="sumh"><h2>Sản phẩm đã chọn</h2><p>Kích thước phòng, bàn ghế và lối đi trên sơ đồ là ước tính. thefirstworkshop sẽ kiểm tra lại theo cấu hình và mặt bằng thực tế.</p></div>
