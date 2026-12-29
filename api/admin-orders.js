@@ -1,6 +1,7 @@
 const {authenticate, privateHeaders, ORIGIN} = require('../server/admin-auth.cjs');
 const {orderReader, AdminError} = require('../server/admin-orders.cjs');
-function createHandler({auth = authenticate, reader = orderReader(), origin = ORIGIN} = {}) {
+const {planInquiries} = require('../server/plan-inquiries.cjs');
+function createHandler({auth = authenticate, reader = orderReader(), inquiries = planInquiries(), origin = ORIGIN} = {}) {
   return async function handler(req, res) {
     privateHeaders(res);
     if (!['GET', 'PATCH'].includes(req.method)) {res.setHeader('Allow', 'GET, PATCH'); return res.status(405).json({error: 'METHOD_NOT_ALLOWED'});}
@@ -16,6 +17,7 @@ function createHandler({auth = authenticate, reader = orderReader(), origin = OR
         return res.status(200).json(await reader.updateStatus(input, user));
       }
       if (req.query?.session === '1') return res.status(200).json({user});
+      if (req.query?.view === 'plan-inquiries') return res.status(200).json(await inquiries.list(req.query.cursor));
       if (req.query?.id !== undefined) return res.status(200).json(await reader.detail(req.query.id));
       return res.status(200).json(await reader.list(req.query?.cursor));
     } catch (error) {

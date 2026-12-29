@@ -173,11 +173,36 @@
 <dialog id="dlg" aria-labelledby="dh">
 <div class="sheet">
 <div class="qh"><img src="assets/TFW%20logo%20BLACK.png" alt="thefirstworkshop"><div><h2 id="dh">Báo giá tạm tính</h2><span id="qdate"></span></div></div>
-<div class="who"><label>Khách hàng<input id="qcus" autocomplete="organization" placeholder="Tên hoặc công ty"></label><label>Điện thoại hoặc email<input id="qtel" autocomplete="off" placeholder="Để thefirstworkshop liên hệ lại"></label><label>Người tư vấn<input id="qby" autocomplete="off" placeholder="Nếu đã có"></label></div>
+<section class="bulkQuote" id="bulkQuote" aria-labelledby="bulkTitle">
+  <div class="bulkIntro">
+    <div>
+      <h3 id="bulkTitle">Bạn cần mua số lượng lớn?</h3>
+      <p>Để lại số điện thoại và email hoặc <a href="https://zalo.me/84977849131" target="_blank" rel="noopener noreferrer">liên hệ qua Zalo</a> để nhận báo giá B2B.</p>
+    </div>
+    <button type="button" id="bulkToggle" aria-controls="bulkForm" aria-expanded="false">Để lại thông tin</button>
+  </div>
+  <form id="bulkForm" hidden method="post" novalidate>
+    <div class="bulkFields">
+      <label>Số điện thoại<input type="tel" id="bulkPhone" maxlength="40" autocomplete="tel" required></label>
+      <label>Email<input type="email" id="bulkEmail" maxlength="254" autocomplete="email" required></label>
+    </div>
+    <label class="bulkConsent"><input id="bulkConsent" type="checkbox" required>
+      <span>Tôi đồng ý để thefirstworkshop lưu thông tin liên hệ, quy mô văn phòng và danh sách sản phẩm để tư vấn giá B2B. <a href="/privacy" target="_blank" rel="noopener noreferrer">Chính sách bảo mật</a></span>
+    </label>
+    <div class="bulkActions">
+      <button type="submit" id="bulkSubmit">Gửi yêu cầu</button>
+      <span id="bulkError" role="alert"></span>
+    </div>
+  </form>
+  <p id="bulkResult" role="status" tabindex="-1"></p>
+</section>
+<button id="personalize" type="button" aria-controls="quoteInfo" aria-expanded="false">Thông tin trên báo giá (tùy chọn)</button>
+<div class="who" id="quoteInfo" hidden><label>Khách hàng<input id="qcus" autocomplete="organization" placeholder="Tên hoặc công ty"></label><label>Điện thoại hoặc email<input id="qtel" autocomplete="off" placeholder="Điện thoại hoặc email"></label><label>Người tư vấn<input id="qby" autocomplete="off" placeholder="Nếu đã có"></label></div>
 <div id="qplan"></div>
 <table><thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody id="qrows"></tbody></table>
 <div class="qsum" id="qsum"></div>
 <p class="qn">Đây là báo giá tạm tính của thefirstworkshop. Đơn giá đã gồm 10% VAT. Chưa gồm vận chuyển và các mẫu ghi "Liên hệ". Mặt bằng chỉ để tham khảo. thefirstworkshop sẽ xác nhận giá và thời gian giao hàng.</p>
+<p class="bulkPrint">Mua số lượng lớn? Liên hệ thefirstworkshop để nhận báo giá B2B. <a href="tel:+84909368571">+84 909 368 571</a> · <a href="mailto:hi@tfw.space">hi@tfw.space</a></p>
 </div>
 <div class="acts"><a id="zalo" href="https://zalo.me/84977849131" target="_blank" rel="noopener">Gửi cho thefirstworkshop qua Zalo</a><a id="mail" href="mailto:hi@tfw.space">Gửi email cho thefirstworkshop</a><button type="button" class="plain" id="print">In hoặc lưu PDF</button><button type="button" class="plain" id="copy">Sao chép</button><button type="button" class="plain" id="close">Đóng</button><p id="sent" role="status">Khi bấm Zalo, nội dung được chép sẵn, bạn chỉ cần dán vào khung chat.</p></div>
 </dialog>

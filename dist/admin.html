@@ -20,6 +20,15 @@
   <section id="dashboard" hidden>
     <div class="page-heading"><div><p class="eyebrow">THEFIRSTWORKSHOP · NỘI BỘ</p><h1>Đơn hàng</h1><p id="updated" class="muted">Đang tải dữ liệu…</p></div><button id="refresh">↻ Làm mới</button></div>
     <div class="metrics"><article><span>Đơn đã tải</span><strong id="total">0</strong></article><article><span>Email cần kiểm tra</span><strong id="needsReview">0</strong></article><article><span>Giá trị sản phẩm · VND</span><strong id="value">0</strong><small>Không phải doanh thu đã thanh toán</small></article></div>
+    <details class="reports-panel inquiries" id="inquiries">
+      <summary>Yêu cầu báo giá B2B <span>Let’s plan</span></summary>
+      <div class="inquiry-tools">
+        <p id="inquiryStatus" role="status"></p>
+        <button id="refreshInquiries" type="button">Làm mới yêu cầu</button>
+      </div>
+      <div id="inquiryList"></div>
+      <button id="moreInquiries" type="button" hidden>Tải thêm yêu cầu</button>
+    </details>
     <section class="reports-panel push-panel" aria-labelledby="pushHeading">
       <h2 id="pushHeading">Thông báo đơn mới trên điện thoại</h2>
       <p>Nhận “Có đơn online mới” và mở trang quản lý để xem. Không gửi tới email cá nhân; không hiện thông tin khách hàng trên màn hình khóa.</p>

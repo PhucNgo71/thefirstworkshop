@@ -52,6 +52,17 @@ const dictionary = {
   "Xem báo giá tạm →": "View estimate →",
   "Xong": "Done",
   "Báo giá tạm tính": "Cost estimate",
+  "Bạn cần mua số lượng lớn?": "Buying in bulk?",
+  "Để lại số điện thoại và email hoặc": "Leave your phone number and email or",
+  "liên hệ qua Zalo": "contact us on Zalo",
+  "để nhận báo giá B2B.": "for B2B pricing.",
+  "Để lại thông tin": "Leave your details",
+  "Số điện thoại": "Phone number",
+  "Tôi đồng ý để thefirstworkshop lưu thông tin liên hệ, quy mô văn phòng và danh sách sản phẩm để tư vấn giá B2B.": "I agree that thefirstworkshop may store my contact details, office size and product list to discuss B2B pricing with me.",
+  "Chính sách bảo mật": "Privacy policy",
+  "Gửi yêu cầu": "Request B2B pricing",
+  "Thông tin trên báo giá (tùy chọn)": "Personalise this estimate (optional)",
+  "Mua số lượng lớn? Liên hệ thefirstworkshop để nhận báo giá B2B.": "Buying in bulk? Contact thefirstworkshop for B2B pricing.",
   "Khách hàng": "Customer",
   "Tên hoặc công ty": "Name or company",
   "Điện thoại hoặc email": "Phone or email",
@@ -2043,6 +2054,7 @@ const quoteText = () => { const c = $('qcus').value.trim(), by = $('qby').value.
 const setMail = () => { $('mail').href = `mailto:hi@tfw.space?subject=${encodeURIComponent(tr('Báo giá tạm tính')+' · '+planName())}&body=${encodeURIComponent(quoteText())}`; };
 const openQuote = () => {
   stopTour();
+  prepareBulkQuote();
   $('qdate').textContent = planName()+' · '+new Date().toLocaleDateString(locale(),{dateStyle:'medium'});
   const svg = photoMap('quote'); $('qplan').replaceChildren(svg);
   const total = rows.reduce((a, r) => a + (r.p || 0) * r.q, 0), net = Math.round(total / 1.1);
@@ -2051,6 +2063,83 @@ const openQuote = () => {
   setMail(); $('dlg').showModal(); $('dlg').scrollTop = 0;
 };
 $('qcus').oninput = $('qtel').oninput = $('qby').oninput = setMail;
+// Quote personalisation is local. Only the separate, opt-in inquiry is submitted.
+function toggleQuotePanel(button, panel, expanded) {
+  button.setAttribute('aria-expanded',String(expanded));
+  panel.hidden=!expanded;
+}
+$('personalize').onclick=()=>toggleQuotePanel($('personalize'),$('quoteInfo'),$('quoteInfo').hidden);
+const bulkForm=$('bulkForm'), bulkToggle=$('bulkToggle'), bulkSubmit=$('bulkSubmit');
+let bulkPlan, bulkRequestId, lastSentPlan;
+function prepareBulkQuote() {
+  const items=rows.filter(r=>r.q>0).map(r=>({
+    id:r.id,quantity:r.q,unit:r.floor?'m2':'pcs',note:r.note||''
+  }));
+  bulkPlan={teamSize:S.n,areaM2:LAY.W*LAY.H/1e6,language:en?'en':'vi',items};
+  $('bulkQuote').hidden=!items.length;
+  showBulkState();
+}
+function showBulkState() {
+  const sent=lastSentPlan===JSON.stringify(bulkPlan);
+  toggleQuotePanel(bulkToggle,bulkForm,false);
+  bulkToggle.closest('.bulkIntro').hidden=sent;
+  $('bulkError').textContent='';
+  $('bulkResult').textContent=sent ? (en?'Thank you. thefirstworkshop will contact you about B2B pricing.':'Cảm ơn bạn. thefirstworkshop sẽ liên hệ để tư vấn giá B2B.') : '';
+}
+bulkToggle.onclick=()=>{
+  toggleQuotePanel(bulkToggle,bulkForm,bulkForm.hidden);
+  if(!bulkForm.hidden) $('bulkPhone').focus();
+};
+bulkForm.oninput=()=>{
+  bulkRequestId=null;
+  $('bulkError').textContent='';
+};
+$('dlg').addEventListener('close',()=>{
+  bulkForm.reset();
+  bulkRequestId=null;
+  bulkPlan=null;
+});
+bulkForm.onsubmit=async event=>{
+  event.preventDefault();
+  if(!bulkPlan?.items.length || bulkForm.hidden || bulkSubmit.disabled) return;
+  const phone=$('bulkPhone').value.trim(),email=$('bulkEmail').value.trim();
+  const error=$('bulkError'),plan=bulkPlan;
+  function invalid(id,message) {
+    error.textContent=message;
+    $(id).focus();
+  }
+  if(!/^\+?[0-9 ().-]+$/.test(phone) || !/^\d{9,15}$/.test(phone.replace(/\D/g,'')))
+    return invalid('bulkPhone',en?'Enter a valid phone number.':'Vui lòng nhập số điện thoại hợp lệ.');
+  if(!$('bulkEmail').validity.valid || !/^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/.test(email))
+    return invalid('bulkEmail',en?'Enter a valid email address.':'Vui lòng nhập địa chỉ email hợp lệ.');
+  if(!$('bulkConsent').checked)
+    return invalid('bulkConsent',en?'Please confirm your consent before sending.':'Vui lòng xác nhận đồng ý trước khi gửi.');
+  error.textContent='';
+  for(const field of bulkForm.elements) field.disabled=true;
+  bulkSubmit.textContent=en?'Sending…':'Đang gửi…';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+  try {
+    // Reuse the ID after a lost acknowledgement so retrying cannot create a duplicate.
+    const requestId=bulkRequestId ||= crypto.randomUUID();
+    const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+      credentials:'omit',redirect:'error',signal:controller.signal,
+      body:JSON.stringify({type:'plan-inquiry',requestId,contact:{phone,email},consent:true,...plan})});
+    const result=await response.json();
+    if(!response.ok || !result.ok || result.requestId!==requestId) throw new Error('INQUIRY_NOT_CONFIRMED');
+    lastSentPlan=JSON.stringify(plan);
+    if(plan===bulkPlan) {
+      bulkForm.reset();
+      showBulkState();
+      $('bulkResult').focus();
+    }
+  } catch {
+    if(plan===bulkPlan) error.textContent=en?'We couldn’t confirm receipt. Please try again or contact us on Zalo.':'Chưa xác nhận được yêu cầu. Vui lòng thử lại hoặc liên hệ qua Zalo.';
+  } finally {
+    clearTimeout(timer);
+    for(const field of bulkForm.elements) field.disabled=false;
+    bulkSubmit.textContent=tr('Gửi yêu cầu');
+  }
+};
 function photoMap(prefix) {
   const map = $('svg').querySelector('svg').cloneNode(true);
   map.removeAttribute('style');

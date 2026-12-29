@@ -9,6 +9,8 @@
   const paymentLabels = {Unpaid:'Chưa thanh toán',Paid:'Đã thanh toán'};
   function node(tag, text, className) {const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
   function locked(message) {
+    $('inquiries').open=false;
+    clearInquiries();
     state.orders=[];state.cursor=null;state.hasMore=false;
     $('rows').replaceChildren();$('detailContent').replaceChildren();$('detail').close();$('reportWeek').replaceChildren();$('reportMessage').textContent='';
     $('dashboard').hidden=true;$('login').hidden=false;$('logout').hidden=true;$('accountName').textContent='';$('loginMessage').textContent=message;
@@ -19,6 +21,68 @@
     if(!response.ok){const data=await response.json().catch(()=>({}));const messages={STATUS_CONFLICT:'Đơn đã được cập nhật ở nơi khác. Đóng và mở lại đơn để xem trạng thái mới.',STATUS_SAVE_UNCERTAIN:'Chưa xác nhận lưu thành công. Vui lòng thử lại hoặc mở lại đơn để kiểm tra.',STATUS_HISTORY_LIMIT:'Đơn đã đạt giới hạn lịch sử cập nhật. Vui lòng liên hệ quản trị kỹ thuật.'};throw Error(messages[data.error]||(options.method?'Chưa lưu được trạng thái. Vui lòng thử lại.':'Không tải được đơn hàng. Vui lòng thử lại.'));}
     return response.json();
   }
+  // Keep B2B enquiries out of order counts, exports and payment workflows.
+  const inquiries = {rows:new Map(), cursor:null, unreadable:0, pending:null};
+  function clearInquiries() {
+    inquiries.pending?.abort();
+    inquiries.pending=null;
+    inquiries.rows.clear();
+    inquiries.cursor=null;
+    inquiries.unreadable=0;
+    $('inquiryList').replaceChildren();
+    $('inquiryStatus').textContent='';
+    $('moreInquiries').hidden=true;
+  }
+  function inquiryCard(record) {
+    const card=node('details'), summary=node('summary',record.contact.phone);
+    const area=Number(record.areaM2).toLocaleString('vi-VN',{maximumFractionDigits:2});
+    summary.append(node('span',record.contact.email),node('small',[
+      date(record.createdAt), record.teamSize+' người', area+' m²', record.items.length+' mục'
+    ].join(' · ')));
+    const list=node('ul');
+    for(const item of record.items) {
+      const row=node('li'), product=node('div',item.name||item.id);
+      if(item.note)product.append(node('small',item.note));
+      const amount=Number(item.quantity).toLocaleString('vi-VN');
+      row.append(product,node('strong',item.unit==='m2'?amount+' m²':'× '+amount));
+      list.append(row);
+    }
+    card.append(summary,list);
+    return card;
+  }
+  async function loadInquiries(more=false) {
+    if(inquiries.pending||!$('inquiries').open||$('dashboard').hidden)return;
+    const request=new AbortController();
+    inquiries.pending=request;
+    $('moreInquiries').disabled=$('refreshInquiries').disabled=true;
+    $('inquiryStatus').textContent='Đang tải yêu cầu…';
+    try {
+      const query='?view=plan-inquiries'+(more?'&cursor='+encodeURIComponent(inquiries.cursor):'');
+      const page=await api(query,{signal:request.signal});
+      if(request.signal.aborted)return;
+      const rows=more?new Map(inquiries.rows):new Map();
+      for(const record of page.inquiries)rows.set(record.requestId,record);
+      const cards=Array.from(rows.values()).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).map(inquiryCard);
+      inquiries.rows=rows;
+      inquiries.cursor=page.hasMore?page.cursor:null;
+      inquiries.unreadable=(more?inquiries.unreadable:0)+(page.unreadableCount||0);
+      $('inquiryList').replaceChildren(...cards);
+      $('moreInquiries').hidden=!page.hasMore;
+      const status=rows.size||page.hasMore||inquiries.unreadable?'Đã tải '+rows.size+' yêu cầu.':'Chưa có yêu cầu báo giá B2B.';
+      $('inquiryStatus').textContent=status+(page.hasMore?' Còn yêu cầu chưa tải.':'')+
+        (inquiries.unreadable?' Không đọc được '+inquiries.unreadable+' yêu cầu.':'');
+    } catch {
+      if(!request.signal.aborted)$('inquiryStatus').textContent='Chưa tải được yêu cầu. Vui lòng thử lại.';
+    } finally {
+      if(inquiries.pending===request) {
+        inquiries.pending=null;
+        $('moreInquiries').disabled=$('refreshInquiries').disabled=false;
+      }
+    }
+  }
+  $('inquiries').addEventListener('toggle',()=>$('inquiries').open?loadInquiries():clearInquiries());
+  $('moreInquiries').addEventListener('click',()=>loadInquiries(true));
+  $('refreshInquiries').addEventListener('click',()=>loadInquiries());
   function filtered() {
     const q=$('search').value.trim().toLocaleLowerCase('vi'), kind=$('testFilter').value, mail=$('emailFilter').value;
     return state.orders.filter(o=>(!q||[o.orderNumber,o.customerName,o.email,o.phone].some(v=>String(v||'').toLocaleLowerCase('vi').includes(q)))&&(kind==='all'||o.isTest===(kind==='test'))&&(mail==='all'||(mail==='review'?o.emailStatus!=='Accepted':o.emailStatus===mail))).sort((a,b)=>String(b.orderDate).localeCompare(String(a.orderDate)));
