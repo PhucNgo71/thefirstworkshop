@@ -355,13 +355,18 @@ function verifyPath(points,l,api,items,context){
 }
 function verifyPeople(l,api,items,count,context){
  const paths=api.peopleRoutes(l,count), occupied=[];
- assert.ok(paths.length,context+' missing walkers');
+ const planters=api.stations(l).filter(p=>p.planter).map(({x,y})=>({
+   id:'planter',x:x-api.DW/2-475,y:y-610,w:420,h:1220
+ }));
+ const obstacles=items.concat(planters);
+ assert.ok(paths.length>=count && paths.length<=count+4,context+' walker count');
  for(const [index,{points}] of paths.entries()){
    const label=context+' walker '+index;
    assert.ok(points.length>=2 && points.some(([x,y])=>x!==points[0][0]||y!==points[0][1]),label+' stationary');
    for(const [x,y] of points)assert.ok(x>=visitorRadius && x<=l.W-visitorRadius && y>=visitorRadius && y<=l.H-visitorRadius,label+' outside plan');
    // Each person reverses on the same path. Check every pair regardless of timing.
-   const segments=verifyPath(points,l,api,items,label);
+   const segments=verifyPath(points,l,api,obstacles,label);
+   if(index>=count) assert.ok(segments.reduce((length,s)=>length+s.w+s.h,0)>=2500,label+' short internal walk');
    for(const s of segments){
      const other=occupied.find(t=>tooClose(s,t,2*visitorRadius));
      if(other)assert.fail(label+' crossing paths '+JSON.stringify([s,other]));
@@ -404,11 +409,61 @@ test('Adding a fourth phone booth changes the 50-person estimate by the displaye
  assert.equal(sum(count(draw()))-initial,catalog.spod3.price);
 });
 
-test('A standard 50-person layout has three to six ambient walkers',()=>{
+test('Office plans add walkers inside desk aisles as the team grows',()=>{
  const api=planningGeometry();
- api.S.n=50;
- const paths=api.peopleRoutes(api.draw(),4);
- assert.ok(paths.length>=3 && paths.length<=6,'walker count '+paths.length);
+ for(const [n,perimeter,extra] of [[30,3,1],[50,4,2],[100,5,3],[200,6,4],[300,6,4]]){
+   for(const clustered of [true,false]){
+     Object.assign(api.S,{n,clustered});
+     const l=api.draw(), walks=api.peopleRoutes(l,perimeter).slice(perimeter);
+     assert.equal(walks.length,extra,'team '+n+' clustered='+clustered);
+     const {left,right}=api.circulation(l);
+     for(const {points} of walks) for(const [x,y] of points){
+       assert.ok(x>left && x<right && y>=l.top && y<=l.H-l.bot,'internal walk stays in desk area');
+     }
+   }
+ }
+});
+test('Seated people follow real furniture in every room, including shuffled and central meeting rooms',()=>{
+  const api=planningGeometry(), {S}=api;
+  for(const n of [30,50,100,200,300]) for(const variant of [0,5,10,17,23]){
+    Object.assign(S,{n,variant});
+    const l=api.draw(), items=renderedItems(api);
+    const seated=l.occupants;
+    assert.deepEqual([...new Set(seated.map(p=>p.zone))].sort(),['focus','lounge','meet','pantry','phone','train','work']);
+    assert.equal(new Set(seated.map(p=>p.x+','+p.y)).size,seated.length);
+    for(const {x,y,rot,zone} of seated){
+      const inside=items.find(it=>it.x<=x && it.x+it.w>=x && it.y<=y && it.y+it.h>=y);
+      assert.ok(inside,'missing seat in '+zone);
+      assert.ok([0,90,180,270].includes(rot));
+      if(zone==='lounge'||zone==='phone')continue;
+      assert.equal(inside.x+inside.w/2,x);
+      assert.equal(inside.y+inside.h/2,y);
+      if(zone==='focus')continue;
+      // Every chair faces a real table, including seats at the two short ends.
+      const tx=x+[0,480,0,-480][rot/90],ty=y+[-480,0,480,0][rot/90];
+      assert.ok(items.some(it=>it.w>=800 && it.x<=tx && it.x+it.w>=tx && it.y<=ty && it.y+it.h>=ty),'missing table in '+zone);
+    }
+    for(const z of l.zones.filter(z=>z.k==='meet')){
+      const width=z.w/z.count;
+      for(let i=0;i<z.count;i++){
+        const x=z.x+i*width;
+        const inRoom=seated.filter(p=>p.zone==='meet' && p.x>x && p.x<x+width && p.y>z.y && p.y<z.y+z.h);
+        assert.ok(inRoom.length>=2 && inRoom.length<10);
+      }
+    }
+  }
+});
+test('No people are seated on deleted or placeholder furniture, or in the one-person room',()=>{
+  const api=planningGeometry(), {S}=api;
+  S.n=50;
+  S.pick.chair=[];S.pick.pod=[];S.pick.pchair=[];S.pick.mchair=[];
+  const {occupants}=api.draw();
+  assert.ok(!occupants.some(p=>['work','meet','focus','pantry'].includes(p.zone)));
+  S.pick.chair=['worldone'];
+  S.own={worldone:-48};
+  assert.ok(api.draw().occupants.filter(p=>p.zone==='work').length<=2);
+  S.n=1;
+  assert.equal(api.draw().occupants.length,0);
 });
 test('Layout fits all seated workstations, keeps tours and walkers clear and draws quoted items across sizes and shuffles',()=>{
  const api=planningGeometry(), {S,MAX}=api;

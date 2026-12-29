@@ -588,13 +588,48 @@ function peopleRoutes(l,count) {
       d<2*width+height ? [right-(d-width-height),south] : [left,north+perimeter-d];
     return {d,spur:[p]};
   }
-  return Array.from({length:count},(_,i)=>{
+  const paths=Array.from({length:count},(_,i)=>{
     const start=i*step+900, end=(i+1)*step-900;
     const nearby=stops.filter(s=>s.d>=start && s.d<=end);
     const from=nearby.find(s=>s.d<start+step*.26) || aisle(start);
     const to=nearby.find(s=>s.d>end-step*.26) || aisle(end);
     return {points:route(from,to)};
   });
+  // Keep internal walks between the perimeter lanes. A single bank with
+  // only one row has no lengthwise aisles, but may have gaps between clusters.
+  const extra=Math.min(4,count-2), bottom=l.H-l.bot;
+  const across=x=>paths.push({points:[[x,l.top],[x,bottom]]});
+  if(l.r===1 && !l.spine){
+    const row=stations(l).slice(0,l.core), gaps=[];
+    for(let i=1;i<row.length;i++){
+      const a=row[i-1].x+DW/2, b=row[i].x-DW/2-(row[i].planter?530:0);
+      if(b-a>=AISLE) gaps.push((a+b)/2);
+    }
+    const n=Math.min(extra,gaps.length);
+    for(let i=0;i<n;i++) across(gaps[Math.floor((i+.5)*gaps.length/n)]);
+    return paths;
+  }
+  // Walk down the centre of selected row gaps. Turn along the outside
+  // of the meeting rooms, in opposite directions on the two banks.
+  const west=l.axis-l.workW/2, east=west+l.workW;
+  const banks=l.spine?[[west,west+l.leftWidth],[east,east-l.rightWidth]]:[[west,east]];
+  banks.forEach(([outer,inner],side)=>{
+    const dir=side?-1:1;
+    const start=outer+dir*450, end=inner+dir*(l.spine?MAIN/2:-450);
+    const n=Math.min(l.r-1,Math.ceil((extra-side)/banks.length));
+    if(!n || Math.abs(start-end)<2500){
+      if(l.spine && side<extra) across(end);
+      return;
+    }
+    for(let i=0;i<n;i++){
+      const row=1+Math.floor((i+.5)*(l.r-1)/n);
+      const y=l.top+l.offsetY+row*PITCH_DESK-AISLE/2;
+      const points=[[start,y],[end,y]];
+      if(l.spine && i===(side?n-1:0)) points.push([end,side?bottom:l.top]);
+      paths.push({points});
+    }
+  });
+  return paths;
 }
 
 /* ---- Ký hiệu mặt bằng ---- */
@@ -936,7 +971,30 @@ function draw() {
   // Apply reductions to individual symbols, including both halves of each bench.
   const remaining = Object.fromEntries(count(l).filter(r=>r.own).map(r=>[r.id,r.q*(r.id==='sls470bench'?2:1)]));
   const limited = fn => (x,y,rot,id) => id && id in remaining && remaining[id]-- <= 0 ? '' : fn(x,y,rot,id);
-  const chair = limited(drawChair), desk = limited(drawDesk);
+  const renderChair = limited(drawChair), desk = limited(drawDesk);
+  // Record only seats that survive quantity edits. The illustrations live
+  // outside the furniture SVG, so they never become line items or hit targets.
+  l.occupants=[];
+  const seats=[];
+  const chair=(x,y,rot,id)=>{
+    const shape=renderChair(x,y,rot,id);
+    seats.push(id && shape ? {x,y,rot,reach:chairSize(id)[1]/2} : null);
+    return shape;
+  };
+  function seatGroup(zone,offset,indices) {
+    for(const i of indices) {
+      const seat=seats[i];
+      if(seat) l.occupants.push({...seat,zone,y:seat.y+offset});
+    }
+    seats.length=0;
+  }
+  // Pick one seat in each section, staggered so opposite desks look different.
+  function scatter(zone,offset,limit) {
+    const valid=seats.flatMap((seat,i)=>seat?[i]:[]);
+    const n=Math.min(valid.length,limit);
+    const indices=Array.from({length:n},(_,i)=>valid[Math.floor((i+[.24,.78,.52,.35,.87][i%5])*valid.length/n)]);
+    seatGroup(zone,offset,indices);
+  }
   // Keep the common team sizes fully visible beside the vertical booth control.
   // Preserve a scrollable 10 px per metre for larger plans.
   const travel = H - l.top - (l.lower ? BAND+MAIN : EDGE) - l.boothDepth;
@@ -961,7 +1019,7 @@ function draw() {
   $('rowsMode').setAttribute('aria-pressed',!S.clustered);
   const win = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${L}" stroke-width="18"/>` + (w > h ? `<path d="M${x} ${y + h / 2}h${w}" stroke="${L}" stroke-width="12"/>` : `<path d="M${x + w / 2} ${y}v${h}" stroke="${L}" stroke-width="12"/>`);
   if (l.home) {
-    s+=drawHome(l,win,wall,desk,chair);
+    s+=drawHome(l,win,wall,desk,renderChair);
   } else {
   const nw = Math.max(2, Math.round(W / 3200)), ws = W / nw;
   for (let i = 0; i < nw; i++) s += win(i * ws + 350, H, ws - 700, wall);
@@ -970,24 +1028,27 @@ function draw() {
   // Khu làm việc
   const startX=l.axis-l.workW/2;
   let k=0;
+  function workstation(x,y,side,seat,top) {
+    const rot=side?0:180, dir=side?1:-1, edge=y+(side?GAP:0);
+    const surface=top!=null ? desk(x,edge+dir*DD/2,rot,top) : '';
+    const seatShape=seat!=null ? chair(x,edge+dir*(DD+chairSize(seat)[1]/2),rot,seat) : '';
+    if(seat!=null && (!top || !surface)) seats[seats.length-1]=null;
+    return seatShape+surface;
+  }
   for (const {x,y,planter} of stations(l)) {
     if(planter){
       const px=x-DW/2-265;
       items+='<rect x="'+(px-210)+'" y="'+(y-610)+'" width="420" height="1220" rx="150" fill="#bed3c1"/>';
       for(const off of [-380,0,380]) items+=plant(px,y+off,.57);
     }
-    if (k<l.standard) {
-      const depth=chairSize(l.seq.chair[k])[1]/2;
-      items += chair(x, y - DD - depth, 180, l.seq.chair[k]) + chair(x, y + DD + GAP + depth, 0, l.seq.chair[k]) + desk(x, y - DD / 2, 180, l.seq.desk[k]) + desk(x, y + GAP + DD / 2, 0, l.seq.desk[k]);
-    } else {
-      for(let side=0;side<2;side++){
-        const idx=2*(k-l.standard)+side, d=l.extraDesks[idx], seat=l.extraChairs[idx];
-        if(d) items+=desk(x,y+(side?GAP+DD/2:-DD/2),side?0:180,d);
-        if(seat) items+=chair(x,y+(side?GAP:0)+(side?1:-1)*(DD+chairSize(seat)[1]/2),side?0:180,seat);
-      }
+    for(let side=0;side<2;side++){
+      const idx=2*(k-l.standard)+side;
+      items+=idx<0 ? workstation(x,y,side,l.seq.chair[k],l.seq.desk[k])
+                   : workstation(x,y,side,l.extraChairs[idx],l.extraDesks[idx]);
     }
     k++;
   }
+  scatter('work',0,Math.round(Math.sqrt(S.n)*1.35));
   // Keep the entrance and circulation bands clear on either side.
   const points=boothPoints(l,l.side,l.shift);
   $('sideAuto').setAttribute('aria-pressed',S.leftSide===null);
@@ -998,6 +1059,8 @@ function draw() {
   $('boothShift').value = travel>0 ? S.shift : 50;
   for (let i=0;i<l.phones;i++) {
     const {x,y,rot}=points[i];
+    const id=l.seq.phone[i];
+    if(id && i%4===0) l.occupants.push({zone:'phone',x:x+Math.sign(rot)*40,y:y+Math.sign(rot)*(300-PROD[id].w/2),rot:rot+90});
     items += '<g class="z'+(S.sel==='phone'?' on':'')+'" data-z="phone"><rect class="hit" x="'+(x-600)+'" y="'+(y-PITCH/2)+'" width="1200" height="'+PITCH+'"/>'+phone(x,y,rot,l.seq.phone[i])+'</g>';
   }
   s += zone('work', 0, 0, W, H, items, label(startX, l.top - fs * .55, Z.work));
@@ -1016,6 +1079,8 @@ function draw() {
         }
         b+=chair(mx-width/2-half,cy,90,seat)+chair(mx+width/2+half,cy,270,seat);
         b+=table(mx,cy,id,1200,{w:width,rx:90},{w:width,h:1200});
+        // Paired chairs on the long sides, then the two ends.
+        seatGroup('meet',z.y,id ? [[0,3,6,8],[1,2,5,9],[0,3,4,7,9]][m%3] : []);
         s+=glassRoom(a,rw,z.h,z.island);
       }
       lb=label(z.x+230,ly,Z.meet);
@@ -1027,6 +1092,7 @@ function draw() {
         const seat=l.seq.tchair[i], seatY=y+300+chairSize(seat)[1]/2;
         b+=chair(x-335,seatY,0,seat)+chair(x+335,seatY,0,seat)+table(x,y,l.seq.ttab[i],600);
       }
+      scatter('train',z.y,Math.min(5,Math.ceil(l.q.train/2)));
       lb=label(z.x+230,ly,Z.train);
     } else if (z.k === 'pantry') {
       const n = l.q.pantry, px = z.x + (z.w - 1150) / 2;
@@ -1036,15 +1102,28 @@ function draw() {
         const x = px + (i - (n - 1) / 2) * 2450, id = l.seq.ptab[i], c = l.seq.pchair[i], p = PROD[id] || {w: 1000, h: 1000, rx: 30}, wide = p.w > 1200, h = (p.h+chairSize(c)[1])/2, w = (p.w+chairSize(c)[1])/2;
         b += wide ? [-1, 1].map(k => chair(x + k * 380, cy - h, 180, c) + chair(x + k * 380, cy + h, 0, c)).join('') : chair(x, cy - h, 180, c) + chair(x, cy + h, 0, c) + chair(x - w, cy, 90, c) + chair(x + w, cy, 270, c);
         b += table(x, cy, id, p.h, p);
+        seatGroup('pantry',z.y,!id ? [] : i%3===0 ? [0,wide?3:1] : i%3===1 ? [2] : []);
       }
       lb = label(z.x + (short ? 160 : 300), ly, Z.pantry);
     } else if (z.k === 'focus') {
       const rw = l.pc * 1250; b += `<rect x="${cx - rw / 2 - 150}" y="${cy - 1650}" width="${rw + 300}" height="3300" rx="160" fill="#e9ede5"/>`;
-      for (let i = 0; i < l.pods; i++) { const row = i < l.pc ? 0 : 1, cnt = row ? l.pods - l.pc : l.pc, j = row ? i - l.pc : i; b += pod(cx + (j - (cnt - 1) / 2) * 1250, cy + (row ? 1100 : -1100), row ? 180 : 0, l.seq.pod[i]); }
+      for(let i=0;i<l.pods;i++) {
+        const row=i>=l.pc, cnt=row?l.pods-l.pc:l.pc, j=row?i-l.pc:i;
+        const x=cx+(j-(cnt-1)/2)*1250, y=cy+(row?1100:-1100), rot=row?180:0;
+        b+=pod(x,y,rot,l.seq.pod[i]);
+        // The opening of a workpod is opposite the back of an office chair.
+        if(l.seq.pod[i]) seats.push({x,y,rot:(rot+180)%360});
+      }
+      scatter('focus',z.y,Math.min(5,Math.ceil(l.pods/3)));
       lb = label(z.x + (short ? 160 : 300), ly, Z.focus);
     } else {
       const rw = l.booths * 2170 + (l.booths - 1) * AISLE; b += `<rect x="${cx - rw / 2 - 300}" y="${cy - 1250}" width="${rw + 600}" height="2700" rx="160" fill="#f1ebdf"/>`;
-      for (let i = 0; i < l.booths; i++) b += booth(cx - rw / 2 + 1085 + i * (2170+AISLE), cy, l.seq.booth[i]);
+      for(let i=0;i<l.booths;i++) {
+        const x=cx-rw/2+1085+i*(2170+AISLE);
+        b+=booth(x,cy,l.seq.booth[i]);
+        if(l.seq.booth[i] && i%2===0) for(const side of [-1,1])
+          l.occupants.push({zone:'lounge',x:x+side*705,y:z.y+cy+side*95,rot:side<0?90:270,reach:305});
+      }
       s += plant(z.x + z.w - 420, z.h - 420, .85); lb = label(z.x + (short ? 160 : 300), ly, Z.lounge);
     }
     s += zone(z.k, z.x, 0, z.w, z.h, b, lb, z.y);
@@ -1486,7 +1565,10 @@ function buildScene(svg,overview=false) {
   const parts = items.length>130 ? [...svg.querySelectorAll('.z > .body')] : items;
   parts.forEach((el,i)=>play(el,[{opacity:0,transform:'translateY(-135px) scale(.84)'},{opacity:1,transform:'translateY(0) scale(1)'}],400,70+330*i/parts.length));
   svg.querySelectorAll('.lab').forEach(el=>play(el,[{opacity:0},{opacity:1}],350,220));
-  if (!overview) return;
+  if (!overview) {
+    play($('svg').querySelector('.peopleLayer'),[{opacity:0},{opacity:1}],300,330);
+    return;
+  }
   const pins = svg.querySelectorAll('.photoPin');
   pins.forEach((pin,i)=>{
     const start = 340+i*340/pins.length;
@@ -1524,6 +1606,7 @@ function stopTour() {
   const {button, animations,controls,host,svg,timer} = tour;
   clearTimeout(timer);
   tour.walker.remove();
+  tour.guests.remove();
   tour.gallery.remove();
   controls.remove();
   host.classList.remove('walking');
@@ -1614,18 +1697,92 @@ const visitors = [
   ['#505ec5','#ffd2a4','#46302c',1340],
   ['#ae4670','#e5a36e','#33212b',1160],
   ['#247993','#ae6742','#322529',1290],
-  ['#b47925','#ffc993','#684334',1130]
+  ['#b47925','#ffc993','#684334',1130],
+  ['#3477af','#e9a676','#342632',1210],
+  ['#b34d48','#fac395','#633d2d',1080],
+  ['#7953ae','#c88056','#312231',1240],
+  ['#438373','#ffd0a6','#513a34',1140]
 ];
+// Local coordinates in mm, facing up. The desk edge depends on seat depth.
+function seatedFigure({x,y,rot,zone,reach},index) {
+  const [shirt,skin,hair]=visitors[(index*7+2)%visitors.length];
+  const typing=zone==='work', coffee=zone==='pantry', reading=zone==='focus', call=zone==='phone';
+  const notes=zone==='train' || (zone==='meet' && index%3===0);
+  const desk=reach || 0;
+  let accessory='';
+  if(typing) accessory=`<g transform="translate(0 ${-desk-190})">
+      <rect x="-195" y="-135" width="390" height="270" rx="24" fill="#506574"/>
+      <rect x="-179" y="-111" width="358" height="226" rx="10" fill="#e5eef1"/>
+      <rect x="-139" y="-67" width="278" height="96" rx="12" fill="#8ba1a9"/>
+      <path d="M-175-119H175" stroke="#243847" stroke-width="44"/></g>`;
+  if(notes) accessory=`<g transform="translate(15 ${-desk-140}) rotate(9)">
+      <rect x="-110" y="-132" width="220" height="264" rx="12" fill="#fffdf4" stroke="#b8afa2" stroke-width="10"/>
+      <path d="M-73-71H70M-73-18H32" stroke="#91aab4" stroke-width="18"/></g>`;
+  if(reading) accessory='<rect x="-146" y="-322" width="292" height="185" rx="24" fill="#b2dcf1" stroke="#273c50" stroke-width="26"/>';
+  const left=reading?132:typing?100:146, ahead=reading?221:call?137:desk+(typing?166:70);
+  const elbow=reading||call?118:Math.round(ahead*.52);
+  const right=coffee?134:notes?72:call?148:left;
+  const handY=call?0:ahead;
+  const mug=coffee?`<g transform="translate(${right} ${-handY-64})">
+    <circle r="90" fill="#fffdf3"/><circle r="55" fill="#794935"/></g>`:'';
+  return `<g class="occupant" data-area="${zone}" transform="translate(${x} ${y}) rotate(${rot})" stroke-linecap="round">
+    ${accessory}
+    <ellipse cx="8" cy="41" rx="240" ry="162" fill="#192932" opacity=".24"/>
+    <path d="M-207 ${-elbow}L${-left} ${-ahead}" stroke="${skin}" stroke-width="92" fill="none"/>
+    <g class="gesture" data-elbow="${elbow}">
+      <path d="M207 ${-elbow}L${right} ${-handY}" stroke="${skin}" stroke-width="92" fill="none"/>
+      ${mug}
+    </g>
+    <path d="M-207 ${-elbow}V6Q-207 113 0 113T207 6V${-elbow}" fill="none" stroke="#fff9ed" stroke-width="169"/>
+    <path d="M-207 ${-elbow}V6Q-207 113 0 113T207 6V${-elbow}" fill="none" stroke="${shirt}" stroke-width="131"/>
+    <rect x="-216" y="-112" width="432" height="284" rx="120" fill="${shirt}"/>
+    <g class="glance">
+      <ellipse cy="-52" rx="130" ry="137" fill="${skin}"/>
+      <ellipse cy="6" rx="147" ry="134" fill="${hair}"/>
+      ${index%3===1?'<circle cx="42" cy="139" r="81" fill="'+hair+'"/>':''}
+      <path d="M-89 15Q-78 79-9 82" fill="none" stroke="#fff" stroke-width="23" opacity=".17"/>
+      ${reading?'<path d="M-145-15Q-152 104 0 100T145-15" fill="none" stroke="#eee8d3" stroke-width="37"/>':''}
+    </g>
+  </g>`;
+}
+function seatPeople(layer,occupants) {
+  layer.insertAdjacentHTML('beforeend',occupants.map(seatedFigure).join(''));
+  const actors=[...layer.querySelectorAll('.occupant')].map((node,i)=>{
+    const {zone}=occupants[i];
+    const busy=zone==='work', talk=zone==='meet'||zone==='lounge', drink=zone==='pantry';
+    const hand=node.querySelector('.gesture'), head=node.querySelector('.glance');
+    const elbow=Number(hand.dataset.elbow);
+    const period=busy?3.8:talk?5.6:drink?7.1:6.4;
+    let active;
+    return seconds=>{
+      // Time-offset gestures, with still intervals between them.
+      const t=(seconds/period+i*.38197)%1;
+      if(t>.44 && active===false) return;
+      active=t<=.44;
+      const turn=active?Math.sin(t*Math.PI/.44)**2:0;
+      const angle=(i%2?1:-1)*(talk?41:17)*turn;
+      head.setAttribute('transform',`rotate(${angle}) translate(0 ${-turn*(busy?31:15)})`);
+      const gesture=busy?Math.sin(t*39)*13:drink?-49:talk?-38:-12;
+      hand.setAttribute('transform',`rotate(${turn*gesture} 207 ${-elbow})`);
+    };
+  });
+  let last=-1;
+  return seconds=>{
+    if(seconds-last<.065) return;
+    last=seconds;
+    for(const animate of actors) animate(seconds);
+  };
+}
 function makeVisitor(layer,points,index,scale) {
-  const [shirt,skin,hair,speed]=visitors[index];
+  const [shirt,skin,hair,speed]=visitors[index%visitors.length];
   const legs='#203b49';
   const path=points.slice(1).map(([x,y],i)=>{
     const [x0,y0]=points[i];
     return {x0,y0,dx:x-x0,dy:y-y0,length:Math.hypot(x-x0,y-y0)};
   });
   const length=path.reduce((sum,p)=>sum+p.length,0);
-  const walkTime=length/speed, half=walkTime+1.3+index*.32;
-  const offset=[.27,1.35,.63,1.2,.4,1.55][index]*walkTime;
+  const walkTime=length/speed, half=walkTime+1.1+(index%5)*.22;
+  const offset=(.27+index*1.073)%2*walkTime;
   layer.insertAdjacentHTML('beforeend',`<g class="pedestrian">
     <g transform="scale(${scale})">
       <ellipse cx="1" cy="10" rx="6.8" ry="1.8" fill="#11342e" opacity=".16"/>
@@ -1695,14 +1852,13 @@ function makeVisitor(layer,points,index,scale) {
 // a modal covers it, or the guided tour is showing its own walking marker.
 const peopleButton=$('peopleToggle');
 let peoplePlaying=!calm, peopleVisible=false, peopleFrame=0, peopleTime=0, lastStep=0, people=[];
-let workLabel,workBounds;
+let labels=[],animateSeats;
 function drawPeople() {
-  let crossing=false;
-  for(const pose of people){
-    const {x,y}=pose(peopleTime);
-    if(workBounds && x>workBounds.left && x<workBounds.right && y>workBounds.top && y<workBounds.bottom)crossing=true;
+  animateSeats?.(peopleTime);
+  const moving=people.map(pose=>pose(peopleTime));
+  for(const {node,left,right,top,bottom} of labels){
+    node.classList.toggle('crossing',moving.some(({x,y})=>x>left && x<right && y>top && y<bottom));
   }
-  workLabel?.classList.toggle('crossing',crossing);
 }
 function animatePeople(now) {
   if(!lastStep || now-lastStep>=32) {
@@ -1721,15 +1877,17 @@ function syncPeople() {
   }
 }
 function updatePeopleControl() {
-  peopleButton.setAttribute('aria-label',en?'People':'Người đi lại');
+  peopleButton.setAttribute('aria-label',en?'People':'Mô phỏng người');
   peopleButton.setAttribute('aria-pressed',String(peoplePlaying));
-  peopleButton.querySelector('span').textContent=en?'People':'Người đi lại';
-  peopleButton.title=en?(peoplePlaying?'Pause people':'Animate people'):(peoplePlaying?'Tạm dừng người đi lại':'Cho người di chuyển');
+  peopleButton.querySelector('span').textContent=en?'People':'Mô phỏng người';
+  peopleButton.title=en?(peoplePlaying?'Pause people':'Animate people'):(peoplePlaying?'Tạm dừng chuyển động':'Bật chuyển động');
   syncPeople();
 }
 function placePeople(l) {
   if(l.home) {
     people=[];
+    labels=[];
+    animateSeats=null;
     syncPeople();
     return;
   }
@@ -1743,10 +1901,12 @@ function placePeople(l) {
   const zoom=Math.max(.001,svg.getScreenCTM().a);
   const size=Math.min(innerWidth<=760?16:22,Math.max(14,zoom*1370));
   const scale=size/24/zoom;
-  workLabel=svg.querySelector('[data-z="work"]>.lab');
-  const b=workLabel?.getBBox();
-  workBounds=b && {left:b.x-7*scale,right:b.x+b.width+7*scale,top:b.y-12*scale,bottom:b.y+b.height+12*scale};
+  labels=[...svg.querySelectorAll('.z > .lab')].map(node=>{
+    const b=node.getBBox(), y=b.y+Number(node.parentNode.dataset.offset);
+    return {node,left:b.x-7*scale,right:b.x+b.width+7*scale,top:y-12*scale,bottom:y+b.height+12*scale};
+  });
   const count=S.n<=30?3:S.n<=50?4:S.n<=100?5:6;
+  animateSeats=seatPeople(layer,l.occupants);
   people=peopleRoutes(l,count).map(({points},i)=>makeVisitor(layer,points,i,scale));
   drawPeople();
   updatePeopleControl();
@@ -1881,6 +2041,11 @@ function toggleTour(button,svg) {
     };
     controls.append(motion);
   }
+  // Keep the active room occupied on both tours. Leave the guide's route clear.
+  state.guests=document.createElementNS(svg.namespaceURI,'g');
+  state.guests.setAttribute('aria-hidden','true');
+  state.guests.setAttribute('pointer-events','none');
+  svg.append(state.guests);
   state.walker=createWalker(svg);
   function schedule(){
     clearTimeout(state.timer);
@@ -1897,6 +2062,7 @@ function toggleTour(button,svg) {
     state.stop=nextStop;
     state.index=index;
     const key=keys[index];
+    state.guests.innerHTML=LAY.occupants.map((seat,i)=>seat.zone===key?seatedFigure(seat,i):'').join('');
     controls.firstElementChild.innerHTML='<b>'+ (index+1)+' / '+keys.length+'　'+Z[key]+'</b><span>'+info[key]+'</span>';
     svg.querySelectorAll('.z,.photoPin').forEach(el=>el.classList.toggle('tourFocus',(el.dataset.z||el.dataset.area)===key));
     state.animations.forEach(a=>a.cancel());
@@ -2483,12 +2649,13 @@ function furniturePositions(){
 function settleFurniture(before){
   const after=before && furniturePositions();
   if(!after) return buildScene($('svg').querySelector('svg'));
+  play($('svg').querySelector('.peopleLayer'),[{opacity:0},{opacity:1}],260,215);
   for(const [key,items] of after){
     const previous=before.get(key);
     items.forEach(({node,matrix},index)=>{
       const old=previous?.[index]?.matrix;
       if(!old || !matrix) return;
-      const {x,y}=matrix.inverse().transformPoint({x:old.e,y:old.f});
+      const {x,y}=new DOMPoint(old.e,old.f).matrixTransform(matrix.inverse());
       const distance=Math.hypot(x,y);
       if(distance<1) return;
       // Keep the movement local even if a room moves across the whole floor.

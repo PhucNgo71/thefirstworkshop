@@ -515,8 +515,9 @@ h1,h2,h3{line-height:1.22}
   @keyframes enterBudget{from{opacity:.4;translate:0 6px}to{opacity:1;translate:0 0}}
 }
 
-#svg [data-z=work]>.lab{transition:opacity .18s ease}
-#svg [data-z=work]>.lab.crossing{opacity:.08}
+#svg .z>.lab{transition:opacity .18s ease}
+#svg .z>.lab.crossing{opacity:.08}
+#svg .touring .z>.lab.crossing,#overviewMap .lab.crossing{opacity:1}
 #svg>.peopleLayer{pointer-events:none;filter:none;overflow:visible}
 #svg:has(.touring)>.peopleLayer{visibility:hidden}
 @media print{#peopleToggle,#svg>.peopleLayer{display:none}}
